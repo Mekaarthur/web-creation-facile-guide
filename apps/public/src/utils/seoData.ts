@@ -48,13 +48,11 @@ export const seoStructuredData = {
       "@type": "PostalAddress",
       "addressLocality": "Paris",
       "addressRegion": "Île-de-France",
-      "postalCode": "75000",
+      "postalCode": "75001",
       "addressCountry": "FR"
     },
     "sameAs": [
-      "https://www.facebook.com/bikawo",
-      "https://www.linkedin.com/company/bikawo",
-      "https://www.instagram.com/bikawo"
+      "https://www.instagram.com/bikawo_officiel"
     ]
   },
 
@@ -77,7 +75,7 @@ export const seoStructuredData = {
       "@type": "PostalAddress",
       "addressLocality": "Paris",
       "addressRegion": "Île-de-France",
-      "postalCode": "75000",
+      "postalCode": "75001",
       "addressCountry": "FR"
     },
     "geo": {
@@ -111,12 +109,16 @@ export const seoStructuredData = {
         "dayOfWeek": ["Saturday"],
         "opens": "09:00",
         "closes": "18:00"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Sunday"],
+        "opens": "08:00",
+        "closes": "20:00"
       }
     ],
     "sameAs": [
-      "https://www.facebook.com/bikawo",
-      "https://www.linkedin.com/company/bikawo",
-      "https://www.instagram.com/bikawo"
+      "https://www.instagram.com/bikawo_officiel"
     ],
     "hasOfferCatalog": {
       "@type": "OfferCatalog",

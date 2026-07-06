@@ -86,15 +86,26 @@ const BikaPlus = () => {
     <div className="min-h-screen">
       <Helmet>
         <title>Bika Plus - Service premium 7j/7 Île-de-France | Bikawo</title>
-        <meta 
-          name="description" 
-          content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%." 
+        <meta
+          name="description"
+          content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%."
         />
-        <meta 
-          name="keywords" 
-          content="service premium familial ile de france, chef family officer, conciergerie haut de gamme, ligne prioritaire famille, organisation planning" 
+        <meta
+          name="keywords"
+          content="service premium familial ile de france, chef family officer, conciergerie haut de gamme, ligne prioritaire famille, organisation planning"
         />
-        <link rel="canonical" href="https://bikawo.com/bika-plus-ile-de-france" />
+        <link rel="canonical" href="https://bikawo.com/bika-plus" />
+        <meta property="og:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
+        <meta property="og:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://bikawo.com/bika-plus" />
+        <meta property="og:image" content="https://bikawo.com/images/bikawo-hero.png" />
+        <meta property="og:site_name" content="Bikawo" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
+        <meta name="twitter:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%." />
+        <meta name="twitter:image" content="https://bikawo.com/images/bikawo-hero.png" />
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}
         </script>

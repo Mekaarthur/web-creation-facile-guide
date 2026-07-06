@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+import SEOComponent from "@/components/SEOComponent";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,12 @@ import { Link } from "react-router-dom";
 const AvanceImmediate = () => {
   return (
     <>
-      <Helmet>
-        <title>Crédit d'impôt 50% pour vos services à domicile | Bikawo</title>
-        <meta name="description" content="Bénéficiez du crédit d'impôt de 50% sur vos services à domicile Bikawo. Découvrez comment déclarer, les plafonds et l'attestation fiscale fournie par Bikawo." />
-      </Helmet>
+      <SEOComponent
+        title="Crédit d'impôt 50% pour vos services à domicile | Bikawo"
+        description="Bénéficiez du crédit d'impôt de 50% sur vos services à domicile avec Bikawo. Économisez sur le ménage, garde d'enfants, aide aux seniors en Île-de-France."
+        url="/avance-immediate"
+        keywords="crédit impôt services domicile, 50% remboursement, aide domicile moins cher, avantage fiscal SAP"
+      />
       <Navbar />
       <main className="min-h-screen bg-background">
         {/* Hero */}

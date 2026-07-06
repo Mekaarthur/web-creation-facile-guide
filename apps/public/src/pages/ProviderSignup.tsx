@@ -18,6 +18,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ProviderSignupSuccess } from "@/components/provider/ProviderSignupSuccess";
 import { SignupDocumentsCard } from "@/components/provider/SignupDocumentsCard";
+import SEOComponent from "@/components/SEOComponent";
 
 const SERVICES = [
   { id: 'bika_kids', label: "Bika Kids (garde d'enfants)" },
@@ -148,6 +149,12 @@ const ProviderSignup = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted">
+      <SEOComponent
+        title="Devenir prestataire Bikawo | Rejoignez notre équipe en Île-de-France"
+        description="Rejoignez Bikawo en tant que prestataire auto-entrepreneur. Ménage, garde d'enfants, assistance administrative. Île-de-France. Inscription gratuite."
+        url="/nous-recrutons"
+        keywords="devenir prestataire, auto-entrepreneur services domicile, rejoindre bikawo, travail domicile Île-de-France"
+      />
       <Navbar />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
