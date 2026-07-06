@@ -146,10 +146,13 @@ const ServicePageLayout = ({
             {/* Right: Image */}
             <div className="relative order-1 lg:order-2">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl transform hover:scale-105 transition-transform duration-500">
-                <img 
-                  src={heroImage} 
-                  alt={heroImageAlt} 
+                <img
+                  src={heroImage}
+                  alt={heroImageAlt}
                   className="w-full h-auto object-cover"
+                  width={800}
+                  height={600}
+                  loading="lazy"
                 />
                 <div className="absolute inset-0 ring-1 ring-primary-foreground/20 rounded-3xl"></div>
               </div>

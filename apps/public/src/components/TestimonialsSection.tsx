@@ -57,10 +57,13 @@ const TestimonialsSection = () => {
                 </p>
                 
                 <div className="flex items-center justify-center gap-3">
-                  <img 
-                    src={testimonial.avatar} 
+                  <img
+                    src={testimonial.avatar}
                     alt={testimonial.name}
                     className="w-12 h-12 rounded-full object-cover"
+                    loading="lazy"
+                    width={48}
+                    height={48}
                   />
                   <div className="text-left">
                     <p className="font-semibold text-foreground">
