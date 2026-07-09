@@ -1,24 +1,25 @@
 import { lazy, Suspense } from "react";
-import { MobileStatusBar } from "@/components/MobileStatusBar";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import CookieConsentBanner from "@/components/CookieConsentBanner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from "./hooks/useAuth";
-import { InstallPrompt } from "@/components/pwa/InstallPrompt";
-import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { MobileBottomNav } from "@/components/mobile/MobileBottomNav";
+import { PageLoadingBar } from "@/components/ui/PageLoadingBar";
 
+// Lazy — non-critical on first paint
+const MobileStatusBar = lazy(() => import("@/components/MobileStatusBar").then(m => ({ default: m.MobileStatusBar })));
+const CookieConsentBanner = lazy(() => import("@/components/CookieConsentBanner"));
+const InstallPrompt = lazy(() => import("@/components/pwa/InstallPrompt").then(m => ({ default: m.InstallPrompt })));
+const OfflineBanner = lazy(() => import("@/components/pwa/OfflineBanner").then(m => ({ default: m.OfflineBanner })));
+const NavigationBehaviors = lazy(() => import("@/components/NavigationBehaviors").then(m => ({ default: m.NavigationBehaviors })));
+const KeyboardShortcuts = lazy(() => import("@/components/KeyboardShortcuts").then(m => ({ default: m.KeyboardShortcuts })));
 const HomeTutorial = lazy(() => import("@/components/tutorial/HomeTutorial").then(m => ({ default: m.HomeTutorial })));
 const TutorialHelpButton = lazy(() => import("@/components/tutorial/HomeTutorial").then(m => ({ default: m.TutorialHelpButton })));
 const FeedbackWidget = lazy(() => import("@/components/feedback/FeedbackWidget").then(m => ({ default: m.FeedbackWidget })));
 const ConnectionIndicator = lazy(() => import("@/components/feedback/ConnectionIndicator").then(m => ({ default: m.ConnectionIndicator })));
-import { NavigationBehaviors } from "@/components/NavigationBehaviors";
-import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
-import { PageLoadingBar } from "@/components/ui/PageLoadingBar";
 
 // Critical - loaded immediately
 import Index from "./pages/Index";
@@ -99,21 +100,21 @@ const App = () => (
     <HelmetProvider>
       <AuthProvider>
         <TooltipProvider>
-          <MobileStatusBar />
-          <OfflineBanner />
+          <Suspense fallback={null}><MobileStatusBar /></Suspense>
+          <Suspense fallback={null}><OfflineBanner /></Suspense>
           <Toaster />
           <Sonner />
-          <InstallPrompt />
-          
+          <Suspense fallback={null}><InstallPrompt /></Suspense>
+
           <Suspense fallback={null}><FeedbackWidget /></Suspense>
           <Suspense fallback={null}><ConnectionIndicator /></Suspense>
           <BrowserRouter>
-            <CookieConsentBanner />
+            <Suspense fallback={null}><CookieConsentBanner /></Suspense>
             <Suspense fallback={null}><HomeTutorial /></Suspense>
             <Suspense fallback={null}><TutorialHelpButton /></Suspense>
             <PageLoadingBar />
-            <NavigationBehaviors />
-            <KeyboardShortcuts />
+            <Suspense fallback={null}><NavigationBehaviors /></Suspense>
+            <Suspense fallback={null}><KeyboardShortcuts /></Suspense>
             <Suspense fallback={null}>
               <LiveRequestNotifications />
             </Suspense>
