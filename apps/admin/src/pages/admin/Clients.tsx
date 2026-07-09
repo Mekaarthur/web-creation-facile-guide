@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { 
-  Search, User, Plus, Users, TrendingUp, DollarSign, 
-  Activity, Filter, X
+import {
+  Search, User, Plus, Users, TrendingUp, DollarSign,
+  Activity, X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +31,7 @@ interface Client {
   avatar_url?: string;
   created_at: string;
   account_status: string;
+  is_provider?: boolean;
   stats: {
     total_bookings: number;
     total_spent: number;
@@ -61,14 +62,15 @@ const AdminClients = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
+  const [clientsOnly, setClientsOnly] = useState(true);
   const { toast } = useToast();
   const qc = useQueryClient();
 
   const { data: clients = [], isLoading: loading } = useQuery({
-    queryKey: ['admin-clients', searchTerm, statusFilter, serviceFilter],
+    queryKey: ['admin-clients', searchTerm, statusFilter, serviceFilter, clientsOnly],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('admin-clients', {
-        body: { action: 'list', searchTerm, statusFilter, serviceFilter, limit: 100 }
+        body: { action: 'list', searchTerm, statusFilter, serviceFilter, clientsOnly, limit: 100 }
       });
       if (error) throw error;
       if (!data?.success) throw new Error('Failed to load clients');
@@ -81,10 +83,10 @@ const AdminClients = () => {
   });
 
   const { data: stats = DEFAULT_STATS } = useQuery({
-    queryKey: ['admin-clients-stats'],
+    queryKey: ['admin-clients-stats', clientsOnly],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('admin-clients', {
-        body: { action: 'get_stats', timeRange: '30d' }
+        body: { action: 'get_stats', timeRange: '30d', clientsOnly }
       });
       if (error) throw error;
       return data?.success ? (data.stats as Stats) : DEFAULT_STATS;
@@ -191,10 +193,31 @@ const AdminClients = () => {
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Clients</h1>
           <p className="text-muted-foreground text-xs sm:text-sm md:text-base">Gestion des clients de la plateforme</p>
         </div>
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          Nouveau client
-        </Button>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex rounded-md border overflow-hidden">
+            <Button
+              variant={!clientsOnly ? "default" : "ghost"}
+              size="sm"
+              className="rounded-none h-9 px-3"
+              onClick={() => setClientsOnly(false)}
+            >
+              Tous
+            </Button>
+            <Button
+              variant={clientsOnly ? "default" : "ghost"}
+              size="sm"
+              className="rounded-none border-l h-9 px-3"
+              onClick={() => setClientsOnly(true)}
+            >
+              <User className="h-3.5 w-3.5 mr-1.5" />
+              Clients uniquement
+            </Button>
+          </div>
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Nouveau client
+          </Button>
+        </div>
       </div>
 
       {/* Statistics Cards */}
@@ -202,7 +225,9 @@ const AdminClients = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xs sm:text-sm font-medium">Total clients</CardTitle>
+              <CardTitle className="text-xs sm:text-sm font-medium">
+                {clientsOnly ? "Total clients" : "Total utilisateurs"}
+              </CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -328,7 +353,12 @@ const AdminClients = () => {
                   </h3>
                   <p className="text-sm text-muted-foreground truncate">{client.email}</p>
                 </div>
-                {getStatusBadge(client.account_status || 'active')}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {!clientsOnly && client.is_provider && (
+                    <Badge variant="outline" className="text-xs">🔧 Prestataire</Badge>
+                  )}
+                  {getStatusBadge(client.account_status || 'active')}
+                </div>
               </div>
             </CardHeader>
             <CardContent>

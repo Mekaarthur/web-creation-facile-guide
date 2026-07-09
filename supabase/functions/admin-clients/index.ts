@@ -88,8 +88,15 @@ serve(async (req) => {
   }
 });
 
-async function listClients(supabase: any, { limit = 50, offset = 0, searchTerm, statusFilter, serviceFilter }: any) {
+async function listClients(supabase: any, { limit = 50, offset = 0, searchTerm, statusFilter, serviceFilter, clientsOnly = true }: any) {
   try {
+    // Récupérer les IDs prestataires une fois pour filtre + flag
+    const { data: providerRoles } = await supabase
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', 'provider');
+    const providerIds: string[] = providerRoles?.map((r: any) => r.user_id) ?? [];
+
     let query = supabase
       .from('profiles')
       .select(`
@@ -108,6 +115,10 @@ async function listClients(supabase: any, { limit = 50, offset = 0, searchTerm, 
       `)
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
+
+    if (clientsOnly && providerIds.length > 0) {
+      query = query.not('user_id', 'in', `(${providerIds.join(',')})`);
+    }
 
     if (searchTerm) {
       query = query.or(`first_name.ilike.%${sanitizeSearch(searchTerm)}%,last_name.ilike.%${sanitizeSearch(searchTerm)}%,email.ilike.%${sanitizeSearch(searchTerm)}%`);
@@ -158,6 +169,7 @@ async function listClients(supabase: any, { limit = 50, offset = 0, searchTerm, 
           ...client,
           full_name: `${client.first_name || ''} ${client.last_name || ''}`.trim(),
           status: client.account_status || 'active',
+          is_provider: providerIds.includes(client.user_id),
           stats: {
             total_bookings: totalBookings,
             completed_bookings: completedBookings,
@@ -483,11 +495,11 @@ async function createClientAdmin(supabase: any, { email, firstName, lastName, ph
   }
 }
 
-async function getClientStats(supabase: any, { timeRange = '30d' }: any) {
+async function getClientStats(supabase: any, { timeRange = '30d', clientsOnly = true }: any) {
   try {
     const now = new Date();
     let startDate = new Date();
-    
+
     switch (timeRange) {
       case '7d':
         startDate.setDate(now.getDate() - 7);
@@ -500,16 +512,31 @@ async function getClientStats(supabase: any, { timeRange = '30d' }: any) {
         break;
     }
 
+    // Récupérer les IDs prestataires pour les exclure si clientsOnly
+    const { data: providerRoles } = await supabase
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', 'provider');
+    const providerIds: string[] = providerRoles?.map((r: any) => r.user_id) ?? [];
+
     // Total des clients
-    const { data: allClients } = await supabase
+    let allClientsQuery = supabase
       .from('profiles')
       .select('user_id, created_at, account_status');
+    if (clientsOnly && providerIds.length > 0) {
+      allClientsQuery = allClientsQuery.not('user_id', 'in', `(${providerIds.join(',')})`);
+    }
+    const { data: allClients } = await allClientsQuery;
 
     // Nouveaux clients dans la période
-    const { data: newClients } = await supabase
+    let newClientsQuery = supabase
       .from('profiles')
       .select('user_id')
       .gte('created_at', startDate.toISOString());
+    if (clientsOnly && providerIds.length > 0) {
+      newClientsQuery = newClientsQuery.not('user_id', 'in', `(${providerIds.join(',')})`);
+    }
+    const { data: newClients } = await newClientsQuery;
 
     // Clients actifs (avec au moins une réservation)
     const { data: activeClients } = await supabase
