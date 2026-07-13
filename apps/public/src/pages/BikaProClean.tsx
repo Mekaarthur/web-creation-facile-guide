@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -38,7 +38,7 @@ const BikaProClean = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Ménage bureaux entreprise Paris | Bika Pro Clean"
         description="Nettoyage professionnel de bureaux ≤100m², 100-200m² et grands espaces. Prestataires vérifiés, matériel certifié, contrat sur mesure. Devis sous 24h."
         keywords="nettoyage bureaux Paris, ménage professionnel PME, entretien locaux entreprise Île-de-France"

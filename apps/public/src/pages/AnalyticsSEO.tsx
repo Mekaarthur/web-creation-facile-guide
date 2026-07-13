@@ -1,12 +1,12 @@
-import Navbar from "@/components/Navbar";
+﻿import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEODashboard from "@/components/SEODashboard";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 
 const AnalyticsSEO = () => {
   return (
     <div className="min-h-screen">
-      <SEOComponent 
+      <SEOOptimization 
         title="Analytics SEO - Dashboard de performance | Bikawo"
         description="Tableau de bord complet pour mesurer et optimiser les performances SEO de Bikawo. Métriques, KPIs et insights."
         keywords="analytics seo, dashboard seo, mesure performance, kpi seo, suivi mots-clés, roi seo"

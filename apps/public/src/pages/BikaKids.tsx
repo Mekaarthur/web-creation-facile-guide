@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -38,7 +38,7 @@ const BikaKids = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Garde d'enfants à domicile Paris | Bikawo"
         description="Baby-sitter qualifiée, aide aux devoirs, activités créatives. Bikawo sélectionne vos intervenants en Île-de-France. Crédit d'impôt 50% — réservez en ligne."
         keywords="garde d'enfants à domicile Paris, baby-sitter, aide aux devoirs, Île-de-France, crédit d'impôt"

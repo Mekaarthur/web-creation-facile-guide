@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -45,7 +45,7 @@ const BikaPro = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Bikawo Pro — Services d'entretien et administratifs pour entreprises"
         description="Nettoyage de bureaux et assistance administrative pour PME et grandes entreprises en Île-de-France. Devis sous 24h, contrat sur mesure."
         keywords="nettoyage bureaux entreprise Paris, ménage professionnel PME, assistance administrative Île-de-France"

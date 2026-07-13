@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,7 +35,7 @@ const BikaTravel = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Organisation & assistance voyage Paris | Bikawo"
         description="Planification, réservations, formalités et conseils voyage personnalisés. Bikawo organise chaque détail de vos déplacements en Île-de-France. Crédit d'impôt 50%."
         keywords="assistance voyage Paris, organisation voyage, réservations, formalités, Île-de-France"

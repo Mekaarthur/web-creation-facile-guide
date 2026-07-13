@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -38,7 +38,7 @@ const BikaProAdmin = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Assistance administrative entreprises Paris | Bika Pro Admin"
         description="Support administratif, assistance dirigeants et conciergerie d'entreprise pour PME et grands groupes en Île-de-France. Devis sous 24h."
         keywords="assistance administrative entreprise Paris, support administratif PME, conciergerie entreprise Île-de-France"

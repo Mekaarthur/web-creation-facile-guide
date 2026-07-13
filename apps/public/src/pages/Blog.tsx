@@ -1,6 +1,6 @@
-import Navbar from "@/components/Navbar";
+﻿import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 import BlogPageLayout from "@/components/BlogPageLayout";
 import { seoStructuredData } from "@/utils/seoData";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,7 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent 
+      <SEOOptimization 
         title="Blog Bikawo - Conseils pour réduire la charge mentale"
         description="Découvrez nos guides pratiques pour déléguer sans culpabiliser, organiser votre quotidien et réduire votre charge mentale familiale."
         keywords="charge mentale, délégation, organisation familiale, conseils parentaux, aide domestique, garde enfants, bien-être familial"

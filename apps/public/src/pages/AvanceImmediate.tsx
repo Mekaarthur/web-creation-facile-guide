@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 const AvanceImmediate = () => {
   return (
     <>
-      <SEOComponent
+      <SEOOptimization
         title="Crédit d'impôt 50% pour vos services à domicile | Bikawo"
         description="Bénéficiez du crédit d'impôt de 50% sur vos services à domicile avec Bikawo. Économisez sur le ménage, garde d'enfants, aide aux seniors en Île-de-France."
         url="/avance-immediate"

@@ -1,8 +1,8 @@
-import { useParams, Link } from "react-router-dom";
+﻿import { useParams, Link } from "react-router-dom";
 import DOMPurify from "dompurify";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -558,7 +558,7 @@ const BlogPost = () => {
   if (!post) {
     return (
       <div className="min-h-screen">
-        <SEOComponent 
+        <SEOOptimization 
           title="Article non trouvé | Bikawo"
           description="L'article que vous cherchez n'existe pas ou a été supprimé."
         />
@@ -580,7 +580,7 @@ const BlogPost = () => {
   return (
     <div className="min-h-screen">
       <ReadingProgress />
-      <SEOComponent 
+      <SEOOptimization 
         title={`${post.title} | Blog Bikawo`}
         description={`${post.title} - Découvrez nos conseils pour réduire la charge mentale et organiser votre quotidien familial.`}
         keywords={`${post.category.toLowerCase()}, charge mentale, ${post.title.toLowerCase()}, délégation, organisation familiale`}

@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,7 +35,7 @@ const BikaMaison = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Batch cooking & ménage à domicile Paris | Bikawo"
         description="Préparation culinaire, batch cooking, repassage et entretien maison. Prestataires vérifiés, organisme SAP déclaré. Crédit d'impôt 50% dès la 1ère heure."
         keywords="batch cooking Paris, ménage à domicile, préparation culinaire, repassage, Île-de-France"

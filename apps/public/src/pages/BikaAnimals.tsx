@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,7 +35,7 @@ const BikaAnimals = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Garde d'animaux & pet-sitting Paris | Bikawo"
         description="Dog-sitting, promenades, visites à domicile pour vos animaux. Pet-sitters passionnés et assurés en Île-de-France. Réservation en ligne, crédit d'impôt 50%."
         keywords="garde animaux Paris, pet-sitting, dog-sitting, promenade chien, Île-de-France"

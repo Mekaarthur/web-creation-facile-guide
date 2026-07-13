@@ -1,14 +1,14 @@
-import Navbar from "@/components/Navbar";
+﻿import Navbar from "@/components/Navbar";
 import ServicesGrid from "@/components/ServicesGrid";
 import Footer from "@/components/Footer";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 import { useTranslation } from 'react-i18next';
 
 const Reservation = () => {
   const { t } = useTranslation();
   return (
     <div className="min-h-screen">
-      <SEOComponent 
+      <SEOOptimization 
         title="Réserver un service Bikawo - Nos Services"
         description="Réservez votre prestation Bikawo en quelques clics : garde d'enfants, ménage, aide seniors. Disponibilités en temps réel. Intervention en Île-de-France."
         keywords="réserver service à domicile en ligne, réservation garde enfants, ménage Paris, Île-de-France"

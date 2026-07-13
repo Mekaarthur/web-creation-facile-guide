@@ -1,9 +1,9 @@
-import { useLocation, useNavigate } from "react-router-dom";
+﻿import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 
 type LocationState = {
   quoteNumber?: string;
@@ -17,7 +17,7 @@ const DevisConfirme = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Demande de devis reçue | Bikawo Pro"
         description="Votre demande de devis entreprise a bien été reçue. Notre équipe vous contacte sous 24h ouvrées."
         url="/devis-confirme"

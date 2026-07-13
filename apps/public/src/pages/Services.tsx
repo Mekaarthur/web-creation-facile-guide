@@ -1,9 +1,9 @@
-import Navbar from "@/components/Navbar";
+﻿import Navbar from "@/components/Navbar";
 import ServicesGrid from "@/components/ServicesGrid";
 import ServicesPackages from "@/components/ServicesPackages";
 import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 import { useTranslation } from 'react-i18next';
 
 const ServicesPage = () => {
@@ -11,7 +11,7 @@ const ServicesPage = () => {
 
   return (
     <div className="min-h-screen">
-      <SEOComponent 
+      <SEOOptimization 
         title="Services Bikawo - Tous nos services"
         description="Garde d'enfants, aide seniors, ménage, courses, animaux : tous les services Bikawo en Île-de-France. SAP déclaré, prestataires vérifiés. Crédit d'impôt 50% sur chaque prestation."
         keywords="services à domicile Île-de-France, garde enfants, aide seniors, ménage à domicile, SAP déclaré, crédit d'impôt"

@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,7 +35,7 @@ const BikaVie = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Assistant personnel à domicile Paris | Bikawo"
         description="Gestion d'agenda, démarches administratives, organisation personnelle. Bikawo prend en charge votre quotidien en Île-de-France. Crédit d'impôt 50%."
         keywords="assistant personnel Paris, gestion agenda, démarches administratives, organisation quotidien, Île-de-France"

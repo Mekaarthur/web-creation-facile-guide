@@ -1,4 +1,4 @@
-import SEOComponent from "@/components/SEOComponent";
+﻿import SEOOptimization from "@/components/SEOOptimization";
 import { generateServiceStructuredData } from "@/utils/seoData";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,7 +35,7 @@ const BikaSeniors = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOComponent
+      <SEOOptimization
         title="Aide à domicile seniors Paris & Île-de-France | Bikawo"
         description="Accompagnement, courses, compagnie et démarches admin pour vos aînés. Intervenants qualifiés, organisme SAP déclaré. Crédit d'impôt 50% immédiat."
         keywords="aide à domicile seniors Paris, accompagnement personnes âgées, maintien à domicile, Île-de-France"

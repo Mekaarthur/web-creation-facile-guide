@@ -1,12 +1,12 @@
-import Navbar from "@/components/Navbar";
+﻿import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CustomRequestForm from "@/components/CustomRequestForm";
-import SEOComponent from "@/components/SEOComponent";
+import SEOOptimization from "@/components/SEOOptimization";
 
 const CustomRequest = () => {
   return (
     <>
-      <SEOComponent
+      <SEOOptimization
         title="Demande personnalisée - Bikawo"
         description="Envoyez-nous votre demande de service personnalisé. Notre équipe vous proposera une solution sur mesure adaptée à vos besoins spécifiques."
         keywords="demande personnalisée, service sur mesure, devis, bikawo, aide domestique"
