@@ -41,6 +41,7 @@ const ProviderOnboarding = lazy(() => import("./pages/provider/Onboarding"));
 const ProviderSignup = lazy(() => import("./pages/ProviderSignup"));
 
 // Service pages - lazy loaded
+const FamilyPackages = lazy(() => import("./pages/FamilyPackages"));
 const ServicesPage = lazy(() => import("./pages/Services"));
 const BikaKids = lazy(() => import("./pages/BikaKids"));
 const BikaMaison = lazy(() => import("./pages/BikaMaison"));
@@ -143,6 +144,8 @@ const App = () => (
                 <Route path="/nous-recrutons" element={<ProviderSignup />} />
                 <Route path="/candidature-prestataire" element={<ProviderSignup />} />
                 {/* Services */}
+                <Route path="/packages" element={<FamilyPackages />} />
+                <Route path="/packages/:slug" element={<FamilyPackages />} />
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/services/:category/:slug" element={<ServicePageRouter />} />
                 <Route path="/bika-kids" element={<BikaKids />} />
