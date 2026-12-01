@@ -5,11 +5,10 @@ import Navbar from "@/components/Navbar";
 import NewHero from "@/components/NewHero";
 import SEOOptimization from "@/components/SEOOptimization";
 import { seoStructuredData } from "@/utils/seoData";
-import { useTranslation } from 'react-i18next';
-import { ServicesGridSkeleton, TestimonialSkeleton } from "@/components/ui/skeleton";
+import { TestimonialSkeleton } from "@/components/ui/skeleton";
 
 // Lazy load components below the fold
-const ServicesGrid = lazy(() => import("@/components/ServicesGrid"));
+import { FamilyPackageCatalog } from "@/pages/FamilyPackages";
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
 const WhyBikawo = lazy(() => import("@/components/WhyBikawo"));
 const TestimonialsSection = lazy(() => import("@/components/TestimonialsSection"));
@@ -41,7 +40,6 @@ const TestimonialsSkeleton = () => (
 );
 
 const Index = () => {
-  const { t } = useTranslation();
   
   return (
     <div className="min-h-screen bg-background">
@@ -78,15 +76,13 @@ const Index = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
-                {t('services.title')}
+                Les packages Bikawô
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                {t('services.subtitle')}
+                Choisissez une aide adaptée à votre situation.
               </p>
             </div>
-            <Suspense fallback={<ServicesGridSkeleton count={8} />}>
-              <ServicesGrid />
-            </Suspense>
+            <FamilyPackageCatalog />
           </div>
         </section>
 

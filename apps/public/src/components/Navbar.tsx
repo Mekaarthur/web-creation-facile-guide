@@ -279,10 +279,10 @@ const Navbar = () => {
               </div>
             ) : (
               <div className="flex items-center space-x-1.5">
-                <Link to="/services">
+                <Link to="/packages">
                   <Button size="sm" className="bg-gradient-primary hover:opacity-90 transition-opacity text-xs 2xl:text-sm px-2.5 2xl:px-3">
                     <Sparkles className="mr-1 h-3 w-3" />
-                    {t('cta.book')}
+                    Les packages
                   </Button>
                 </Link>
                 <Link to="/nous-recrutons" className="hidden 2xl:block">

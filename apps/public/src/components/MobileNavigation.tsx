@@ -46,6 +46,12 @@ const publicNavItems: MobileNavItem[] = [
     description: "Retour à l'accueil"
   },
   {
+    title: "Les packages",
+    href: "/packages",
+    icon: Briefcase,
+    description: "Programmes personnalisables"
+  },
+  {
     title: "Tous nos services",
     href: "/services",
     icon: Briefcase,
