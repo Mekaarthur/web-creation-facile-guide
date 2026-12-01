@@ -40,3 +40,9 @@ La recette doit couvrir une proposition devenue indisponible, le refus par la cl
 Le catalogue public reste visible. Le formulaire de test et les écrans de suivi des packages sont masqués par défaut. Pour effectuer la recette hébergée, définir VITE_FAMILY_PROGRAMS_TEST_ENABLED=true dans les environnements de déploiement de test des applications publique et admin. Les deux applications doivent utiliser le projet Supabase de test.
 
 Ne pas positionner cette variable en production. Ce réglage frontend ne remplace pas les autorisations serveur. Les migrations, les Edge Functions et les réglages Stripe et e-mail ne sont pas déployés automatiquement par ce correctif. Les fonctions de paiement, de remboursement, d’e-mail et de PDF conservent leurs restrictions de test.
+
+## Correctifs suite à la revue de la pull request 2
+
+Appliquer la migration 20261201000011 après les dix migrations initiales. Elle protège les créneaux entre packages et réservations à l’unité et planifie la clôture des affectations échues. Les programmes sans session de paiement demandée libèrent leurs visites après la fenêtre de création du règlement. Pour une session existante, activer aussi l’événement Stripe test checkout.session.expired. Une demande de création de session sans résultat vérifiable doit être rapprochée dans Stripe avant libération.
+
+Un remboursement ancien dont la référence n’a pas été enregistrée est recherché par les métadonnées du paiement Stripe. Si aucune correspondance n’est retrouvée après expiration de la fenêtre d’idempotence, vérifier le dossier manuellement avant toute nouvelle opération.

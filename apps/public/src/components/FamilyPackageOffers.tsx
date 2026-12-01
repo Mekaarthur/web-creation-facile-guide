@@ -10,6 +10,7 @@ const status: Record<string,string> = { offered:"À accepter",accepted:"Accepté
 
 export default function FamilyPackageOffers() {
   const [offers,setOffers] = useState<Offer[]>([]);
+  const [addresses,setAddresses] = useState<Record<string,string>>({});
   const [chatIds,setChatIds] = useState<string[]>([]);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
@@ -20,6 +21,10 @@ export default function FamilyPackageOffers() {
     else setOffers(data as Offer[]);
     const chat = await database.rpc("my_family_package_provider_chats");
     if (!chat.error) setChatIds((chat.data as { proposal_id: string }[]).map((entry) => entry.proposal_id));
+    const locations = await database.rpc("my_family_package_confirmed_addresses");
+    if (!locations.error) setAddresses(Object.fromEntries(
+      (locations.data as {proposal_id:string;address:string}[]).map((entry) => [entry.proposal_id,entry.address]),
+    ));
   }
   useEffect(() => { void refresh(); }, []);
 
@@ -39,6 +44,7 @@ export default function FamilyPackageOffers() {
     {offers.map((offer) => <article key={offer.id} className="space-y-2 border-t pt-2">
       <p>{packageServices[offer.service_code]} · {date.format(new Date(offer.starts_at))} · {offer.postal_code}</p>
       <p>{offer.hourly_cents/100} €/h · {status[offer.status]}</p>
+      {addresses[offer.id] && <p>Adresse de la visite : {addresses[offer.id]}</p>}
       {chatIds.includes(offer.id) && <FamilyPackageChat proposalId={offer.id} />}
       {offer.status === "offered" && <div className="flex gap-2">
         <button disabled={busy} className="rounded border px-3 py-1" onClick={() => void respond(offer.id,true)}>Accepter</button>

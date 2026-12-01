@@ -20,6 +20,7 @@ const status: Record<string, string> = {
 export default function FamilyProgramList({ clientId }: { clientId: string }) {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [replacementNames,setReplacementNames] = useState<Record<string,string>>({});
+  const [loadError,setLoadError] = useState("");
   const [contacts,setContacts] = useState<Contact[]>([]);
   const [refresh,setRefresh] = useState(0);
   const [sending,setSending] = useState(false);
@@ -37,10 +38,15 @@ export default function FamilyProgramList({ clientId }: { clientId: string }) {
   }
   useEffect(() => {
     let current = true;
+    setLoadError("");
     database.from("family_programs")
       .select("id,offer,status,total_cents,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(id,status,proposed_start,previous_start,proposed_service,proposed_provider_id))")
       .eq("client_id", clientId).order("accepted_at", { ascending: false })
-      .then(({ data, error }) => { if (current && !error) setPrograms(data as Program[]); });
+      .then(({ data, error }) => {
+        if (!current) return;
+        if (error) setLoadError("Impossible de charger vos packages.");
+        else setPrograms(data as Program[]);
+      });
     database.rpc("my_family_package_contacts").then(({data,error}) => {
       if (current && !error) setContacts(data as Contact[]);
     });
@@ -57,6 +63,10 @@ export default function FamilyProgramList({ clientId }: { clientId: string }) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
+    if (values.get("kind") === "incident" && !values.get("visit")) {
+      setRequestMessage("Sélectionnez le rendez-vous concerné par le signalement.");
+      return;
+    }
     setSending(true);
     setRequestMessage("");
     try {
@@ -84,9 +94,11 @@ export default function FamilyProgramList({ clientId }: { clientId: string }) {
     finally { setSending(false); }
   }
 
-  if (!programs.length) return null;
+  if (!programs.length && !loadError) return null;
   return <section className="mb-6 space-y-3 rounded-xl border bg-card p-5">
     <h2 className="text-xl font-semibold">Mes packages</h2>
+    {loadError && <p role="alert">{loadError} <button type="button" className="underline"
+      onClick={() => setRefresh((value) => value+1)}>Réessayer</button></p>}
     {paymentMessage && <p role="alert">{paymentMessage}</p>}
     {requestMessage && <p role="status">{requestMessage}</p>}
     {programs.map((program) => <article key={program.id} className="border-t pt-3">

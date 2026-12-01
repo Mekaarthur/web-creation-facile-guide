@@ -26,6 +26,7 @@ serve(async (req) => {
   if (error) return new Response(null,{status:502});
   let sent = 0;
   let retry = 0;
+  let failed = 0;
   for (const entry of data ?? []) {
     const message = messages[entry.template];
     let outcome = "failed";
@@ -46,6 +47,7 @@ serve(async (req) => {
     const result = await admin.rpc("finish_family_package_email",{p_id:entry.id,p_token:entry.lease_token,p_result:outcome});
     if (result.error || outcome === "pending") retry++;
     else if (outcome === "sent") sent++;
+    else { failed++; console.error("Family package email permanently rejected", { id: entry.id, template: entry.template }); }
   }
-  return Response.json({sent,retry});
+  return Response.json({sent,retry,failed});
 });

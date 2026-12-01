@@ -111,6 +111,16 @@ serve(async (req) => {
       }
     }
 
+    if (!event.livemode && event.type === "checkout.session.expired") {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.metadata?.family_program_id && session.payment_status === "unpaid" && session.currency === "eur") {
+        const {error} = await supabaseAdmin.rpc("expire_family_package_checkout",{
+          p_program:session.metadata.family_program_id,p_amount:session.amount_total,
+        });
+        if (error) throw error;
+      }
+    }
+
     // Gérer les remboursements
     if (event.type === "charge.refunded") {
       const charge = event.data.object as Stripe.Charge;

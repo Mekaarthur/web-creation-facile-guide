@@ -5,9 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
 const date = new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"});
 type Visit = { id: string; service_code: string; starts_at: string; status: string };
-type Change = { id: string; kind: string; status: string; body: string; decision: string | null };
+type Change = { id: string; kind: string; status: string; body: string; decision: string | null; family_package_visit_changes: { status: string; previous_start: string; proposed_start: string }[] };
 const changeName: Record<string,string> = { reschedule: "Report", exchange: "Échange", cancel: "Annulation", incident: "Signalement" };
-type Program = { id: string; offer: string; postal_code: string; status: string; assignment_due_at: string; family_program_visits: Visit[]; family_package_changes: Change[] };
+type Program = { id: string; offer: string; postal_code: string; address: string; status: string; assignment_due_at: string; family_program_visits: Visit[]; family_package_changes: Change[] };
 type Candidate = { provider_id: string; name: string | null };
 
 export default function FamilyPrograms() {
@@ -15,17 +15,19 @@ export default function FamilyPrograms() {
   const [selection,setSelection] = useState<{visit: string; profiles: Candidate[]} | null>(null);
   const [replacements,setReplacements] = useState<Record<string,{id:string;name:string|null}[]>>({});
   const [message,setMessage] = useState("");
+  const [page,setPage] = useState(0);
+  const [total,setTotal] = useState(0);
   const [busy,setBusy] = useState(false);
 
   async function refresh() {
-    const { data,error } = await database.from("family_programs")
-      .select("id,offer,postal_code,status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision)")
-      .order("assignment_due_at").limit(100);
+    const { data,error,count } = await database.from("family_programs")
+      .select("id,offer,postal_code,address,status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
+      .order("assignment_due_at").order("id").range(page*50,page*50+49);
     if (error) setMessage(error.message);
-    else setPrograms(data as Program[]);
+    else { setPrograms(data as Program[]); setTotal(count ?? 0); }
   }
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { void refresh(); }, [page]);
 
   async function manage(visit: string, search: boolean, provider?: string) {
     setBusy(true);
@@ -66,6 +68,7 @@ export default function FamilyPrograms() {
         p_request:changeId,p_start:values.get("start"),
       });
       setMessage(error?.message ?? "Nouveau créneau proposé dans l’espace client.");
+      if (!error) await refresh();
     } catch { setMessage("Impossible de transmettre le créneau."); }
     finally { setBusy(false); }
   }
@@ -89,6 +92,7 @@ export default function FamilyPrograms() {
         p_request:changeId,p_provider:values.get("provider"),
       });
       setMessage(error?.message ?? "Remplaçant proposé au client.");
+      if (!error) await refresh();
     } catch { setMessage("Impossible de transmettre le remplaçant."); }
     finally { setBusy(false); }
   }
@@ -102,6 +106,7 @@ export default function FamilyPrograms() {
         p_request:changeId,p_service:values.get("service"),
       });
       setMessage(error?.message ?? "Échange proposé au client.");
+      if (!error) await refresh();
     } catch { setMessage("Impossible de proposer l’échange."); }
     finally { setBusy(false); }
   }
@@ -123,8 +128,14 @@ export default function FamilyPrograms() {
     <h1 className="text-2xl font-semibold">Programmes Bikawô</h1>
     <button className="underline" onClick={() => void refresh()}>Actualiser</button>
     {message && <p role="status">{message}</p>}
+    <nav aria-label="Pagination des programmes" className="flex items-center gap-3">
+      <button className="underline" disabled={page === 0 || busy} onClick={() => setPage(page-1)}>Précédent</button>
+      <span>Page {page+1} sur {Math.max(1,Math.ceil(total/50))}</span>
+      <button className="underline" disabled={(page+1)*50 >= total || busy} onClick={() => setPage(page+1)}>Suivant</button>
+    </nav>
     {programs.map((program) => <section key={program.id} className="space-y-2 rounded border p-4">
       <h2 className="font-semibold">{program.offer} · {program.postal_code}</h2>
+      <p>{program.address}</p>
       <p>Échéance d’affectation le {date.format(new Date(program.assignment_due_at))}</p>
       {program.family_program_visits.map((visit) => <article key={visit.id} className="space-y-2 border-t pt-2">
         <p>{visit.service_code} · {date.format(new Date(visit.starts_at))} · {visit.status === "assigned" ? "Affectée" : "À couvrir"}</p>
@@ -140,7 +151,10 @@ export default function FamilyPrograms() {
         )) : <p>Aucun profil compatible.</p>)}
       </article>)}
       {["completed","confirmed"].includes(program.status) && <FamilyPackageFiscalForms programId={program.id} onSaved={() => void refresh()} />}
-      {program.family_package_changes.map((change) => <article key={change.id} className="border-t pt-2">
+      {program.family_package_changes.map((change) => {
+        const openProposal = change.family_package_visit_changes.some((entry) => entry.status === "offered" &&
+          Math.min(Date.parse(entry.previous_start),Date.parse(entry.proposed_start)) > Date.now());
+        return <article key={change.id} className="border-t pt-2">
         <h3 className="font-semibold">{changeName[change.kind]}</h3>
         <p className="break-words">{change.body}</p>
         {change.decision && <p className="break-words">Réponse · {change.decision}</p>}
@@ -181,14 +195,15 @@ export default function FamilyPrograms() {
           <button type="button" className="rounded border p-2" disabled={busy} onClick={() => void refundTest(change.id)}>
             Rembourser les visites concernées · Stripe test
           </button>}
-        {change.status === "pending" && <form className="mt-2 flex flex-wrap gap-2" onSubmit={(event) => void reply(event,change.id)}>
+        {openProposal && <p>En attente de la réponse du client à la proposition.</p>}
+        {change.status === "pending" && !openProposal && <form className="mt-2 flex flex-wrap gap-2" onSubmit={(event) => void reply(event,change.id)}>
           <select className="rounded border p-2" name="decisionType" aria-label="Décision">
             <option value="respond">Répondre</option><option value="decline">Refuser</option>
           </select>
           <input className="rounded border p-2" name="decision" aria-label="Réponse au client" required maxLength={1500} />
           <button className="rounded border p-2" type="submit" disabled={busy}>Envoyer la réponse</button>
         </form>}
-      </article>)}
+      </article>; })}
     </section>)}
   </main>;
 }

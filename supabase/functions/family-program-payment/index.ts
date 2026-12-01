@@ -29,6 +29,11 @@ serve(async (req) => {
     if (!Number.isFinite(coveredAt) || Date.now() >= coveredAt+85*60_000) {
       return reply({error:"La fenêtre de règlement a expiré. Contactez Bikawô."},409);
     }
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { error: checkoutError } = await admin.rpc("request_family_package_checkout",{
+      p_program:program.id,p_client:user.id,
+    });
+    if (checkoutError) return reply({error:"Le programme n’est plus disponible pour le règlement"},409);
     const returnUrl = new URL("/espace-personnel",baseUrl).toString();
     const stripe = new Stripe(stripeKey,{apiVersion:"2025-08-27.basil"});
     const session = await stripe.checkout.sessions.create({
