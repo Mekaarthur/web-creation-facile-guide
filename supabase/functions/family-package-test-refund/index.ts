@@ -1,0 +1,43 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import Stripe from "https://esm.sh/stripe@18.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { corsHeaders } from "../_shared/cors.ts";
+
+const headers = { ...corsHeaders, "Content-Type": "application/json" };
+const reply = (body: Record<string,unknown>,status=200) => new Response(JSON.stringify(body),{status,headers});
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null,{headers});
+  if (req.method !== "POST") return reply({error:"Méthode non autorisée"},405);
+  const authorization = req.headers.get("Authorization");
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!authorization) return reply({error:"Connectez-vous"},401);
+  if (!key?.startsWith("sk_test_")) return reply({error:"Remboursement de test indisponible"},503);
+  try {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const client = createClient(url,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:authorization}}});
+    const { requestId } = await req.json();
+    const {data,error} = await client.rpc("prepare_family_package_refund",{p_request:requestId});
+    if (error || !data?.length) return reply({error:error?.message ?? "Demande non remboursable"},409);
+    const entry = data[0];
+    const stripe = new Stripe(key,{apiVersion:"2025-08-27.basil"});
+    const refund = entry.stripe_refund_id ? await stripe.refunds.retrieve(entry.stripe_refund_id)
+      : Date.now()-Date.parse(entry.created_at)<23*3600_000
+        ? await stripe.refunds.create({
+          payment_intent:entry.payment_intent,amount:entry.amount_cents,
+          metadata:{family_package_refund_id:entry.refund_id},
+        },{idempotencyKey:`family-package-test-refund-${entry.refund_id}`})
+        : null;
+    if (!refund || refund.currency!=="eur") return reply({error:"Vérifiez le remboursement dans Stripe avant de relancer."},409);
+    const admin = createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const {error:syncError} = await admin.rpc("sync_family_package_test_refund",{
+      p_refund:entry.refund_id,p_stripe_id:refund.id,p_amount:refund.amount,
+      p_intent:typeof refund.payment_intent==="string" ? refund.payment_intent : refund.payment_intent?.id,
+      p_status:refund.status ?? "pending",
+    });
+    if (syncError) throw syncError;
+    return reply({status:refund.status,amountCents:refund.amount});
+  } catch {
+    return reply({error:"Le remboursement est à vérifier dans Stripe avant toute relance."},502);
+  }
+});

@@ -1,3 +1,5 @@
+import FamilyPackageAnnualStatements from "@/components/FamilyPackageAnnualStatements";
+import FamilyProgramList from "@/components/FamilyProgramList";
 import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
@@ -108,6 +110,7 @@ const EspacePersonnel = () => {
             </div>
           </div>
 
+          {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && user && <FamilyProgramList clientId={user.id} />}
           {/* Tabs Navigation modernisées */}
           <Tabs value={selectedTab} onValueChange={(tab) => {
             // Vérifier l'authentification pour les onglets protégés (utilise la liste unifiée)
@@ -291,6 +294,7 @@ const EspacePersonnel = () => {
 
             {/* Attestations Crédit d'Impôt et CAF */}
             <TabsContent value="attestations" className="space-y-6">
+              {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && user && <FamilyPackageAnnualStatements clientId={user.id} />}
               <AttestationsManager />
             </TabsContent>
 

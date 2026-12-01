@@ -1,0 +1,49 @@
+import FamilyPackageChat from "./FamilyPackageChat";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { packageServices, type PackageService } from "@/utils/familyPackages";
+
+const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+const date = new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Paris"});
+type Offer = { id: string; status: string; service_code: PackageService; starts_at: string; ends_at: string; postal_code: string; hourly_cents: number };
+const status: Record<string,string> = { offered:"À accepter",accepted:"Acceptée",declined:"Refusée",expired:"Expirée" };
+
+export default function FamilyPackageOffers() {
+  const [offers,setOffers] = useState<Offer[]>([]);
+  const [chatIds,setChatIds] = useState<string[]>([]);
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+
+  async function refresh() {
+    const {data,error} = await database.rpc("my_family_package_offers");
+    if (error) setMessage("Le suivi des missions packages est indisponible.");
+    else setOffers(data as Offer[]);
+    const chat = await database.rpc("my_family_package_provider_chats");
+    if (!chat.error) setChatIds((chat.data as { proposal_id: string }[]).map((entry) => entry.proposal_id));
+  }
+  useEffect(() => { void refresh(); }, []);
+
+  async function respond(id:string, accept:boolean) {
+    setBusy(true);
+    try {
+      const {data,error} = await database.rpc("respond_family_package_offer",{p_offer:id,p_accept:accept});
+      setMessage(error ? error.message : status[data as string] ?? "Réponse enregistrée");
+      if (!error) await refresh();
+    } finally { setBusy(false); }
+  }
+
+  if (!offers.length && !message) return null;
+  return <section className="mx-auto my-6 max-w-5xl space-y-3 rounded border p-5">
+    <h2 className="text-xl font-semibold">Missions des packages</h2>
+    {message && <p role="status">{message}</p>}
+    {offers.map((offer) => <article key={offer.id} className="space-y-2 border-t pt-2">
+      <p>{packageServices[offer.service_code]} · {date.format(new Date(offer.starts_at))} · {offer.postal_code}</p>
+      <p>{offer.hourly_cents/100} €/h · {status[offer.status]}</p>
+      {chatIds.includes(offer.id) && <FamilyPackageChat proposalId={offer.id} />}
+      {offer.status === "offered" && <div className="flex gap-2">
+        <button disabled={busy} className="rounded border px-3 py-1" onClick={() => void respond(offer.id,true)}>Accepter</button>
+        <button disabled={busy} className="rounded border px-3 py-1" onClick={() => void respond(offer.id,false)}>Refuser</button>
+      </div>}
+    </article>)}
+  </section>;
+}

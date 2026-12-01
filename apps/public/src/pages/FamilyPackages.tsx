@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Phone } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import FamilyProgramRequest from "@/components/FamilyProgramRequest";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import activePhoto from "@/assets/activity-home-help.jpg";
@@ -162,12 +163,17 @@ function PackageConfigurator({ offer }: { offer: Offer }) {
               </p>
             )}
           </div>
-          <p className="my-4 text-sm leading-relaxed text-muted-foreground">La réservation en ligne des packages ouvrira bientôt. Vous pouvez nous contacter pour préparer votre demande.</p>
+          <p className="my-4 text-sm leading-relaxed text-muted-foreground">{import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true"
+              ? "Mode test. Saisissez des données fictives."
+              : "La réservation en ligne des packages ouvrira bientôt. Vous pouvez nous contacter pour préparer votre demande."}</p>
           <Link to="/contact" className={`${primaryAction} w-full`}>
             <Phone className="h-4 w-4" aria-hidden="true" />Être accompagné
           </Link>
         </aside>
       </div>
+      {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && (
+        <FamilyProgramRequest key={JSON.stringify(composition)} offer={offer.slug} composition={composition} />
+      )}
     </>
   );
 }

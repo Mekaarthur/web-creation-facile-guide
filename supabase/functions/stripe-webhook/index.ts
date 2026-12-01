@@ -42,6 +42,18 @@ serve(async (req) => {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       console.log(`Paiement complété pour session: ${session.id}`);
+      if (session.metadata?.family_program_id) {
+        if (!event.livemode && session.payment_status === "paid" && session.currency === "eur") {
+          const { error } = await supabaseAdmin.rpc("confirm_family_program_payment", {
+            p_program: session.metadata.family_program_id,
+            p_amount: session.amount_total,
+            p_intent: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
+          });
+          if (error) throw error;
+        }
+        return new Response(JSON.stringify({ received: true }), { headers: corsHeaders });
+      }
+
 
       // FIX 8 — Fallback: créer le booking si le client a fermé l'onglet avant /payment-success
       const { data: existingBookings } = await supabaseAdmin
@@ -85,6 +97,18 @@ serve(async (req) => {
           priority: 'normal',
         },
       }).catch(() => {});
+    }
+
+    if (!event.livemode && ["refund.created","refund.updated","refund.failed"].includes(event.type)) {
+      const refund = event.data.object as Stripe.Refund;
+      if (refund.metadata?.family_package_refund_id && refund.currency === "eur") {
+        const {error} = await supabaseAdmin.rpc("sync_family_package_test_refund",{
+          p_refund:refund.metadata.family_package_refund_id,p_stripe_id:refund.id,p_amount:refund.amount,
+          p_intent:typeof refund.payment_intent==="string" ? refund.payment_intent : refund.payment_intent?.id,
+          p_status:refund.status ?? "pending",
+        });
+        if (error) throw error;
+      }
     }
 
     // Gérer les remboursements
