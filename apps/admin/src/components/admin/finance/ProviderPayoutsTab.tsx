@@ -25,7 +25,9 @@ interface ProviderPayout {
 const QUERY_KEY = ['admin-provider-payouts'] as const;
 
 async function fetchPayouts(): Promise<ProviderPayout[]> {
-  const { data, error } = await supabase
+  // Migration 17 is deployed; generated client types predate its new columns.
+  const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+  const { data, error } = await database
     .from("financial_transactions")
     .select(`
       *,

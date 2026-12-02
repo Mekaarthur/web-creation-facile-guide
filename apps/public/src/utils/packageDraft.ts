@@ -13,7 +13,7 @@ export function readPackageDraft(offer:string):Composition|null {
   try {
     const draft=JSON.parse(localStorage.getItem(key)??"null");
     if(!draft||draft.offer!==offer||draft.expires<=Date.now()||!draft.composition)return null;
-    const entries=Object.entries(draft.composition).filter(([service,hours])=>Object.hasOwn(packageServices,service)&&
+    const entries=Object.entries(draft.composition).filter(([service,hours])=>Object.prototype.hasOwnProperty.call(packageServices,service)&&
       typeof hours==="number"&&Number.isInteger(hours)&&(hours===0||(hours>=2&&hours<=32)));
     return Object.fromEntries(entries) as Composition;
   }catch{return null;}
