@@ -203,7 +203,6 @@ const AdminReservations = () => {
     <div className="space-y-6 p-4 sm:p-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold">Réservations</h1>
-        <Link to="/modern-admin/programmes" className="text-primary underline">Gérer les réservations packages (administration)</Link>
         <p className="text-muted-foreground text-sm sm:text-base">Gestion complète des réservations de services</p>
       </div>
 

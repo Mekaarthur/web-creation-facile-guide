@@ -156,7 +156,7 @@ export default function FamilyPrograms() {
   if(!admin) return <p>Accès réservé aux administrateurs.</p>;
   return <main className="space-y-4 p-4">
     <h1 className="text-2xl font-semibold">Réservations packages</h1>
-    <div className="flex flex-wrap gap-3"><Link className="underline" to="/modern-admin/reservations">Réservations à l’unité</Link><Link className="underline" to="/modern-admin/package-prestataires">Compétences et planning prestataires</Link></div>
+    <div className="flex flex-wrap gap-3"><Link className="underline" to="/modern-admin/package-prestataires">Compétences et planning prestataires</Link></div>
     <label>Statut <select className="border rounded p-2" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>{Object.entries({all:"Tous",awaiting_payment:"Paiement attendu",assigning:"À affecter",covered:"Couvert",confirmed:"Confirmé",completed:"Terminé",refund_required:"Remboursement requis",cancelled:"Annulé",refunded:"Remboursé"}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
     {!programs.length && <p>Aucun programme dans cette sélection.</p>}
     <button className="underline" onClick={() => void refresh()}>Actualiser</button>

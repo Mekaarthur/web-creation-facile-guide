@@ -6,12 +6,12 @@ const eur=(n:number)=>(n/100).toLocaleString("fr-FR",{style:"currency",currency:
 type Payment={source_type:string;source_id:string;payment_reference:string;collected_cents:number;payment_status:string;existing_invoice:boolean};
 type Refund={stripe_refund_id:string;source_id:string;amount_cents:number;refunded_on:string;payment_reference:string};
 type Full={id:string;reference:string|null;amount_cents:number;status:string};
-export default function BillingRefundRegister(){
+export default function BillingRefundRegister({defaultOpen=false}:{defaultOpen?:boolean}){
  const qc=useQueryClient();const [selected,setSelected]=useState("");const [msg,setMsg]=useState("");const [busy,setBusy]=useState(false);
  const q=useQuery({queryKey:["billing-refunds"],queryFn:async()=>{const {data,error}=await db.rpc("admin_billing_refund_register");if(error)throw error;return data as {payments:Payment[];refunds:Refund[];package_full_refunds:Full[]};}});
  const p=q.data?.payments.find(x=>x.source_id===selected);
  async function save(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!p)return;setBusy(true);setMsg("");const f=new FormData(e.currentTarget);try{const {error}=await db.rpc("admin_record_billing_refund",{p_type:p.source_type,p_id:p.source_id,p_refund:f.get("refund"),p_amount:Math.round(Number(f.get("amount"))*100),p_date:f.get("date"),p_evidence:f.get("proof")});if(error)throw error;setSelected("");setMsg("Rapprochement enregistré. Aucun remboursement déclenché.");await q.refetch();await qc.invalidateQueries({queryKey:["sap-preparation"]});await qc.invalidateQueries({queryKey:["consolidated-sap-drafts"]});}catch(e){setMsg((e as {message?:string}).message||"Erreur");}finally{setBusy(false);}}
- return <details className="rounded-xl border bg-card p-5 space-y-3"><summary className="font-semibold text-xl cursor-pointer">Remboursements et préparation des avoirs</summary><p className="text-sm text-muted-foreground">Rapprochement manuel des remboursements Stripe réellement réussis. Aucun avoir officiel n’est émis. Les encaissements rapprochés sont suspendus de la préparation fiscale jusqu’à ventilation validée.</p>
+ return <details open={defaultOpen||undefined} className="rounded-xl border bg-card p-5 space-y-3"><summary className="font-semibold text-xl cursor-pointer">Remboursements et préparation des avoirs</summary><p className="text-sm text-muted-foreground">Rapprochement manuel des remboursements Stripe réellement réussis. Aucun avoir officiel n’est émis. Les encaissements rapprochés sont suspendus de la préparation fiscale jusqu’à ventilation validée.</p>
  {q.isError?<p role="alert">Registre indisponible.</p>:q.isLoading?<p>Chargement…</p>:<>
  <p>Remboursements rapprochés : {q.data?.refunds.length??0}</p>
  {q.data?.package_full_refunds.map(r=><p key={r.id}>Package · {eur(r.amount_cents)} · {r.status} · {r.reference??"Référence en attente"}</p>)}
