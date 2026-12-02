@@ -56,8 +56,8 @@ const FinancialRulesManager = () => {
   };
 
   const handleSave = async (id: string) => {
-    if (editValues.provider_payment >= editValues.client_price) {
-      toast({ title: "Erreur", description: "La part prestataire doit être inférieure au prix client", variant: "destructive" });
+    if (!Number.isFinite(editValues.client_price) || !Number.isFinite(editValues.provider_payment) || editValues.provider_payment <= 0 || editValues.client_price <= editValues.provider_payment) {
+      toast({ title: "Erreur", description: "Renseignez une rémunération positive et inférieure au prix client de référence", variant: "destructive" });
       return;
     }
     try {
@@ -66,7 +66,7 @@ const FinancialRulesManager = () => {
         .update({ client_price: editValues.client_price, provider_payment: editValues.provider_payment })
         .eq('id', id);
       if (error) throw error;
-      toast({ title: "Tarifs mis à jour", description: "Les nouveaux prix sont actifs immédiatement." });
+      toast({ title: "Tarifs mis à jour", description: "La grille financière a été enregistrée. Vérifiez les tarifs clients par prestation." });
       setEditingId(null);
       qc.invalidateQueries({ queryKey: QUERY_KEY });
     } catch {
@@ -86,7 +86,7 @@ const FinancialRulesManager = () => {
       <div>
         <h1 className="text-2xl font-bold">Règles Financières</h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Prix client + rémunération prestataire par univers — source de vérité pour la facturation Stripe
+          Grille financière par univers. Les prix clients par prestation sont gérés dans Gestion des prix.
         </p>
       </div>
 

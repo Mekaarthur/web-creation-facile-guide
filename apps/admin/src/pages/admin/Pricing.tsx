@@ -15,12 +15,13 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { universeServices, calculateProviderPrice } from "@/utils/universeServices";
+import { universeServices } from "@/utils/universeServices";
 
 interface DbPrice {
   service_slug: string;
   client_price: number;
   updated_at: string;
+  is_active: boolean;
 }
 
 interface AuditEntry {
@@ -66,7 +67,8 @@ const diffBadge = (old_: number, new_: number) => {
 async function fetchDbPrices(): Promise<Record<string, DbPrice>> {
   const { data, error } = await supabase
     .from("service_pricing" as any)
-    .select("service_slug, client_price, updated_at");
+    .select("service_slug, client_price, updated_at, is_active")
+    .eq("is_active", true);
   if (error) throw error;
   const map: Record<string, DbPrice> = {};
   (data || []).forEach((row: any) => { map[row.service_slug] = row; });
@@ -96,6 +98,26 @@ const AdminPricing = () => {
     queryKey: ['admin-pricing'],
     queryFn: fetchDbPrices,
   });
+
+  const { data: remunerationRules = [] } = useQuery({
+    queryKey: ['financial-rules-active'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("financial_rules")
+        .select("service_category, provider_payment")
+        .eq("is_active", true);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const remunerationFor = (universeId: string, serviceId: string) => {
+    const category = serviceId === "entretien-jardins-espaces-verts" ? "entretien_espaces_verts"
+      : serviceId === "maintenance" ? "maintenance" : universeId;
+    const matching = remunerationRules.filter(rule => rule.service_category === category);
+    return matching.length === 1 && Number(matching[0].provider_payment) > 0
+      ? `${Number(matching[0].provider_payment).toFixed(2)} €/h`
+      : "À configurer";
+  };
 
   const { data: auditLogs = [], isLoading: loadingAudit } = useQuery<AuditEntry[]>({
     queryKey: ['admin-pricing-audit'],
@@ -155,7 +177,7 @@ const AdminPricing = () => {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold">Gestion des prix</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Modifiez les prix à la demande — le prestataire reçoit toujours 72 % du prix client
+            Modifiez les prix clients. La rémunération de référence est fixée séparément par Bikawô dans les règles financières.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => refetchPrices()} disabled={loadingPrices}>
@@ -214,7 +236,7 @@ const AdminPricing = () => {
                         <span>Service</span>
                         <span className="text-center">Prix par défaut</span>
                         <span className="text-center">Prix actuel</span>
-                        <span className="text-center">Part prestataire</span>
+                        <span className="text-center">Grille prestataire</span>
                         <span className="text-center">Action</span>
                       </div>
 
@@ -252,9 +274,7 @@ const AdminPricing = () => {
                             </div>
                             <div className="text-center">
                               <span className="text-sm text-muted-foreground">
-                                {activePrice !== null
-                                  ? `${calculateProviderPrice(activePrice).toFixed(2)} €`
-                                  : "—"}
+                                {activePrice !== null ? remunerationFor(universe.id, service.id) : "Sur devis"}
                               </span>
                             </div>
                             <div className="text-center">
@@ -386,8 +406,8 @@ const AdminPricing = () => {
               {editState.newPrice && !isNaN(parseFloat(editState.newPrice)) && (
                 <div className="text-xs text-muted-foreground bg-muted/20 rounded-lg p-3">
                   <div className="flex justify-between">
-                    <span>Part prestataire (72 %) :</span>
-                    <span className="font-medium">{calculateProviderPrice(parseFloat(editState.newPrice)).toFixed(2)} €</span>
+                    <span>Rémunération de référence :</span>
+                    <span className="font-medium">{remunerationFor(editState.universeId, editState.slug)}</span>
                   </div>
                   <div className="flex justify-between mt-1">
                     <span>Variation :</span>

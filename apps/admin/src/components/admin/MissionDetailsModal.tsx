@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +18,6 @@ import {
   Calendar, 
   Clock,
   FileText,
-  CreditCard,
   Ban
 } from "lucide-react";
 
@@ -61,13 +61,19 @@ export const MissionDetailsModal = ({ mission, onClose, onUpdate }: MissionDetai
   const [cancellationReason, setCancellationReason] = useState("");
   const { toast } = useToast();
 
-  const calculateCommission = (totalPrice: number) => {
-    return (totalPrice * 0.28).toFixed(2);
-  };
-
-  const calculateProviderPayment = (totalPrice: number) => {
-    return (totalPrice * 0.72).toFixed(2);
-  };
+  const { data: transaction, isLoading: loadingTransaction } = useQuery({
+    queryKey: ["mission-financial-transaction", mission.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("financial_transactions")
+        .select("client_price, provider_payment, company_commission, client_paid_at, provider_paid_at, payment_status")
+        .eq("booking_id", mission.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const money = (value: number | null | undefined) =>
+    value == null ? "—" : Number(value).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
   const handleStatusChange = async (newStatus: string) => {
     setIsLoading(true);
@@ -141,81 +147,6 @@ export const MissionDetailsModal = ({ mission, onClose, onUpdate }: MissionDetai
       toast({
         title: "Erreur",
         description: "Impossible de mettre à jour le statut",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleValidatePayment = async () => {
-    setIsLoading(true);
-    try {
-      // Update mission status to paid
-      const { error: bookingError } = await supabase
-        .from('bookings')
-        .update({ status: 'paid' })
-        .eq('id', mission.id);
-
-      if (bookingError) throw bookingError;
-
-      // Create financial transaction record
-      const { error: transactionError } = await supabase
-        .from('financial_transactions')
-        .insert({
-          booking_id: mission.id,
-          client_id: mission.client_id,
-          provider_id: mission.provider_id || '',
-          service_category: mission.services?.category || 'other',
-          client_price: mission.total_price,
-          provider_payment: Number(calculateProviderPayment(mission.total_price)),
-          company_commission: Number(calculateCommission(mission.total_price)),
-          payment_status: 'completed',
-          client_paid_at: new Date().toISOString(),
-          provider_paid_at: new Date().toISOString()
-        });
-
-      if (transactionError) throw transactionError;
-
-      // Log admin action
-      await supabase.from('admin_actions_log').insert({
-        admin_user_id: (await supabase.auth.getUser()).data.user?.id,
-        entity_type: 'booking',
-        entity_id: mission.id,
-        action_type: 'payment_validated',
-        description: `Paiement validé pour la mission - ${mission.total_price}€`
-      });
-
-      // Notify provider
-      if (mission.provider_id) {
-        const { data: providerData } = await supabase
-          .from('providers')
-          .select('user_id')
-          .eq('id', mission.provider_id)
-          .single();
-
-        if (providerData?.user_id) {
-          await supabase.from('notifications').insert({
-            user_id: providerData.user_id,
-            title: 'Paiement validé',
-            message: `Le paiement de ${calculateProviderPayment(mission.total_price)}€ pour votre mission du ${new Date(mission.booking_date).toLocaleDateString('fr-FR')} a été validé.`,
-            type: 'payment_received'
-          });
-        }
-      }
-
-      toast({
-        title: "Paiement validé",
-        description: "Le paiement au prestataire a été traité",
-      });
-
-      onUpdate();
-      onClose();
-    } catch (error) {
-      console.error('Error validating payment:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de valider le paiement",
         variant: "destructive",
       });
     } finally {
@@ -349,22 +280,22 @@ export const MissionDetailsModal = ({ mission, onClose, onUpdate }: MissionDetai
                 <div className="grid grid-cols-3 gap-4">
                   <div className="text-center p-4 border rounded-lg">
                     <p className="text-sm text-muted-foreground mb-1">Montant total</p>
-                    <p className="text-2xl font-bold">{mission.total_price.toFixed(2)}€</p>
-                    <p className="text-xs text-muted-foreground">Payé par le client</p>
+                    <p className="text-2xl font-bold">{money(transaction?.client_price ?? mission.total_price)}</p>
+                    <p className="text-xs text-muted-foreground">{transaction?.client_paid_at ? "Payé par le client" : "Montant de la réservation"}</p>
                   </div>
                   <div className="text-center p-4 border rounded-lg bg-primary/5">
                     <p className="text-sm text-muted-foreground mb-1">Commission Bikawo</p>
                     <p className="text-2xl font-bold text-primary">
-                      {calculateCommission(mission.total_price)}€
+                      {money(transaction?.company_commission)}
                     </p>
-                    <p className="text-xs text-muted-foreground">28% du total</p>
+                    <p className="text-xs text-muted-foreground">Montant enregistré</p>
                   </div>
                   <div className="text-center p-4 border rounded-lg bg-green-50 dark:bg-green-950">
                     <p className="text-sm text-muted-foreground mb-1">Revenu prestataire</p>
                     <p className="text-2xl font-bold text-green-600">
-                      {calculateProviderPayment(mission.total_price)}€
+                      {money(transaction?.provider_payment)}
                     </p>
-                    <p className="text-xs text-muted-foreground">72% du total</p>
+                    <p className="text-xs text-muted-foreground">Montant enregistré</p>
                   </div>
                 </div>
 
@@ -373,11 +304,11 @@ export const MissionDetailsModal = ({ mission, onClose, onUpdate }: MissionDetai
                     <div>
                       <p className="font-medium">Statut du paiement</p>
                       <p className="text-sm text-muted-foreground">
-                        {mission.status === 'paid' ? 'Paiement effectué au prestataire' : 'En attente de validation'}
+                        {loadingTransaction ? 'Chargement…' : transaction?.provider_paid_at ? 'Versement prestataire enregistré' : 'Versement non enregistré'}
                       </p>
                     </div>
-                    <Badge variant={mission.status === 'paid' ? 'default' : 'outline'}>
-                      {mission.status === 'paid' ? 'Payé' : 'En attente'}
+                    <Badge variant={transaction?.provider_paid_at ? 'default' : 'outline'}>
+                      {transaction?.provider_paid_at ? 'Payé' : 'En attente'}
                     </Badge>
                   </div>
                 </div>
@@ -470,19 +401,14 @@ export const MissionDetailsModal = ({ mission, onClose, onUpdate }: MissionDetai
                   </>
                 )}
 
-                {mission.status === 'completed' && (
-                  <Button
-                    onClick={handleValidatePayment}
-                    disabled={isLoading}
-                    className="w-full"
-                    variant="default"
-                  >
-                    <CreditCard className="h-4 w-4 mr-2" />
-                    Valider le paiement au prestataire
-                  </Button>
+                {mission.status === 'completed' && !transaction?.provider_paid_at && (
+                  <p className="rounded border p-3 text-sm text-muted-foreground">
+                    Le versement de la rémunération enregistrée se traite dans l’espace Finance,
+                    une fois la mission réalisée et son paiement client vérifié.
+                  </p>
                 )}
 
-                {mission.status === 'paid' && (
+                {transaction?.provider_paid_at && (
                   <div className="text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg">
                     <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
                     <p className="font-medium text-green-600">Mission terminée et payée</p>

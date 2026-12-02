@@ -5,17 +5,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calculator, Info, TrendingUp } from 'lucide-react';
+import { useFinancialRates } from '@/hooks/useFinancialRates';
 
-const SERVICES: Record<string, { label: string; clientRate: number; providerRate: number }> = {
-  bika_maison:   { label: 'Bika Maison',   clientRate: 25, providerRate: 18 },
-  bika_kids:     { label: 'Bika Kids',     clientRate: 25, providerRate: 18 },
-  bika_vie:      { label: 'Bika Vie',      clientRate: 25, providerRate: 18 },
-  bika_animals:  { label: 'Bika Animals',  clientRate: 25, providerRate: 18 },
-  bika_seniors:  { label: 'Bika Seniors',  clientRate: 30, providerRate: 22 },
-  bika_travel:   { label: 'Bika Travel',   clientRate: 30, providerRate: 22 },
-  bika_pro:      { label: 'Bika Pro',      clientRate: 40, providerRate: 29 },
+const SERVICE_LABELS: Record<string, string> = {
+  bika_maison: 'Bika Maison', bika_kids: 'Bika Kids', bika_vie: 'Bika Vie',
+  bika_animals: 'Bika Animals', bika_seniors: 'Bika Seniors', bika_travel: 'Bika Travel',
+  bika_pro: 'Bika Pro', bika_plus: 'Bika Plus', bika_menage: 'Bika Ménage',
 };
-
 const FREQUENCIES: Record<string, { label: string; sessionsPerMonth: number }> = {
   '1x_semaine':  { label: '1× par semaine',     sessionsPerMonth: 4  },
   '2x_semaine':  { label: '2× par semaine',      sessionsPerMonth: 8  },
@@ -24,28 +20,21 @@ const FREQUENCIES: Record<string, { label: string; sessionsPerMonth: number }> =
   '1x_mois':     { label: '1× par mois',         sessionsPerMonth: 1  },
 };
 
-// Taux URSSAF micro-entrepreneur SAP (services à la personne) = 13,3 %
-const URSSAF_RATE = 0.133;
-
 export const EarningsSimulator = () => {
   const [serviceKey, setServiceKey] = useState('bika_maison');
+  const { data: rates = {}, isLoading, isError } = useFinancialRates();
   const [hours, setHours] = useState(3);
   const [freqKey, setFreqKey] = useState('1x_semaine');
 
-  const svc  = SERVICES[serviceKey];
+  const serviceKeys = Object.keys(rates);
+  const selectedKey = serviceKeys.includes(serviceKey) ? serviceKey : serviceKeys[0];
+  const providerRate = selectedKey ? rates[selectedKey] : undefined;
   const freq = FREQUENCIES[freqKey];
-
-  const grossPerSession = svc.providerRate * hours;
   const sessionsPerMonth = freq.sessionsPerMonth;
-
-  const grossPerMonth = grossPerSession * sessionsPerMonth;
-  const grossPerYear  = grossPerMonth * 12;
-
-  const urssafPerMonth = Math.round(grossPerMonth * URSSAF_RATE);
-  const netPerMonth    = grossPerMonth - urssafPerMonth;
-  const netPerYear     = grossPerYear  - urssafPerMonth * 12;
-
-  const marginPct = Math.round(((svc.clientRate - svc.providerRate) / svc.clientRate) * 100);
+  const grossPerSession = providerRate === undefined ? null : providerRate * hours;
+  const grossPerMonth = grossPerSession === null ? null : grossPerSession * sessionsPerMonth;
+  const grossPerYear = grossPerMonth === null ? null : grossPerMonth * 12;
+  const money = (value: number | null) => value === null ? "—" : value.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
   return (
     <Card>
@@ -60,11 +49,11 @@ export const EarningsSimulator = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Type de service</Label>
-            <Select value={serviceKey} onValueChange={setServiceKey}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+            <Select value={selectedKey ?? ""} onValueChange={setServiceKey}>
+              <SelectTrigger><SelectValue placeholder={isLoading ? "Chargement…" : "Sélectionner un service"} /></SelectTrigger>
               <SelectContent>
-                {Object.entries(SERVICES).map(([k, { label }]) => (
-                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                {serviceKeys.map(k => (
+                  <SelectItem key={k} value={k}>{SERVICE_LABELS[k] ?? k}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -98,17 +87,17 @@ export const EarningsSimulator = () => {
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center">
             <p className="text-xs text-muted-foreground mb-1">Par session</p>
-            <p className="text-2xl font-bold text-primary">{grossPerSession}€</p>
+            <p className="text-2xl font-bold text-primary">{money(grossPerSession)}</p>
             <p className="text-xs text-muted-foreground">brut</p>
           </div>
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Par mois (net)</p>
-            <p className="text-2xl font-bold text-green-700">{netPerMonth}€</p>
+            <p className="text-xs text-muted-foreground mb-1">Par mois (brut)</p>
+            <p className="text-2xl font-bold text-green-700">{money(grossPerMonth)}</p>
             <p className="text-xs text-muted-foreground">{sessionsPerMonth} session{sessionsPerMonth > 1 ? 's' : ''}</p>
           </div>
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Par an (net)</p>
-            <p className="text-xl font-bold text-blue-700">{netPerYear.toLocaleString('fr-FR')}€</p>
+            <p className="text-xs text-muted-foreground mb-1">Par an (brut)</p>
+            <p className="text-xl font-bold text-blue-700">{money(grossPerYear)}</p>
             <p className="text-xs text-muted-foreground">estimé</p>
           </div>
         </div>
@@ -121,28 +110,20 @@ export const EarningsSimulator = () => {
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Tarif prestataire</span>
-            <span>{svc.providerRate}€/h</span>
+            <span>{providerRate === undefined ? "À confirmer" : `${money(providerRate)}/h`}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Revenu brut ({sessionsPerMonth} × {hours}h)</span>
-            <span className="font-medium">{grossPerMonth}€</span>
+            <span className="font-medium">{money(grossPerMonth)}</span>
           </div>
-          <div className="flex justify-between text-red-600">
-            <span>Cotisations URSSAF (~13,3 %)</span>
-            <span>- {urssafPerMonth}€</span>
-          </div>
-          <div className="flex justify-between font-bold text-green-700 border-t pt-2 mt-1">
-            <span>Revenu net estimé</span>
-            <span>{netPerMonth}€</span>
-          </div>
+
         </div>
 
         <Alert className="border-amber-200 bg-amber-50">
           <Info className="h-4 w-4 text-amber-600" />
           <AlertDescription className="text-amber-800 text-xs">
-            Tarif client : <strong>{svc.clientRate}€/h</strong> · Tarif prestataire : <strong>{svc.providerRate}€/h</strong> · Marge Bikawo : {marginPct}%.
-            Cotisations micro-entrepreneur SAP (13,3 %).
-            Estimation indicative — consultez un expert-comptable pour votre situation personnelle.
+            {isError ? "La grille de rémunération est indisponible."
+              : "Simulation brute selon la grille horaire fixée par Bikawô, avant cotisations et frais professionnels. Le montant contractuel figure dans la mission proposée."}
           </AlertDescription>
         </Alert>
       </CardContent>
