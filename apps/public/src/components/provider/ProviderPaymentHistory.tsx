@@ -1,3 +1,4 @@
+import WeeklyPayoutDocuments from "./WeeklyPayoutDocuments";
 import {revenueBucket,summarizeProviderRevenue,parisMonth,type RevenueBucket} from "@bikawo/shared/lib/providerRevenue";
 import {useState} from "react";
 import {providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
@@ -112,6 +113,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
 
   return (
     <div className="space-y-6">
+      <WeeklyPayoutDocuments />
       <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles et packages · hors archives. Les rémunérations des packages sont suivies par intervention ; les versements sont regroupés chaque semaine.</p></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(card=><Card key={card.key}><CardContent className="p-4 space-y-2"><p className="text-sm font-semibold">{card.label}</p><p className="text-2xl font-bold">{totals[card.key].toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p><p className="text-xs text-muted-foreground">{card.description}</p><Button size="sm" variant={filter===card.key?"default":"outline"} onClick={()=>{setFilter(card.key);setPage(0);}}>Voir</Button></CardContent></Card>)}

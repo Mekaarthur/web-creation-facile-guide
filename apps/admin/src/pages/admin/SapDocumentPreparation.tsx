@@ -36,7 +36,7 @@ export default function SapDocumentPreparation() {
  }
  return <section className="rounded-xl border bg-card p-5 space-y-4">
  <h2 className="font-semibold text-xl">Préparation fiscale annuelle et NOVA</h2>
- <p className="text-sm text-muted-foreground">Registre interne des prestations réalisées et encaissées. Hors archives et tests packages. Aucun document fiscal officiel ni déclaration NOVA automatique. Vérifier le périmètre SAP, les remboursements et les aides avant validation.</p>
+ <p className="text-sm text-muted-foreground">Registre interne des prestations réalisées et encaissées. Les paiements associés à un remboursement rapproché sont exclus provisoirement. Hors archives et tests packages. Aucun document fiscal officiel ni déclaration NOVA automatique. Vérifier le périmètre SAP, les remboursements et les aides avant validation.</p>
  <div className="flex flex-wrap items-center gap-3"><label>Année du paiement <input className={field} type="number" min={2000} max={new Date().getFullYear()} value={year} onChange={e=>setYear(Number(e.target.value))}/></label><button className={field} onClick={()=>void refetch()}>Actualiser</button><button className={field} disabled={!!error||isLoading} onClick={download}>Exporter le registre interne</button></div>
  {error?<p role="alert">Impossible de charger le registre.</p>:isLoading?<p>Chargement…</p>:<>
  <div className="grid gap-3 sm:grid-cols-3"><div>Candidats : <strong>{lines.length}</strong></div><div>À contrôler : <strong>{lines.filter(l=>!l.review).length}</strong></div><div>Base contrôlée indicative : <strong>{eur([...totals.values()].reduce((a,b)=>a+b,0))}</strong></div></div>
