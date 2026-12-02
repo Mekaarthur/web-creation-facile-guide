@@ -14,6 +14,8 @@ import { fr } from 'date-fns/locale';
 interface Transaction {
   id: string;
   booking_id: string | null;
+  package_status?: "projected"|"review"|"due";
+  package_amount_unknown?: boolean;
   service_category: string | null;
   provider_payment: number;
   payment_status: string;
@@ -53,7 +55,19 @@ async function fetchTransactions(providerId: string): Promise<Transaction[]> {
     rows.push(...(data??[]) as unknown as Transaction[]);
     if((data??[]).length<500)break;
   }
-  return rows;
+  for(let offset=0;;offset+=500){
+    const {data,error}=await db.rpc("my_family_package_provider_revenues").order("visit_id").range(offset,offset+499);
+    if(error)throw error;
+    for(const item of data??[]){
+      rows.push({id:"package-"+item.visit_id,booking_id:null,service_category:"package_"+item.service_code,
+        provider_payment:item.amount_cents==null?0:item.amount_cents/100,payment_status:item.revenue_status==="due"?"ready_for_payout":"client_paid",
+        provider_paid_at:null,client_paid_at:null,pricing_review_required:item.revenue_status==="review",
+        payout_started_at:null,created_at:item.starts_at,paid_via:null,bookings:{booking_date:null,status:item.revenue_status==="projected"?"confirmed":"completed"},
+        package_status:item.revenue_status,package_amount_unknown:item.amount_cents==null});
+    }
+    if((data??[]).length<500)break;
+  }
+  return rows.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||a.id.localeCompare(b.id));
 }
 
 export const ProviderPaymentHistory = ({ providerId }: Props) => {
@@ -97,10 +111,11 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles · hors archives. Les rémunérations des packages seront intégrées après consolidation de leur suivi financier.</p></div>
+      <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles et packages · hors archives. Les rémunérations des packages sont suivies par intervention ; leur versement sera intégré au prochain lot.</p></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(card=><Card key={card.key}><CardContent className="p-4 space-y-2"><p className="text-sm font-semibold">{card.label}</p><p className="text-2xl font-bold">{totals[card.key].toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p><p className="text-xs text-muted-foreground">{card.description}</p><Button size="sm" variant={filter===card.key?"default":"outline"} onClick={()=>{setFilter(card.key);setPage(0);}}>Voir</Button></CardContent></Card>)}
       </div>
+      {transactions.some(t=>t.package_amount_unknown)&&<p role="status" className="text-sm text-muted-foreground">Certaines rémunérations packages restent à déterminer et ne sont pas incluses dans les montants.</p>}
       <p className="text-sm">Versements enregistrés ce mois : <strong>{monthTotal.toFixed(2)} €</strong></p>
       <div className="flex flex-wrap gap-2"><Button variant={filter==="all"?"default":"outline"} onClick={()=>{setFilter("all");setPage(0);}}>Toutes les transactions</Button><Button variant={filter==="excluded"?"default":"outline"} onClick={()=>{setFilter("excluded");setPage(0);}}>Non exigibles / exclues des totaux</Button></div>
 
@@ -123,14 +138,14 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
           ) : (
             <div className="divide-y">
               {visible.slice(safePage*20,safePage*20+20).map((tx) => {
-                const status = providerFinancialStatus(tx);
+                const status = tx.package_status==="projected"?{code:"projected",label:"Package — prévisionnel"}:tx.package_status==="review"?{code:"review",label:"Package — à contrôler"}:tx.package_status==="due"?{code:"due",label:"Package — validé, versement à organiser"}:providerFinancialStatus(tx);
                 const date   = tx.provider_paid_at || tx.created_at;
                 const missionDate = tx.bookings?.booking_date;
                 return (
                   <div key={tx.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-muted/30 transition-colors">
                     <div className="space-y-0.5 min-w-0 flex-1">
                       <p className="font-medium text-sm">
-                        {tx.service_category ? (CATEGORY_LABEL[tx.service_category] ?? tx.service_category) : 'Service'}
+                        {tx.service_category?.startsWith('package_') ? 'Package · '+( {menage:'Ménage',repassage:'Repassage',garde:'Garde d’enfants',repas:'Repas',administratif:'Assistance administrative',numerique:'Initiation numérique'} as Record<string,string>)[tx.service_category.slice(8)] : tx.service_category ? (CATEGORY_LABEL[tx.service_category] ?? tx.service_category) : 'Service'}
                       </p>
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{format(new Date(date), 'd MMM yyyy', { locale: fr })}</span>
@@ -145,7 +160,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
                     <div className="flex flex-wrap items-center gap-3">
                       <Badge variant={status.code==="paid"?"default":"outline"}>{status.label}</Badge>
                       <span className={`font-bold text-base tabular-nums ${status.code==="paid"?"text-green-700":"text-muted-foreground"}`}>
-                        {status.code==="paid"?"+":""}{(tx.provider_payment || 0).toFixed(2)} €
+                        {tx.package_amount_unknown?"Montant à déterminer":`${status.code==="paid"?"+":""}${(tx.provider_payment || 0).toFixed(2)} €`}
                       </span>
                     </div>
                   </div>
