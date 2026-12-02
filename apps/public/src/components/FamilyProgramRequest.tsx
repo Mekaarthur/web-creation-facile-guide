@@ -95,7 +95,7 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
 
   return <form className="space-y-5 rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-7" onSubmit={event=>void submit(event)}>
     <div><p className="text-xs font-semibold text-primary">{quote?"Étape 3 · Validation":"Étape 2 · Planning"}</p><h2 className="mt-1 text-2xl font-bold">{quote?"Vérifier et valider ma réservation":"Organiser mes interventions"}</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Choisissez vos créneaux en heure de Paris. Bikawô vérifie la couverture avant paiement et confirme les intervenants après encaissement.</p></div>
+      <p className="mt-2 text-sm text-muted-foreground">Choisissez librement vos créneaux en heure de Paris. Après paiement, Bikawô recherche et confirme vos intervenants dans le délai indiqué. Si votre package ne peut être assuré, Bikawô procède à son remboursement intégral.</p></div>
     <fieldset disabled={busy} className="grid gap-5">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm font-medium">Adresse d’intervention<input className={input} value={address} required minLength={5} maxLength={300} onChange={event=>{setAddress(event.target.value);setRequestKey(crypto.randomUUID());setQuote(null);}}/></label>
