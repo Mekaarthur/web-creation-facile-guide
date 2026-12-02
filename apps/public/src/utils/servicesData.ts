@@ -211,8 +211,8 @@ export const servicesData: Record<ServiceCategoryKey, ServiceCategory> = {
       {
         slug: "produits-menage",
         title: "Produits de ménage",
-        price: 2.5,
-        priceDisplay: "2,50€ (forfait)",
+        price: 5,
+        priceDisplay: "5€ (forfait)",
         isForfait: true,
         image: serviceHomeCleaning,
         description: "Fourniture de produits de ménage pour les prestations de nettoyage.",

@@ -35,7 +35,8 @@ async function fetchPayouts(): Promise<ProviderPayout[]> {
     .in("payment_status", ["client_paid", "paid", "completed", "ready_for_payout", "needs_stripe_setup"])
     .is("provider_paid_at", null)
     .not("client_paid_at", "is", null)
-    .eq("booking.status", "completed");
+    .eq("booking.status", "completed")
+    .eq("pricing_review_required", false);
 
   if (error) throw error;
 
@@ -167,11 +168,16 @@ export const ProviderPayoutsTab = () => {
         </div>
       </div>
 
+      <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+        Les transactions historiques à rapprocher sont exclues des versements automatiques.
+        Consultez l’historique financier avant toute régularisation.
+      </p>
+
       {payouts.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
             <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
-            Tous les prestataires sont payés
+            Aucun versement validé en attente
           </CardContent>
         </Card>
       ) : (

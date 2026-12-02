@@ -1,6 +1,7 @@
 ﻿import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { signPricedCheckout } from "../_shared/priced-checkout-signature.ts";
 import { individualCatalogue } from "../_shared/individual-catalogue.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { calculateWorkingHours, MIN_DELAY_HOURS, URGENT_THRESHOLD_HOURS, NIGHT_SERVICE_SLUGS } from "../_shared/workingHours.ts";
@@ -71,8 +72,12 @@ serve(async (req) => {
     }
     const slugs = [...new Set(parsedServices.map(s => s?.sl).filter(s => typeof s === "string"))];
     const { data: prices, error: priceError } = await serviceRoleClient
-      .from("service_pricing").select("service_slug,client_price,is_active").in("service_slug", slugs);
+      .from("service_pricing").select("service_slug,client_price,is_active,provider_fixed_payment").in("service_slug", slugs);
     if (priceError) throw new Error("La grille tarifaire est momentanément indisponible.");
+
+    const { data: financialRules, error: rulesError } = await serviceRoleClient
+      .from("financial_rules").select("service_category,provider_payment").eq("is_active", true);
+    if (rulesError) throw new Error("La grille de rémunération est momentanément indisponible.");
 
     let totalCents = 0;
     let isUrgent = false;
@@ -108,9 +113,18 @@ serve(async (req) => {
       const workingHours = calculateWorkingHours(now, serviceDateTime);
       if (!isNight && workingHours < MIN_DELAY_HOURS) throw new Error("Ce créneau n’est plus disponible.");
       if (isNight || workingHours < URGENT_THRESHOLD_HOURS) isUrgent = true;
+      const rules = financialRules?.filter(rule => rule.service_category === service.financialCategory) ?? [];
+      const providerRate = service.forfait
+        ? override?.provider_fixed_payment
+        : rules.length === 1 ? rules[0].provider_payment : null;
+      const providerRateCents = Math.round(Number(providerRate)*100);
+      if (providerRate == null || !Number.isSafeInteger(providerRateCents) || providerRateCents < 0 ||
+          (!service.forfait && providerRateCents === 0) || providerRateCents > rate) {
+        throw new Error("La rémunération de cette prestation doit être confirmée par Bikawô.");
+      }
       totalCents += Math.round(rate * hours);
       return { n:service.name,c:s.c,p:rate/100,q:hours,d:s.d,t:s.t,et:s.et,h:hours,
-        fc:service.financialCategory,ue:service.eligible ? 1 : 0,sl:s.sl };
+        fc:service.financialCategory,ue:service.eligible ? 1 : 0,sl:s.sl,pr:providerRateCents,f:service.forfait ? 1 : 0 };
     });
     if (!Number.isSafeInteger(totalCents) || totalCents !== Math.round(amount*100)) {
       throw new Error("Le prix du panier a changé. Vérifiez votre réservation.");
@@ -182,11 +196,14 @@ serve(async (req) => {
 
     const chargedAmount = totalCents;
     const safeMeta = (key: string) => typeof metadata?.[key] === "string" ? metadata[key].slice(0,490) : "";
+    const signature = await signPricedCheckout(serializedServices,user?.id || "guest",chargedAmount,resolvedEmail);
     const sessionMetadata: Record<string, string> = {
       user_id: user?.id || "guest",
       service_name: lines.map(line => line.n).join(", ").slice(0,490),
       amount: String(chargedAmount/100),
       services: serializedServices,
+      pricing_version: "2",
+      pricing_signature: signature,
       client_name: safeMeta("client_name"),
       client_email: resolvedEmail,
       client_phone: safeMeta("client_phone"),

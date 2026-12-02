@@ -8,7 +8,7 @@ export const individualCatalogue: Record<string, { priceCents: number; name: str
   "maison/courses-urgentes-nuit": {"priceCents": 3000, "name": "Courses urgentes et de nuit", "financialCategory": "bika_maison", "eligible": true, "forfait": false},
   "maison/logistique-organisation": {"priceCents": 3000, "name": "Logistique & Organisation", "financialCategory": "bika_maison", "eligible": true, "forfait": false},
   "maison/rangement-armoire": {"priceCents": 3000, "name": "Rangement d'armoire - Optimisation d'espace de vie", "financialCategory": "bika_maison", "eligible": true, "forfait": false},
-  "maison/produits-menage": {"priceCents": 250, "name": "Produits de ménage", "financialCategory": "bika_maison", "eligible": true, "forfait": true},
+  "maison/produits-menage": {"priceCents": 500, "name": "Produits de ménage", "financialCategory": "bika_maison", "eligible": true, "forfait": true},
   "maison/repassage-vetements": {"priceCents": 2800, "name": "Ménage, vaisselle et repassage des vêtements", "financialCategory": "bika_maison", "eligible": true, "forfait": false},
   "maison/batch-cooking": {"priceCents": 3000, "name": "Batch cooking", "financialCategory": "bika_maison", "eligible": true, "forfait": false},
   "maison/aide-demenagement-amenagement": {"priceCents": 3000, "name": "Aide au déménagement et à l'aménagement", "financialCategory": "bika_maison", "eligible": true, "forfait": false},

@@ -58,6 +58,17 @@ serve(async (req) => {
       }
 
 
+      if (session.metadata?.pricing_version === "2") {
+        if (session.payment_status !== "paid") {
+          return new Response(JSON.stringify({received:true}),{headers:corsHeaders});
+        }
+        const { data, error } = await supabaseAdmin.functions.invoke("verify-payment", {
+          body:{sessionId:session.id},
+        });
+        if (error || !data?.success) throw error ?? new Error("Réservation à reprendre");
+        return new Response(JSON.stringify({received:true}),{headers:corsHeaders});
+      }
+
       // FIX 8 — Fallback: créer le booking si le client a fermé l'onglet avant /payment-success
       const { data: existingBookings } = await supabaseAdmin
         .from('bookings')
