@@ -11,8 +11,9 @@ const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
 const input = "rounded border bg-background p-2";
 
-export default function FamilyProgramRequest({ offer, composition }: {
+export default function FamilyProgramRequest({ offer, composition, prepaid }: {
   offer: string;
+  prepaid: boolean;
   composition: Partial<Record<PackageService, number>>;
 }) {
   const { user, loading } = useAuth();
@@ -31,7 +32,7 @@ export default function FamilyProgramRequest({ offer, composition }: {
   );
 
   if (loading || !visits.length) return null;
-  if (!user) return <Link className="block text-primary underline" to="/auth">Se connecter pour proposer des rendez-vous</Link>;
+  if (!user) return <Link className="block text-primary underline" to="/auth">Se connecter pour réserver ce package</Link>;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +47,8 @@ export default function FamilyProgramRequest({ offer, composition }: {
         setQuote(data as Quote);
         return;
       }
-      const { error: responseError } = await database.rpc("submit_family_program", {
+      const { data: programId, error: responseError } = await database.rpc(
+        prepaid ? "submit_prepaid_family_program" : "submit_family_program", {
         p_offer: offer, p_visits, p_quote: quote, p_request_key: requestKey,
         p_address: values.get("address"), p_postal_code: values.get("postcode"),
       });
@@ -55,21 +57,32 @@ export default function FamilyProgramRequest({ offer, composition }: {
         if (responseError.message.includes("devis a changé")) setQuote(null);
         return;
       }
-      setSubmitted(true);
+      if (prepaid) {
+        const { data, error: paymentError } = await supabase.functions.invoke("family-program-payment", {
+          body: { programId },
+        });
+        if (paymentError || !data?.url) {
+          setError("Impossible d’ouvrir Stripe. Réessayez ou retrouvez votre réservation dans votre espace client.");
+          return;
+        }
+        window.location.assign(data.url);
+      } else {
+        setSubmitted(true);
+      }
     } catch {
       setError("Impossible de joindre Bikawô. Réessayez dans quelques instants.");
     } finally { setBusy(false); }
   }
 
   if (submitted) return <section className="rounded border p-4" role="status">
-    <strong>Demande validée · affectation en cours</strong>
+    <strong>Réservation enregistrée · en cours de confirmation</strong>
     <p>Bikawô vérifie la faisabilité de votre planning.</p>
     <Link to="/espace-personnel" className="text-primary underline">Voir mon espace client</Link>
   </section>;
 
   return <form className="space-y-4 rounded-xl border p-4" onSubmit={(event) => void submit(event)}>
-    <h2 className="text-xl font-semibold">Proposer mes rendez-vous</h2>
-    <p className="text-sm text-muted-foreground">Horaires de Paris, en attente de confirmation.</p>
+    <h2 className="text-xl font-semibold">Choisir mes créneaux</h2>
+    <p className="text-sm text-muted-foreground">Indiquez vos créneaux souhaités, en heure de Paris. Bikawô vérifie leur faisabilité {prepaid ? "après paiement" : "après votre validation"}.</p>
     <fieldset disabled={busy} className="grid gap-3">
       {visits.map((visit) => <label key={visit.key} className="flex flex-wrap items-center justify-between gap-2">
         {packageServices[visit.service_code]} · {visit.hours} h
@@ -82,14 +95,14 @@ export default function FamilyProgramRequest({ offer, composition }: {
       </label>)}
       {quote && <>
         <p>Prix à l’unité {euros.format(quote.gross_cents/100)} · Remise {euros.format(quote.discount_cents/100)}</p>
-        <p className="font-semibold">Montant proposé {euros.format(quote.total_cents/100)}</p>
+        <p className="font-semibold">Prix total avant avantage fiscal {euros.format(quote.total_cents/100)}</p>
         <p>Échéance d’affectation le {date.format(new Date(quote.assignment_due_at))}</p>
         <label>Adresse d’intervention <input name="address" required minLength={5} maxLength={300} className={input} /></label>
         <label>Code postal <input name="postcode" required inputMode="numeric" pattern="[0-9]{5}" className={input} /></label>
-        <label><input type="checkbox" required className="mr-2" />J’accepte le prix et les créneaux proposés.</label>
+        <label><input type="checkbox" required className="mr-2" />J’accepte le prix et le planning prévisionnel.</label>
       </>}
       <button className="w-fit rounded bg-primary px-4 py-2 text-primary-foreground" type="submit">
-        {busy ? "Vérification…" : quote ? "Valider ma demande" : "Calculer mon devis"}
+        {busy ? "Vérification…" : quote ? (prepaid ? "Valider et payer" : "Valider ma réservation") : "Calculer mon devis"}
       </button>
     </fieldset>
     {error && <p className="text-destructive" role="alert">{error}</p>}

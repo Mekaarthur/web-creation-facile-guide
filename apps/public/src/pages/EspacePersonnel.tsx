@@ -110,7 +110,7 @@ const EspacePersonnel = () => {
             </div>
           </div>
 
-          {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && user && <FamilyProgramList clientId={user.id} />}
+          {(import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true") && user && <FamilyProgramList clientId={user.id} />}
           {/* Tabs Navigation modernisées */}
           <Tabs value={selectedTab} onValueChange={(tab) => {
             // Vérifier l'authentification pour les onglets protégés (utilise la liste unifiée)

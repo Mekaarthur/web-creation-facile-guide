@@ -11,8 +11,9 @@ type Contact = { visit_id: string; proposal_id: string; provider_name: string };
 type VisitChange = { id: string; status: string; proposed_start: string; previous_start: string; proposed_service: PackageService; proposed_provider_id: string | null };
 type Change = { id: string; kind: string; status: string; body: string; decision: string | null; family_package_visit_changes: VisitChange[] };
 const labels: Record<string,string> = { reschedule: "Report", exchange: "Échange", cancel: "Annulation", incident: "Signalement" };
-type Program = { id: string; offer: string; status: string; total_cents: number; family_program_visits: Visit[]; family_package_changes: Change[] };
+type Program = { id: string; offer: string; status: string; pay_before_assignment: boolean; full_refund_status: string | null; total_cents: number; family_program_visits: Visit[]; family_package_changes: Change[] };
 const status: Record<string, string> = {
+  awaiting_payment: "Paiement attendu", refund_required: "Remboursement à traiter",
   assigning: "Affectation en cours", covered: "Missions couvertes",
   confirmed: "Confirmé", completed: "Terminé", cancelled: "Annulé",
 };
@@ -40,7 +41,7 @@ export default function FamilyProgramList({ clientId }: { clientId: string }) {
     let current = true;
     setLoadError("");
     database.from("family_programs")
-      .select("id,offer,status,total_cents,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(id,status,proposed_start,previous_start,proposed_service,proposed_provider_id))")
+      .select("id,offer,status,pay_before_assignment,full_refund_status,total_cents,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(id,status,proposed_start,previous_start,proposed_service,proposed_provider_id))")
       .eq("client_id", clientId).order("accepted_at", { ascending: false })
       .then(({ data, error }) => {
         if (!current) return;
@@ -103,9 +104,11 @@ export default function FamilyProgramList({ clientId }: { clientId: string }) {
     {requestMessage && <p role="status">{requestMessage}</p>}
     {programs.map((program) => <article key={program.id} className="border-t pt-3">
       <h3 className="font-semibold">{familyPackages.find((p) => p.slug === program.offer)?.name ?? program.offer}</h3>
-      <p>{status[program.status]} · {euros.format(program.total_cents/100)}</p>
-      {program.status === "covered" && <button className="text-primary underline" disabled={paying}
-        onClick={() => void pay(program.id)}>Régler en mode test</button>}
+      <p>{program.full_refund_status === "succeeded" ? "Annulé et remboursé"
+        : program.pay_before_assignment && program.status === "assigning"
+        ? "Paiement reçu · affectation en cours" : status[program.status]} · {euros.format(program.total_cents/100)}</p>
+      {(program.status === "covered" || program.status === "awaiting_payment") && <button className="text-primary underline" disabled={paying}
+        onClick={() => void pay(program.id)}>{program.pay_before_assignment ? "Payer en ligne" : "Régler en mode test"}</button>}
       <ul>{[...program.family_program_visits].sort((a,b) => a.starts_at.localeCompare(b.starts_at)).map((visit) => {
         const contact = contacts.find((entry) => entry.visit_id === visit.id);
         return <li key={visit.id}>{date.format(new Date(visit.starts_at))} · {packageServices[visit.service_code]}{visit.status === "cancelled" ? " · Annulée" : ""}

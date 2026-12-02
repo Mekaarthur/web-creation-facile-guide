@@ -111,7 +111,7 @@ export default function App() {
                   <Route path="matching" element={<AdminMatching />} />
                   <Route path="missions" element={<AdminMissions />} />
                   <Route path="reservations" element={<AdminReservations />} />
-                  {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && <Route path="programmes" element={<FamilyPrograms />} />}
+                  {(import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true") && <Route path="programmes" element={<FamilyPrograms />} />}
                   <Route path="payments" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminPayments /></AOBlockedRoute>} />
                   <Route path="paiements" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminPayments /></AOBlockedRoute>} />
                   <Route path="invoices" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminInvoices /></AOBlockedRoute>} />

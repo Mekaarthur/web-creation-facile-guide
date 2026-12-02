@@ -68,7 +68,7 @@ const EspacePrestataire = () => {
         <title>Espace prestataire | Bikawo</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && <FamilyPackageOffers />}
+      {(import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true") && <FamilyPackageOffers />}
       <EnhancedProviderDashboard />
     </div>
   );

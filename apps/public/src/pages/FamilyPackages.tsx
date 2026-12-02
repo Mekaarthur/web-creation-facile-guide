@@ -73,6 +73,8 @@ export function FamilyPackageCatalog() {
 }
 
 function PackageConfigurator({ offer }: { offer: Offer }) {
+  const prepaid = import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true";
+  const bookingEnabled = prepaid || import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true";
   const [level, setLevel] = useState<number | null>(null);
   const [composition, setComposition] = useState<Partial<Record<PackageService, number>>>({});
   const { hours, discount } = summarizeComposition(composition);
@@ -163,16 +165,25 @@ function PackageConfigurator({ offer }: { offer: Offer }) {
               </p>
             )}
           </div>
-          <p className="my-4 text-sm leading-relaxed text-muted-foreground">{import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true"
-              ? "Mode test. Saisissez des données fictives."
+          <p className="my-4 text-sm leading-relaxed text-muted-foreground">{bookingEnabled
+              ? prepaid
+                ? "Après paiement, Bikawô vérifie la faisabilité et vous confirme les intervenants."
+                : "Mode test. Saisissez des données fictives."
               : "La réservation en ligne des packages ouvrira bientôt. Vous pouvez nous contacter pour préparer votre demande."}</p>
+          {bookingEnabled && hours > 0 && (
+            <a href="#reservation-package" className={`${primaryAction} mb-2 w-full`}>
+              Réserver ce package <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
           <Link to="/contact" className={`${primaryAction} w-full`}>
             <Phone className="h-4 w-4" aria-hidden="true" />Être accompagné
           </Link>
         </aside>
       </div>
-      {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && (
-        <FamilyProgramRequest key={JSON.stringify(composition)} offer={offer.slug} composition={composition} />
+      {bookingEnabled && hours > 0 && (
+        <section id="reservation-package" className="scroll-mt-24" aria-label="Réservation du package">
+          <FamilyProgramRequest key={JSON.stringify(composition)} offer={offer.slug} composition={composition} prepaid={prepaid} />
+        </section>
       )}
     </>
   );
