@@ -1,3 +1,6 @@
+import {Tabs,TabsList,TabsTrigger,TabsContent} from "@/components/ui/tabs";
+import {useSearchParams} from "react-router-dom";
+import {useAuth} from "@/hooks/useAuth";
 import BillingRefundRegister from "./BillingRefundRegister";
 import MandatedBillingPreparation from "./MandatedBillingPreparation";
 import SapDocumentPreparation from "./SapDocumentPreparation";
@@ -15,9 +18,14 @@ import { fr } from "date-fns/locale";
 
 const AdminInvoices = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const {hasRole}=useAuth(); const admin=hasRole("admin");
+  const [params,setParams]=useSearchParams();
+  const tabs=[{id:"issued",label:"Factures existantes"},{id:"mandat",label:"Facturation sous mandat"},{id:"refunds",label:"Remboursements et avoirs"},{id:"sap",label:"Fiscalité et NOVA"}].filter(t=>admin||t.id==="issued");
+  const current=tabs.some(t=>t.id===params.get("view"))?params.get("view")!:"issued";
 
-  const { data: invoices, isLoading } = useQuery({
+  const { data: invoices, isLoading, isError } = useQuery({
     queryKey: ['admin-invoices'],
+    enabled: current==='issued',
     queryFn: async () => {
       const { data, error } = await supabase
         .from('invoices')
@@ -47,19 +55,26 @@ const AdminInvoices = () => {
   const totalAmount = invoices?.reduce((sum, inv) => sum + (inv.amount || 0), 0) || 0;
   const paidAmount = invoices?.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + (inv.amount || 0), 0) || 0;
 
+  function exportRecords(){
+    const safe=(v:unknown)=>{let s=String(v??"");if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const rows=[["Numéro","Date","Montant EUR","Statut"],...(filteredInvoices??[]).map(i=>[i.invoice_number,i.created_at,i.amount,i.status])];
+    const url=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(safe).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Bikawo-registre-factures.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   return (
-    <div className="space-y-6">
-      <MandatedBillingPreparation />
-      <BillingRefundRegister />
-      <SapDocumentPreparation />
+    <div className="space-y-5">
+      <header><p className="text-xs font-semibold uppercase tracking-wide text-primary">Finance · Documents</p><h1 className="text-2xl sm:text-3xl font-bold mt-1">Factures et fiscalité</h1><p className="text-sm text-muted-foreground mt-1">Retrouvez les documents existants et les registres de préparation. Les brouillons ne sont pas des factures ou attestations officielles.</p></header>
+      <Tabs value={current} onValueChange={v=>{const next=new URLSearchParams(params);if(v==="issued")next.delete("view");else next.set("view",v);setParams(next);}}>
+      <TabsList className="h-auto flex flex-wrap justify-start gap-1">{tabs.map(t=><TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}</TabsList>
+      {admin&&<><TabsContent value="mandat"><MandatedBillingPreparation/></TabsContent><TabsContent value="refunds"><BillingRefundRegister defaultOpen/></TabsContent><TabsContent value="sap"><SapDocumentPreparation/></TabsContent></>}
+      <TabsContent value="issued" className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <FileText className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold">Gestion des Factures</h1>
+          <h2 className="text-xl font-semibold">Factures enregistrées</h2>
         </div>
-        <Button>
+        <Button onClick={exportRecords} disabled={isLoading||isError||!invoices}>
           <Download className="h-4 w-4 mr-2" />
-          Exporter
+          Exporter CSV
         </Button>
       </div>
 
@@ -71,7 +86,7 @@ const AdminInvoices = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total factures</p>
-              <p className="text-2xl font-bold">{invoices?.length || 0}</p>
+              <p className="text-2xl font-bold">{isError?"—":isLoading?"…":invoices?.length??0}</p>
             </div>
           </CardContent>
         </Card>
@@ -82,7 +97,7 @@ const AdminInvoices = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Montant total</p>
-              <p className="text-2xl font-bold">{totalAmount.toFixed(2)}€</p>
+              <p className="text-2xl font-bold">{isError?"—":isLoading?"…":totalAmount.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p>
             </div>
           </CardContent>
         </Card>
@@ -93,7 +108,7 @@ const AdminInvoices = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Montant payé</p>
-              <p className="text-2xl font-bold">{paidAmount.toFixed(2)}€</p>
+              <p className="text-2xl font-bold">{isError?"—":isLoading?"…":paidAmount.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p>
             </div>
           </CardContent>
         </Card>
@@ -101,12 +116,12 @@ const AdminInvoices = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-wrap gap-2 items-center justify-between">
             <span>Liste des factures</span>
-            <div className="relative w-64">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Rechercher..."
+                aria-label="Rechercher une facture" placeholder="Rechercher..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9"
@@ -115,7 +130,7 @@ const AdminInvoices = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {isError ? <p role="alert">Registre indisponible.</p> : isLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, i) => (
                 <div key={i} className="h-12 bg-muted animate-pulse rounded" />
@@ -129,13 +144,13 @@ const AdminInvoices = () => {
                   <TableHead>Date</TableHead>
                   <TableHead>Montant</TableHead>
                   <TableHead>Statut</TableHead>
-                  <TableHead>Actions</TableHead>
+
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredInvoices?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                       Aucune facture trouvée
                     </TableCell>
                   </TableRow>
@@ -148,11 +163,7 @@ const AdminInvoices = () => {
                       </TableCell>
                       <TableCell>{invoice.amount?.toFixed(2)}€</TableCell>
                       <TableCell>{getStatusBadge(invoice.status)}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="sm">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+
                     </TableRow>
                   ))
                 )}
@@ -161,6 +172,8 @@ const AdminInvoices = () => {
           )}
         </CardContent>
       </Card>
+      <p className="text-xs text-muted-foreground">Le téléchargement des factures officielles reste à finaliser. Le CSV est un registre, pas une facture.</p>
+      </TabsContent></Tabs>
     </div>
   );
 };

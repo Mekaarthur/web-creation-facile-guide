@@ -1,3 +1,4 @@
+import AdminWorkspaceNav from "./AdminWorkspaceNav";
 import { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Badge } from "@/components/ui/badge";
@@ -300,6 +301,7 @@ export default function ModernAdminLayout() {
 
           {/* Main Content */}
           <main className="flex-1 p-3 sm:p-6 overflow-auto">
+            <AdminWorkspaceNav />
             <Outlet />
           </main>
         </div>
