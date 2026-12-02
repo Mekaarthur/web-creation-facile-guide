@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
 const date = new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"});
-type Visit = { id: string; service_code: string; starts_at: string; status: string };
+type Earning = {hourly_cents:number|null;duration_minutes:number;amount_cents:number|null;status:string};
+type Visit = { id: string; service_code: string; starts_at: string; status: string; family_package_provider_earnings:Earning|null };
 type Change = { id: string; kind: string; status: string; body: string; decision: string | null; family_package_visit_changes: { status: string; previous_start: string; proposed_start: string }[] };
 const changeName: Record<string,string> = { reschedule: "Report", exchange: "Échange", cancel: "Annulation", incident: "Signalement" };
 type Program = { id: string; offer: string; postal_code: string; address: string; status: string; pay_before_assignment: boolean; full_refund_status: string | null; assignment_due_at: string; family_program_visits: Visit[]; family_package_changes: Change[] };
@@ -27,16 +28,22 @@ export default function FamilyPrograms() {
   async function refresh() {
     if(!admin) return;
     let query = database.from("family_programs")
-      .select("id,offer,postal_code,address,status,pay_before_assignment,full_refund_status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
+      .select("id,offer,postal_code,address,status,pay_before_assignment,full_refund_status,assignment_due_at,family_program_visits(id,service_code,starts_at,status,family_package_provider_earnings(hourly_cents,duration_minutes,amount_cents,status)),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
 ;
     if(filter==="refunded") query=query.eq("full_refund_status","succeeded");
     else if(filter!=="all") query=query.eq("status",filter);
     const { data,error,count } = await query.order("assignment_due_at").order("id").range(page*50,page*50+49);
     if (error) setMessage(error.message);
-    else { setPrograms(data as Program[]); setTotal(count ?? 0); }
+    else { setPrograms((data??[]).map(p=>({...p,family_program_visits:p.family_program_visits.map(v=>({...v,family_package_provider_earnings:Array.isArray(v.family_package_provider_earnings)?v.family_package_provider_earnings[0]??null:v.family_package_provider_earnings}))})) as unknown as Program[]); setTotal(count ?? 0); }
   }
 
   useEffect(() => { void refresh(); }, [page,filter,admin]);
+
+  async function approveEarning(visitId:string){
+    if(!window.confirm("Valider cette rémunération ? Aucun virement ne sera déclenché."))return;
+    setBusy(true);
+    try{const {error}=await database.rpc("approve_family_package_provider_earning",{p_visit:visitId});setMessage(error?.message??"Rémunération validée — aucun virement déclenché.");if(!error)await refresh();}finally{setBusy(false);}
+  }
 
   async function manage(visit: string, search: boolean, provider?: string) {
     setBusy(true);
@@ -174,7 +181,13 @@ export default function FamilyPrograms() {
       {program.status==="assigning" && Date.parse(program.assignment_due_at)<=Date.now()+2*3600000 && <p role="status" className="text-destructive font-semibold">{Date.parse(program.assignment_due_at)<=Date.now()?"Échéance dépassée":"Échéance dans moins de deux heures"}</p>}
       <p>Échéance d’affectation le {date.format(new Date(program.assignment_due_at))}</p>
       {program.family_program_visits.map((visit) => <article key={visit.id} className="space-y-2 border-t pt-2">
-        <p>{visit.service_code} · {date.format(new Date(visit.starts_at))} · {visit.status === "assigned" ? "Affectée" : "À couvrir"}</p>
+        <p>{visit.service_code} · {date.format(new Date(visit.starts_at))} · {visit.status === "assigned" ? "Affectée" : visit.status==="completed"?"Terminée":visit.status==="cancelled"?"Annulée":"À couvrir"}</p>
+        {visit.family_package_provider_earnings&&<div className="rounded-lg border bg-muted/30 p-3 space-y-1">
+          <p className="font-semibold">Rémunération de l’intervenant</p>
+          <p>{visit.family_package_provider_earnings.duration_minutes} min · {visit.family_package_provider_earnings.hourly_cents==null?"Tarif à rapprocher":(visit.family_package_provider_earnings.hourly_cents/100).toFixed(2)+" €/h"}</p>
+          <p>{visit.family_package_provider_earnings.amount_cents==null?"Montant à déterminer":(visit.family_package_provider_earnings.amount_cents/100).toFixed(2)+" €"} · {visit.family_package_provider_earnings.status==="approved"?"Validée — non versée":"À contrôler"}</p>
+          {visit.family_package_provider_earnings.status==="review"&&visit.family_package_provider_earnings.amount_cents!=null&&<button className="rounded border p-2" disabled={busy} onClick={()=>void approveEarning(visit.id)}>Valider la rémunération</button>}
+        </div>}
         {program.status === "confirmed" && visit.status === "assigned" && Date.parse(visit.starts_at) < Date.now() &&
           <FamilyPackageFiscalForms programId={program.id} visitId={visit.id} onSaved={() => void refresh()} />}
         {program.status === "assigning" && visit.status === "pending" && <div className="flex flex-wrap gap-2">
