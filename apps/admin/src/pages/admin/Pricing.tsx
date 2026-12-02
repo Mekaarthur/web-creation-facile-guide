@@ -21,7 +21,6 @@ interface DbPrice {
   service_slug: string;
   client_price: number;
   updated_at: string;
-  is_active: boolean;
 }
 
 interface AuditEntry {
@@ -67,8 +66,7 @@ const diffBadge = (old_: number, new_: number) => {
 async function fetchDbPrices(): Promise<Record<string, DbPrice>> {
   const { data, error } = await supabase
     .from("service_pricing" as any)
-    .select("service_slug, client_price, updated_at, is_active")
-    .eq("is_active", true);
+    .select("service_slug, client_price, updated_at");
   if (error) throw error;
   const map: Record<string, DbPrice> = {};
   (data || []).forEach((row: any) => { map[row.service_slug] = row; });

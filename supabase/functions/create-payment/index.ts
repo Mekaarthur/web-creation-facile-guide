@@ -72,7 +72,7 @@ serve(async (req) => {
     }
     const slugs = [...new Set(parsedServices.map(s => s?.sl).filter(s => typeof s === "string"))];
     const { data: prices, error: priceError } = await serviceRoleClient
-      .from("service_pricing").select("service_slug,client_price,is_active,provider_fixed_payment").in("service_slug", slugs);
+      .from("service_pricing").select("service_slug,client_price,provider_fixed_payment").in("service_slug", slugs);
     if (priceError) throw new Error("La grille tarifaire est momentanément indisponible.");
 
     const { data: financialRules, error: rulesError } = await serviceRoleClient
@@ -88,7 +88,7 @@ serve(async (req) => {
       const service = individualCatalogue[key];
       const override = prices?.find(row => row.service_slug === s.sl);
       const rate = override ? Math.round(Number(override.client_price) * 100) : service.priceCents;
-      if (override?.is_active === false || service.priceCents <= 0 || !Number.isSafeInteger(rate) || rate <= 0) {
+      if (service.priceCents <= 0 || !Number.isSafeInteger(rate) || rate <= 0) {
         throw new Error("Cette prestation nécessite une confirmation de Bikawô.");
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(s.d ?? "") ||

@@ -3,8 +3,8 @@ begin;
 -- Explicit fixed remuneration for supplies, independent from hourly labour.
 alter table public.service_pricing add column if not exists provider_fixed_payment numeric
   check (provider_fixed_payment >= 0);
-insert into public.service_pricing(service_slug,universe_id,service_name,client_price,is_active,provider_fixed_payment)
-values('produits-menage','bika_maison','Produits de ménage',5,true,3.50)
+insert into public.service_pricing(service_slug,client_price,provider_fixed_payment)
+values('produits-menage',5,3.50)
 on conflict (service_slug) do update set client_price=5,provider_fixed_payment=3.50,updated_at=now();
 
 alter table public.financial_transactions

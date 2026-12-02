@@ -50,7 +50,6 @@ serve(async (req) => {
       const { data, error } = await adminClient
         .from("service_pricing")
         .select("*")
-        .order("universe_id")
         .order("service_slug");
 
       if (error) throw error;
@@ -85,12 +84,8 @@ serve(async (req) => {
         .from("service_pricing")
         .upsert({
           service_slug: serviceSlug,
-          universe_id:  universeId,
-          service_name: serviceName,
           client_price: numericPrice,
-          is_active:    true,
           updated_at:   new Date().toISOString(),
-          updated_by:   user.id,
         }, { onConflict: "service_slug" });
 
       if (upsertErr) throw upsertErr;
