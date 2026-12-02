@@ -189,7 +189,7 @@ function PackageConfigurator({ offer }: { offer: Offer }) {
           </div>
           <p className="my-4 text-sm leading-relaxed text-muted-foreground">{bookingEnabled
               ? prepaid
-                ? "Bikawô vérifie la couverture avant le paiement, puis vous confirme les intervenants après encaissement."
+                ? "Choisissez librement vos créneaux. Après paiement, Bikawô organise les interventions. Si le package ne peut être assuré, il est intégralement remboursé."
                 : "Mode test. Saisissez des données fictives."
               : "La réservation en ligne des packages ouvrira bientôt. Vous pouvez nous contacter pour préparer votre demande."}</p>
           {bookingEnabled && hours > 0 && (

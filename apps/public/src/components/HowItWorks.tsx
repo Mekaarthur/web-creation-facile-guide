@@ -3,7 +3,7 @@ import { CalendarDays, CheckCircle2, ClipboardList, CreditCard, MessageCircle, R
 const steps = [
   { icon: ClipboardList, title: "Indiquez votre besoin", description: "Choisissez un package adapté à votre situation ou partez d’une prestation à l’unité." },
   { icon: CalendarDays, title: "Composez votre réservation", description: "Sélectionnez les prestations, le volume d’heures et les dates qui vous conviennent." },
-  { icon: CreditCard, title: "Validez et payez", description: "Après vérification de la couverture, validez votre prix total et votre planning prévisionnel. Le paiement se fait via Stripe." },
+  { icon: CreditCard, title: "Validez et payez", description: "Validez votre prix total et votre planning prévisionnel. Payez via Stripe ; Bikawô recherche ensuite vos intervenants." },
   { icon: CheckCircle2, title: "Recevez la confirmation", description: "Bikawô attribue les missions après encaissement. Retrouvez les intervenants et les rendez-vous confirmés dans votre espace." },
   { icon: MessageCircle, title: "Suivez vos prestations", description: "Consultez votre programme, échangez avec les intervenants et transmettez vos demandes de modification." },
   { icon: RefreshCw, title: "Clôturez ou renouvelez", description: "Retrouvez le bilan de votre programme et choisissez de renouveler selon vos prochains besoins." },
