@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { signPricedCheckout } from "../_shared/priced-checkout-signature.ts";
 import { individualCatalogue } from "../_shared/individual-catalogue.ts";
 import { corsHeaders } from "../_shared/cors.ts";
-import { calculateWorkingHours, MIN_DELAY_HOURS, URGENT_THRESHOLD_HOURS, NIGHT_SERVICE_SLUGS } from "../_shared/workingHours.ts";
+import { parisDateTime, calculateWorkingHours, MIN_DELAY_HOURS, URGENT_THRESHOLD_HOURS, NIGHT_SERVICE_SLUGS } from "../_shared/workingHours.ts";
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : "";
@@ -106,12 +106,12 @@ serve(async (req) => {
           Math.round(Number(s.p) * 100) !== rate) {
         throw new Error("Le tarif ou la durée a changé. Actualisez votre panier.");
       }
-      const serviceDateTime = new Date(`${s.d}T${s.t}`);
+      const serviceDateTime = parisDateTime(s.d,s.t);
       if (!Number.isFinite(serviceDateTime.getTime()) || serviceDateTime<=now ||
           serviceDateTime.getTime()-now.getTime()>366*86400_000) throw new Error("Date de réservation invalide.");
       const isNight = NIGHT_SERVICE_SLUGS.includes(s.sl);
       const workingHours = calculateWorkingHours(now, serviceDateTime);
-      if (!isNight && workingHours < MIN_DELAY_HOURS) throw new Error("Ce créneau n’est plus disponible.");
+      if (!isNight && workingHours < MIN_DELAY_HOURS) throw new Error("Réservez au moins 12 heures ouvrées avant la prestation (9 h–18 h, heure de Paris).");
       if (isNight || workingHours < URGENT_THRESHOLD_HOURS) isUrgent = true;
       const rules = financialRules?.filter(rule => rule.service_category === service.financialCategory) ?? [];
       const providerRate = service.forfait
