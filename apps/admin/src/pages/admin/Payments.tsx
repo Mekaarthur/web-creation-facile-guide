@@ -20,7 +20,7 @@ const AdminPayments = () => {
       // Récupérer les transactions financières avec les détails des bookings
       const { data, error } = await supabase
         .from('financial_transactions')
-        .select('*')
+        .select('*').filter('is_verification_archive','eq',false)
         .order('created_at', { ascending: false });
       
       if (error) throw error;

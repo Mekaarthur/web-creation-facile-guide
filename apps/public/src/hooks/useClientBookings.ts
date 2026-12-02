@@ -32,6 +32,7 @@ async function fetchBookings(userId: string): Promise<Booking[]> {
       invoices ( id, invoice_number, status )
     `)
     .eq('client_id', userId)
+    .filter("is_verification_archive", "eq", false)
     .order('booking_date', { ascending: false })
     .limit(500);
   if (error) throw error;

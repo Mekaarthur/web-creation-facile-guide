@@ -207,12 +207,12 @@ export default function EnhancedModernDashboard() {
       ] = await Promise.all([
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('providers').select('id', { count: 'exact', head: true }),
-        supabase.from('bookings').select('id', { count: 'exact', head: true }),
+        supabase.from('bookings').select('id', { count: 'exact', head: true }).filter("is_verification_archive", "eq", false),
         supabase.from('reviews').select('id', { count: 'exact', head: true }).eq('is_approved', false),
         supabase.from('providers').select('id', { count: 'exact', head: true }).in('status', ['pending', 'pending_validation']),
         supabase.from('internal_messages').select('id', { count: 'exact', head: true }).eq('is_read', false),
-        supabase.from('financial_transactions').select('client_price').eq('payment_status', 'completed'),
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+        supabase.from('financial_transactions').select('client_price').filter("is_verification_archive", "eq", false).eq('payment_status', 'completed'),
+        supabase.from('bookings').select('id', { count: 'exact', head: true }).filter("is_verification_archive", "eq", false).eq('status', 'pending'),
       ]);
 
       const unapprovedCount = reviewsData.count || 0;
