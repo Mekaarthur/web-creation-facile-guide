@@ -1,3 +1,4 @@
+import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AnimatedCard } from '@/components/ui/animated-card';
 
 const Payment = () => {
+  const {copy,isEnglish,locale}=usePublicCopy();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -94,13 +96,13 @@ const Payment = () => {
             className="text-white hover:text-white/80 hover:bg-white/10 mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour
+            {copy("Retour","Back")}
           </Button>
           <div className="flex items-center gap-3">
             <Shield className="h-8 w-8" />
             <div>
-              <h1 className="text-2xl font-bold">Paiement sécurisé</h1>
-              <p className="text-white/80">Finalisez votre réservation</p>
+              <h1 className="text-2xl font-bold">{copy("Paiement sécurisé","Secure payment")}</h1>
+              <p className="text-white/80">{copy("Finalisez votre réservation","Complete your booking")}</p>
             </div>
           </div>
         </div>
@@ -114,7 +116,7 @@ const Payment = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Star className="h-5 w-5 text-primary" />
-                  Résumé de votre commande
+                  {copy("Résumé de votre commande","Order summary")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -124,14 +126,14 @@ const Payment = () => {
                     <span className="font-medium">{serviceData.name}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Type:</span>
+                    <span className="text-muted-foreground">{copy("Type:","Type:")}</span>
                     <Badge variant={paymentType === 'subscription' ? 'default' : 'secondary'}>
-                      {paymentType === 'subscription' ? 'Abonnement' : 'Ponctuel'}
+                      {paymentType === 'subscription' ? copy('Abonnement','Subscription') : copy('Ponctuel','One-off')}
                     </Badge>
                   </div>
                   {paymentType === 'one-time' && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Durée:</span>
+                      <span className="text-muted-foreground">{copy("Durée:","Duration:")}</span>
                       <div className="flex items-center gap-1 text-sm">
                         <Clock className="h-3 w-3" />
                         {serviceData.duration}
@@ -149,12 +151,12 @@ const Payment = () => {
                     <span className="font-semibold">Total:</span>
                     <span className="text-2xl font-bold text-primary">
                       {serviceData.price.toFixed(2)}€
-                      {paymentType === 'subscription' && <span className="text-sm">/mois</span>}
+                      {paymentType === 'subscription' && <span className="text-sm">{copy("/mois","/month")}</span>}
                     </span>
                   </div>
                   {serviceData.urssafEligible && paymentType === 'one-time' && (
                     <p className="text-xs text-muted-foreground">
-                      Montant total à régler. Crédit d’impôt annuel possible, sous conditions.
+                      {copy("Montant total à régler. Crédit d’impôt annuel possible, sous conditions.","Total amount due. Annual tax credit may apply, subject to eligibility.")}
                     </p>
                   )}
                 </div>
@@ -164,8 +166,8 @@ const Payment = () => {
             {/* Cartes acceptées */}
             <AnimatedCard className="animate-fade-in-up">
               <CardContent className="p-4">
-                <h4 className="font-medium mb-3">Cartes acceptées</h4>
-                <div className="flex gap-2 items-center">
+                <h4 className="font-medium mb-3">{copy("Cartes acceptées","Accepted cards")}</h4>
+                <div className="flex flex-wrap gap-2 items-center">
                   <div className="bg-blue-600 text-white px-2 py-1 rounded text-xs font-bold">
                     VISA
                   </div>
@@ -180,7 +182,7 @@ const Payment = () => {
                   </div>
                 </div>
                 <div className="mt-3 text-xs text-muted-foreground">
-                  Toutes les transactions sont sécurisées par Stripe
+                  {copy("Toutes les transactions sont sécurisées par Stripe","Transactions are secured by Stripe")}
                 </div>
               </CardContent>
             </AnimatedCard>
@@ -190,24 +192,24 @@ const Payment = () => {
               <CardContent className="p-4">
                 <h4 className="font-medium mb-3 flex items-center gap-2">
                   <Shield className="h-4 w-4 text-green-500" />
-                  Sécurité garantie
+                  {copy("Sécurité garantie","Payment security")}
                 </h4>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-500" />
-                    Cryptage SSL 256 bits
+                    {copy("Cryptage SSL 256 bits","256-bit SSL encryption")}
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-500" />
-                    Authentification 3D Secure
+                    {copy("Authentification 3D Secure","3D Secure authentication")}
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-500" />
-                    Conformité PCI DSS
+                    {copy("Conformité PCI DSS","PCI DSS compliance")}
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-500" />
-                    Données jamais stockées
+                    {copy("Données jamais stockées","Card details are not stored here")}
                   </div>
                 </div>
               </CardContent>
@@ -232,7 +234,7 @@ const Payment = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <CreditCard className="h-5 w-5" />
-                    Choisissez votre mode de paiement
+                    {copy("Choisissez votre mode de paiement","Choose your payment method")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -240,11 +242,11 @@ const Payment = () => {
                     <TabsList className="grid w-full grid-cols-2">
                       <TabsTrigger value="guest" className="flex items-center gap-2">
                         <User className="h-4 w-4" />
-                        Paiement rapide
+                        {copy("Paiement rapide","Guest checkout")}
                       </TabsTrigger>
                       <TabsTrigger value="account" className="flex items-center gap-2">
                         <UserPlus className="h-4 w-4" />
-                        Avec compte
+                        {copy("Avec compte","With an account")}
                       </TabsTrigger>
                     </TabsList>
 
@@ -269,12 +271,12 @@ const Payment = () => {
                       ) : (
                         <div className="text-center space-y-4 p-8">
                           <Lock className="h-12 w-12 text-muted-foreground mx-auto" />
-                          <h3 className="text-lg font-semibold">Connexion requise</h3>
+                          <h3 className="text-lg font-semibold">{copy("Connexion requise","Sign-in required")}</h3>
                           <p className="text-muted-foreground">
-                            Connectez-vous pour accéder à vos moyens de paiement sauvegardés
+                            {copy("Connectez-vous pour accéder à vos moyens de paiement sauvegardés","Sign in to access your saved payment methods")}
                           </p>
                           <Button onClick={handleSwitchToLogin} size="lg">
-                            Se connecter
+                            {copy("Se connecter","Sign in")}
                           </Button>
                         </div>
                       )}

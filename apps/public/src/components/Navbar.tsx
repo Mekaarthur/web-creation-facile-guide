@@ -21,6 +21,7 @@ export default function Navbar() {
   const { user,primaryRole } = useAuth();
   return (
     <>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground" onClick={event=>{const main=document.querySelector("main");if(main){event.preventDefault();main.setAttribute("tabindex","-1");main.focus();main.scrollIntoView({block:"start"});}}}>{en?"Skip to content":"Aller au contenu"}</a>
       <nav aria-label={en?"Main navigation":"Navigation principale"} className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 lg:h-20 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={en?"Bikawô, home":"Bikawô, accueil"}>

@@ -814,3 +814,16 @@
     content-visibility: auto;
   }
 }
+/* UX07: keep keyboard navigation visible and avoid motion-heavy interactions. */
+select:focus-visible, summary:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+main:focus { outline: none; }
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; }
+  [role="dialog"] { max-height: 90dvh; overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

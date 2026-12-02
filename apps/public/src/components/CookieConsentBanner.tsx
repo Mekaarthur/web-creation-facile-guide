@@ -1,3 +1,4 @@
+import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ interface CookiePreferences {
 }
 
 const CookieConsentBanner = () => {
+  const {copy,isEnglish,locale}=usePublicCopy();
   const [showBanner, setShowBanner] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const { user } = useAuth();
@@ -174,46 +176,46 @@ const CookieConsentBanner = () => {
     <>
       {/* Cookie banner compact - affiché seulement si showBanner est true */}
       {showBanner && (
-        <div className="fixed bottom-20 md:bottom-4 left-4 right-4 md:left-4 md:max-w-sm z-40 p-4 bg-card border border-border rounded-xl shadow-elegant animate-in slide-in-from-bottom">
+        <div className="fixed bottom-3 md:bottom-4 left-3 right-3 md:left-4 md:max-w-sm z-[60] p-4 bg-card border border-border rounded-xl shadow-elegant animate-in slide-in-from-bottom">
           <p className="text-xs text-muted-foreground mb-3">
-            🍪 Nous utilisons des cookies pour améliorer votre expérience.{' '}
-            <Link to="/politique-cookies" className="underline hover:text-foreground">En savoir plus</Link>
+            {copy("Nous utilisons des cookies pour améliorer votre expérience.","We use cookies to improve your experience.")}{' '}
+            <Link to="/politique-cookies" className="underline hover:text-foreground">{copy("En savoir plus","Learn more")}</Link>
           </p>
           
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowCustomize(true)}
-              className="text-xs text-muted-foreground hover:text-foreground px-2"
+              className="text-xs text-muted-foreground hover:text-foreground px-2 min-h-11"
             >
-              Personnaliser
+              {copy("Personnaliser","Customise")}
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={rejectAll}
-              className="text-xs text-muted-foreground hover:text-foreground px-2"
+              className="text-xs text-muted-foreground hover:text-foreground px-2 min-h-11"
             >
-              Refuser
+              {copy("Refuser","Reject")}
             </Button>
             <Button
               size="sm"
               onClick={acceptAll}
-              className="text-xs ml-auto"
+              className="text-xs ml-auto min-h-11"
             >
-              Accepter
+              {copy("Accepter","Accept")}
             </Button>
           </div>
         </div>
       )}
 
       <Dialog open={showCustomize} onOpenChange={setShowCustomize}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Personnaliser mes choix de cookies</DialogTitle>
+            <DialogTitle>{copy("Personnaliser mes choix de cookies","Customise cookie choices")}</DialogTitle>
             <DialogDescription>
-              Choisissez les types de cookies que vous souhaitez autoriser
+              {copy("Choisissez les types de cookies que vous souhaitez autoriser","Choose which cookies to allow")}
             </DialogDescription>
           </DialogHeader>
           
@@ -226,10 +228,10 @@ const CookieConsentBanner = () => {
               />
               <div className="flex-1">
                 <label className="text-sm font-medium">
-                  Cookies nécessaires
+                  {copy("Cookies nécessaires","Essential cookies")}
                 </label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Ces cookies sont essentiels au fonctionnement du site et ne peuvent pas être désactivés.
+                  {copy("Ces cookies sont essentiels au fonctionnement du site et ne peuvent pas être désactivés.","These cookies are essential for the website and cannot be switched off.")}
                 </p>
               </div>
             </div>
@@ -244,10 +246,10 @@ const CookieConsentBanner = () => {
               />
               <div className="flex-1">
                 <label className="text-sm font-medium">
-                  Cookies analytiques
+                  {copy("Cookies analytiques","Analytics cookies")}
                 </label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Nous permettent de mesurer l'audience et d'améliorer notre site.
+                  {copy("Nous permettent de mesurer l'audience et d'améliorer notre site.","Help us measure usage and improve the website.")}
                 </p>
               </div>
             </div>
@@ -262,10 +264,10 @@ const CookieConsentBanner = () => {
               />
               <div className="flex-1">
                 <label className="text-sm font-medium">
-                  Cookies marketing
+                  {copy("Cookies marketing","Marketing cookies")}
                 </label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Utilisés pour vous proposer des publicités personnalisées.
+                  {copy("Utilisés pour vous proposer des publicités personnalisées.","Used to offer personalised advertising.")}
                 </p>
               </div>
             </div>
@@ -273,10 +275,10 @@ const CookieConsentBanner = () => {
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setShowCustomize(false)}>
-              Annuler
+              {copy("Annuler","Cancel")}
             </Button>
             <Button onClick={saveCustom}>
-              Enregistrer mes choix
+              {copy("Enregistrer mes choix","Save my choices")}
             </Button>
           </div>
         </DialogContent>

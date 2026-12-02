@@ -12,13 +12,10 @@ import { PageLoadingBar } from "@/components/ui/PageLoadingBar";
 // Lazy — non-critical on first paint
 const MobileStatusBar = lazy(() => import("@/components/MobileStatusBar").then(m => ({ default: m.MobileStatusBar })));
 const CookieConsentBanner = lazy(() => import("@/components/CookieConsentBanner"));
-const InstallPrompt = lazy(() => import("@/components/pwa/InstallPrompt").then(m => ({ default: m.InstallPrompt })));
 const OfflineBanner = lazy(() => import("@/components/pwa/OfflineBanner").then(m => ({ default: m.OfflineBanner })));
 const NavigationBehaviors = lazy(() => import("@/components/NavigationBehaviors").then(m => ({ default: m.NavigationBehaviors })));
 const KeyboardShortcuts = lazy(() => import("@/components/KeyboardShortcuts").then(m => ({ default: m.KeyboardShortcuts })));
 const HomeTutorial = lazy(() => import("@/components/tutorial/HomeTutorial").then(m => ({ default: m.HomeTutorial })));
-const TutorialHelpButton = lazy(() => import("@/components/tutorial/HomeTutorial").then(m => ({ default: m.TutorialHelpButton })));
-const FeedbackWidget = lazy(() => import("@/components/feedback/FeedbackWidget").then(m => ({ default: m.FeedbackWidget })));
 const ConnectionIndicator = lazy(() => import("@/components/feedback/ConnectionIndicator").then(m => ({ default: m.ConnectionIndicator })));
 
 // Critical - loaded immediately
@@ -103,14 +100,11 @@ const App = () => (
           <Suspense fallback={null}><OfflineBanner /></Suspense>
           <Toaster />
           <Sonner />
-          <Suspense fallback={null}><InstallPrompt /></Suspense>
 
-          <Suspense fallback={null}><FeedbackWidget /></Suspense>
           <Suspense fallback={null}><ConnectionIndicator /></Suspense>
           <BrowserRouter>
             <Suspense fallback={null}><CookieConsentBanner /></Suspense>
             <Suspense fallback={null}><HomeTutorial /></Suspense>
-            <Suspense fallback={null}><TutorialHelpButton /></Suspense>
             <PageLoadingBar />
             <Suspense fallback={null}><NavigationBehaviors /></Suspense>
             <Suspense fallback={null}><KeyboardShortcuts /></Suspense>

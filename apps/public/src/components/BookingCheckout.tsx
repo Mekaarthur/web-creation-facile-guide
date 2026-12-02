@@ -1,3 +1,4 @@
+import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ interface BookingCheckoutProps {
 }
 
 const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
+  const {copy,isEnglish,locale}=usePublicCopy();
   const { cartItems, getCartTotal, hasIncompatibleServices, getSeparatedBookingsCount } = useBikawoCart();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -232,13 +234,13 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
   const payableNow = getCartTotal();
 
   return (
-    <div className={cn('max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 pb-40 sm:pb-32 space-y-4 sm:space-y-6 transition-opacity duration-500 min-h-[100svh]', isVisible ? 'opacity-100' : 'opacity-0')}>
+    <div className={cn('max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 pb-24 sm:pb-20 space-y-4 sm:space-y-6 transition-opacity duration-500 min-h-[100svh]', isVisible ? 'opacity-100' : 'opacity-0')}>
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6 animate-fade-in">
         <Button variant="ghost" onClick={onBack} disabled={isProcessing} className="hover-scale w-full sm:w-auto">
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour au panier
+          {copy("Retour au panier","Back to basket")}
         </Button>
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">Finalisation de la réservation</h1>
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">{copy("Finalisation de la réservation","Complete your booking")}</h1>
       </div>
 
       {/* Mobile summary */}
@@ -247,7 +249,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
           <CardHeader className="bg-gradient-subtle p-4 sm:p-6">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
               <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
-              Récapitulatif de commande
+              {copy("Récapitulatif de commande","Order summary")}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 sm:p-6">
@@ -260,8 +262,8 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       {authChoice === 'pending' && (
         <Card className="border-primary/30 bg-primary/5 animate-fade-in">
           <CardContent className="p-4 sm:p-6">
-            <h2 className="text-base sm:text-lg font-semibold mb-1">Comment souhaitez-vous continuer ?</h2>
-            <p className="text-sm text-muted-foreground mb-4">Choisissez votre mode de paiement pour finaliser votre réservation.</p>
+            <h2 className="text-base sm:text-lg font-semibold mb-1">{copy("Comment souhaitez-vous continuer ?","How would you like to continue?")}</h2>
+            <p className="text-sm text-muted-foreground mb-4">{copy("Choisissez votre mode de paiement pour finaliser votre réservation.","Choose how to continue to complete your booking.")}</p>
             <div className="grid sm:grid-cols-2 gap-3">
               <button
                 onClick={() => navigate('/auth?redirect=/panier')}
@@ -269,13 +271,13 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
               >
                 <div className="flex items-center gap-2">
                   <UserPlus className="w-5 h-5 text-primary" />
-                  <span className="font-semibold text-primary">Créer un compte</span>
-                  <Badge className="ml-auto text-xs">Recommandé</Badge>
+                  <span className="font-semibold text-primary">{copy("Créer un compte","Create an account")}</span>
+                  <Badge className="ml-auto text-xs">{copy("Recommandé","Recommended")}</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">Suivez vos réservations, accédez à vos factures et attestations fiscales.</p>
+                <p className="text-xs text-muted-foreground">{copy("Suivez vos réservations, accédez à vos factures et attestations fiscales.","Track bookings and access available invoices and tax statements.")}</p>
                 <div className="flex items-center gap-1 text-xs text-green-600 font-medium">
                   <Star className="w-3 h-3" />
-                  Parrainage, historique, espace personnel
+                  {copy("Parrainage, historique, espace personnel","Referrals, history, personal account")}
                 </div>
               </button>
               <button
@@ -284,9 +286,9 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
               >
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-muted-foreground" />
-                  <span className="font-semibold">Continuer sans compte</span>
+                  <span className="font-semibold">{copy("Continuer sans compte","Continue as a guest")}</span>
                 </div>
-                <p className="text-xs text-muted-foreground">Payez rapidement. Vous recevrez un email pour créer votre mot de passe après la réservation.</p>
+                <p className="text-xs text-muted-foreground">{copy("Payez rapidement. Vous recevrez un email pour créer votre mot de passe après la réservation.","Pay quickly. You will receive an email to create a password after booking.")}</p>
               </button>
             </div>
           </CardContent>
@@ -308,7 +310,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5" />
-                Récapitulatif
+                {copy("Récapitulatif","Summary")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -318,22 +320,22 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
               <div className="flex items-start gap-2 p-3 bg-muted/40 rounded-lg text-xs text-muted-foreground">
                 <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
                 <div className="space-y-0.5">
-                  <p className="font-medium text-foreground">Politique d'annulation</p>
-                  <p>Annulation gratuite jusqu'à 24h avant la prestation</p>
-                  <p>Entre 2h et 24h avant : 50% remboursé</p>
-                  <p>Moins de 2h avant : non remboursé</p>
+                  <p className="font-medium text-foreground">{copy("Politique d'annulation","Cancellation policy")}</p>
+                  <p>{copy("Annulation gratuite jusqu'à 24h avant la prestation","Free cancellation up to 24 hours before the service")}</p>
+                  <p>{copy("Entre 2h et 24h avant : 50% remboursé","Between 2 and 24 hours before: 50% refund")}</p>
+                  <p>{copy("Moins de 2h avant : non remboursé","Less than 2 hours before: no refund")}</p>
                 </div>
               </div>
 
               <Button onClick={handleSubmitBooking} className="w-full bg-gradient-primary hover:opacity-90 transition-all duration-200 hover-scale" size="lg" disabled={isProcessing}>
-                {isProcessing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Traitement en cours...</> : <><CreditCard className="w-4 h-4 mr-2" />Confirmer et payer {payableNow.toFixed(2)}€</>}
+                {isProcessing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{copy("Traitement en cours…","Processing…")}</> : <><CreditCard className="w-4 h-4 mr-2" />{copy("Confirmer et payer","Confirm and pay")} {payableNow.toFixed(2)}€</>}
               </Button>
-              <p className="text-xs text-muted-foreground text-center">Paiement sécurisé via Stripe • Un conseiller vous contactera sous 24h</p>
+              <p className="text-xs text-muted-foreground text-center">{copy("Paiement sécurisé via Stripe • Un conseiller vous contactera sous 24h","Secure Stripe payment • An adviser will contact you within 24 hours")}</p>
               {/* R-SEL-13: liens CGV + politique d'annulation */}
               <p className="text-xs text-muted-foreground text-center">
-                En confirmant, vous acceptez nos{' '}
-                <Link to="/cgu" target="_blank" className="underline hover:text-primary">CGV</Link>
-                {' '}et notre politique d'annulation.
+                {copy('En confirmant, vous acceptez nos','By confirming, you accept our')}{' '}
+                <Link to="/cgu" target="_blank" className="underline hover:text-primary">{copy("CGV","Terms (French)")}</Link>
+                {' '}{copy("et notre politique d’annulation.","and cancellation policy.")}
               </p>
             </CardContent>
           </Card>
@@ -344,17 +346,17 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       <div className="lg:hidden sticky bottom-0 left-0 right-0 p-3 bg-background/98 backdrop-blur-md border-t shadow-elegant z-50 safe-area-bottom">
         <div className="max-w-lg mx-auto space-y-2">
           <div className="flex justify-between items-center text-sm">
-            <span className="font-medium">Total à payer</span>
+            <span className="font-medium">{copy("Total à payer","Total to pay")}</span>
             <div className="text-right">
               <div className="font-bold text-primary text-lg">{payableNow.toFixed(2)}€</div>
             </div>
           </div>
           <Button onClick={handleSubmitBooking} className="w-full bg-gradient-primary hover:opacity-90 transition-all duration-200" size="lg" disabled={isProcessing}>
-            {isProcessing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Traitement...</> : <><CreditCard className="w-4 h-4 mr-2" />Confirmer {payableNow.toFixed(2)}€</>}
+            {isProcessing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{copy("Traitement…","Processing…")}</> : <><CreditCard className="w-4 h-4 mr-2" />{copy("Confirmer","Confirm")} {payableNow.toFixed(2)}€</>}
           </Button>
-          <p className="text-xs text-muted-foreground text-center">🔒 Paiement sécurisé • Annulation gratuite jusqu'à 24h avant</p>
+          <p className="text-xs text-muted-foreground text-center">{copy("🔒 Paiement sécurisé • Annulation gratuite jusqu'à 24h avant","Secure payment • Free cancellation up to 24 hours before")}</p>
           <p className="text-xs text-muted-foreground text-center">
-            <Link to="/cgu" target="_blank" className="underline">CGV et politique d'annulation</Link>
+            <Link to="/cgu" target="_blank" className="underline">{copy("CGV et politique d'annulation","Terms and cancellation policy (French)")}</Link>
           </p>
         </div>
       </div>

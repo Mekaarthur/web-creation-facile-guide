@@ -29,7 +29,7 @@ export const useTutorial = (tutorialId: string, steps: TutorialStep[]) => {
   const [state, setState] = useState<TutorialState>(() => {
     try {
       const saved = localStorage.getItem(`${STORAGE_KEY}-${tutorialId}`);
-      return saved ? JSON.parse(saved) : defaultState;
+      return saved ? {...JSON.parse(saved),...(tutorialId==="home"?{isActive:false}:{})} : defaultState;
     } catch {
       return defaultState;
     }
