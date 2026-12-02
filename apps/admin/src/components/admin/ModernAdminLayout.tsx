@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Badge } from "@/components/ui/badge";
 import { useAdminCounts } from "@/hooks/useAdminCounts";
@@ -52,113 +53,81 @@ import {
   Tag,
   Calculator,
   Eye,
+  ChevronDown,
 } from "lucide-react";
 import { NotificationBell } from './NotificationBell';
 import { SecureLogout } from '@/components/SecureLogout';
 import { cn } from "@/lib/utils";
 
 const navigationGroups = [
-  {
-    label: "Vue d'ensemble",
-    items: [
-      { title: "Tableau de bord",    href: "/modern-admin",            icon: BarChart3, scBlocked: true, moBlocked: true },
-      { title: "Analytics",    href: "/modern-admin/analytics",  icon: PieChart,  scBlocked: true, moBlocked: true },
-      { title: "Temps Réel",   href: "/modern-admin/realtime",   icon: Activity,  scBlocked: true, moBlocked: true },
-    ]
-  },
-  {
-    label: "Sécurité & Finance",
-    items: [
-      { title: "Sécurité",            href: "/modern-admin/security",         icon: Lock },
-      { title: "Finance",             href: "/modern-admin/finance",           icon: Euro,             aoBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Urgences",            href: "/modern-admin/urgences",          icon: AlertTriangle },
-      { title: "Réclamations",        href: "/modern-admin/reclamations",      icon: MessageSquareWarning, cpBlocked: true },
-      { title: "RGPD / Suppressions", href: "/modern-admin/rgpd-deletions",    icon: ShieldCheck,      aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-    ]
-  },
-  {
-    label: "Clients et prestataires",
-    items: [
-      { title: "Utilisateurs",  href: "/modern-admin/utilisateurs",  icon: UserCog,   countKey: null, cpBlocked: true, scBlocked: true },
-      { title: "Clients",       href: "/modern-admin/clients",       icon: Users,     countKey: null, cpBlocked: true },
-      { title: "Prestataires",  href: "/modern-admin/providers",     icon: UserCheck, countKey: "prestatairesPending" as const, scBlocked: true },
-      { title: "Candidatures",  href: "/modern-admin/applications",  icon: FileText,  countKey: "candidatures" as const, cpBlocked: true, scBlocked: true },
-      { title: "Binômes",       href: "/modern-admin/binomes",       icon: Star,      countKey: null },
-      { title: "Cooptation",    href: "/modern-admin/cooptation",    icon: Gift,      countKey: null },
-    ]
-  },
-  {
-    label: "Automatisation",
-    items: [
-      { title: "Onboarding",   href: "/modern-admin/onboarding", icon: CheckSquare },
-      { title: "Affectation des missions",  href: "/modern-admin/matching",   icon: Zap },
-    ]
-  },
-  {
-    label: "Opérations",
-    items: [
-      { title: "Missions",          href: "/modern-admin/missions",            icon: Target,       countKey: "missionsPending" as const },
-      { title: "Réservations à l’unité",      href: "/modern-admin/reservations",        icon: Calendar,     countKey: null },
-      { title: "Packages", href: "/modern-admin/programmes", icon: Calendar, adminOnly: true },
-      { title: "Compétences et planning", href: "/modern-admin/package-prestataires", icon: UserCheck, adminOnly: true },
-      { title: "Demandes",          href: "/modern-admin/demandes",            icon: MessageSquare, countKey: "demandesPersonnalisees" as const },
-      { title: "Paiements",         href: "/modern-admin/payments",            icon: CreditCard,   countKey: null,               scBlocked: true, moBlocked: true },
-      { title: "Factures",          href: "/modern-admin/invoices",            icon: FileText,     countKey: null,               scBlocked: true, moBlocked: true },
-
-    ]
-  },
-  {
-    label: "Communication",
-    items: [
-      { title: "Messages",       href: "/modern-admin/messages",       icon: MessageSquare, countKey: "messages" as const, cpBlocked: true, moBlocked: true },
-      { title: "Notifications",  href: "/modern-admin/notifications",  icon: Bell,          countKey: null },
-      { title: "Avis & Notes",   href: "/modern-admin/reviews",        icon: Star,          countKey: "moderation" as const },
-    ]
-  },
-  {
-    label: "Modération",
-    items: [
-      { title: "Alertes",       href: "/modern-admin/alerts",   icon: AlertTriangle, countKey: "alerts" as const, cpBlocked: true, scBlocked: true },
-      { title: "Signalements",  href: "/modern-admin/reports",  icon: Flag,          countKey: null,              cpBlocked: true, scBlocked: true },
-      { title: "Qualité",       href: "/modern-admin/quality",  icon: CheckSquare,   countKey: null,              cpBlocked: true, scBlocked: true },
-    ]
-  },
-  {
-    label: "Configuration",
-    items: [
-      { title: "Tarifs",       href: "/modern-admin/tarifs",         icon: Tag,        scBlocked: true },
-      { title: "Zones",        href: "/modern-admin/zones",          icon: MapPin },
-      { title: "Marque",       href: "/modern-admin/marque",         icon: Palette },
-      { title: "Paramètres",   href: "/modern-admin/settings",       icon: Settings,   aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Rapports",     href: "/modern-admin/reports-data",   icon: TrendingUp, scBlocked: true, moBlocked: true },
-    ]
-  },
-  {
-    label: "Tests & Systèmes",
-    items: [
-      { title: "Anomalies",        href: "/modern-admin/anomalies",        icon: AlertTriangle },
-      { title: "Monitoring",       href: "/modern-admin/monitoring",        icon: Activity },
-      { title: "Tests Critiques",  href: "/modern-admin/tests-critiques",  icon: FlaskConical },
-      { title: "Tests Emails",     href: "/modern-admin/tests-emails",     icon: Mail },
-      { title: "Accès Admin",      href: "/modern-admin/acces",            icon: Clock,          aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-    ]
-  },
-  {
-    label: "Gouvernance",
-    items: [
-      { title: "Vue d'ensemble",          href: "/modern-admin/governance-overview",    icon: Eye,           aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Agents Opérationnels",   href: "/modern-admin/agents-operationnels",   icon: UserCog,      aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Comptables/Partenaires", href: "/modern-admin/comptables-partenaires", icon: Calculator,   aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Support Clients",        href: "/modern-admin/support-clients",        icon: Shield,       aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-      { title: "Modérateurs",            href: "/modern-admin/moderateurs",            icon: AlertTriangle, aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
-    ]
-  }
+  { label: 'Pilotage', icon: BarChart3, items: [
+    { title: "Tableau de bord",    href: "/modern-admin",            icon: BarChart3, scBlocked: true, moBlocked: true },
+    { title: "Statistiques",    href: "/modern-admin/analytics",  icon: PieChart,  scBlocked: true, moBlocked: true },
+    { title: "Activité en temps réel",   href: "/modern-admin/realtime",   icon: Activity,  scBlocked: true, moBlocked: true },
+    { title: "Rapports",     href: "/modern-admin/reports-data",   icon: TrendingUp, scBlocked: true, moBlocked: true },
+  ] },
+  { label: 'Réservations', icon: Calendar, items: [
+    { title: "Réservations à l’unité",      href: "/modern-admin/reservations",        icon: Calendar,     countKey: null },
+    { title: "Packages", href: "/modern-admin/programmes", icon: Calendar, adminOnly: true },
+    { title: "Missions",          href: "/modern-admin/missions",            icon: Target,       countKey: "missionsPending" as const },
+    { title: "Affectation des missions",  href: "/modern-admin/matching",   icon: Zap },
+    { title: "Demandes",          href: "/modern-admin/demandes",            icon: MessageSquare, countKey: "demandesPersonnalisees" as const },
+  ] },
+  { label: 'Prestataires', icon: UserCheck, items: [
+    { title: "Prestataires",  href: "/modern-admin/providers",     icon: UserCheck, countKey: "prestatairesPending" as const, scBlocked: true },
+    { title: "Candidatures",  href: "/modern-admin/applications",  icon: FileText,  countKey: "candidatures" as const, cpBlocked: true, scBlocked: true },
+    { title: "Compétences et planning", href: "/modern-admin/package-prestataires", icon: UserCheck, adminOnly: true },
+    { title: "Onboarding",   href: "/modern-admin/onboarding", icon: CheckSquare },
+    { title: "Binômes",       href: "/modern-admin/binomes",       icon: Star,      countKey: null },
+    { title: "Cooptation",    href: "/modern-admin/cooptation",    icon: Gift,      countKey: null },
+  ] },
+  { label: 'Clients', icon: Users, items: [
+    { title: "Clients",       href: "/modern-admin/clients",       icon: Users,     countKey: null, cpBlocked: true },
+    { title: "Utilisateurs",  href: "/modern-admin/utilisateurs",  icon: UserCog,   countKey: null, cpBlocked: true, scBlocked: true },
+    { title: "Réclamations",        href: "/modern-admin/reclamations",      icon: MessageSquareWarning, cpBlocked: true },
+  ] },
+  { label: 'Finance', icon: Euro, items: [
+    { title: "Finance",             href: "/modern-admin/finance",           icon: Euro,             aoBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Paiements",         href: "/modern-admin/payments",            aoBlocked: true, icon: CreditCard,   countKey: null,               scBlocked: true, moBlocked: true },
+    { title: "Factures",          href: "/modern-admin/invoices",            aoBlocked: true, icon: FileText,     countKey: null,               scBlocked: true, moBlocked: true },
+  ] },
+  { label: 'Communication', icon: MessageSquare, items: [
+    { title: "Messages",       href: "/modern-admin/messages",       icon: MessageSquare, countKey: "messages" as const, cpBlocked: true, moBlocked: true },
+    { title: "Notifications",  href: "/modern-admin/notifications",  icon: Bell,          countKey: null },
+    { title: "Avis & Notes",   href: "/modern-admin/reviews",        icon: Star,          countKey: "moderation" as const },
+  ] },
+  { label: 'Catalogue', icon: Tag, items: [
+    { title: "Tarifs",       href: "/modern-admin/tarifs",         aoBlocked: true, icon: Tag,        scBlocked: true },
+    { title: "Zones",        href: "/modern-admin/zones",          icon: MapPin },
+    { title: "Marque",       href: "/modern-admin/marque",         icon: Palette },
+  ] },
+  { label: 'Administration', icon: Settings, items: [
+    { title: "Urgences",            href: "/modern-admin/urgences",          icon: AlertTriangle },
+    { title: "Alertes",       href: "/modern-admin/alerts",   icon: AlertTriangle, countKey: "alerts" as const, cpBlocked: true, scBlocked: true },
+    { title: "Signalements",  href: "/modern-admin/reports",  icon: Flag,          countKey: null,              cpBlocked: true, scBlocked: true },
+    { title: "Qualité",       href: "/modern-admin/quality",  icon: CheckSquare,   countKey: null,              cpBlocked: true, scBlocked: true },
+    { title: "Sécurité",            href: "/modern-admin/security",         icon: Lock },
+    { title: "RGPD / Suppressions", href: "/modern-admin/rgpd-deletions",    icon: ShieldCheck,      aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Paramètres",   href: "/modern-admin/settings",       icon: Settings,   aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Anomalies",        href: "/modern-admin/anomalies",        icon: AlertTriangle },
+    { title: "Monitoring",       href: "/modern-admin/monitoring",        icon: Activity },
+    { title: "Tests Critiques",  href: "/modern-admin/tests-critiques",  icon: FlaskConical },
+    { title: "Tests Emails",     href: "/modern-admin/tests-emails",     icon: Mail },
+    { title: "Accès Admin",      href: "/modern-admin/acces",            icon: Clock,          aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Gouvernance",          href: "/modern-admin/governance-overview",    icon: Eye,           aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Agents Opérationnels",   href: "/modern-admin/agents-operationnels",   icon: UserCog,      aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Comptables/Partenaires", href: "/modern-admin/comptables-partenaires", icon: Calculator,   aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Support Clients",        href: "/modern-admin/support-clients",        icon: Shield,       aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+    { title: "Modérateurs",            href: "/modern-admin/moderateurs",            icon: AlertTriangle, aoBlocked: true, cpBlocked: true, scBlocked: true, moBlocked: true },
+  ] },
 ];
 
-type CountKey = "prestatairesPending" | "candidatures" | "missionsPending" | "messages" | "moderation" | "alerts";
+type CountKey = "prestatairesPending" | "candidatures" | "missionsPending" | "messages" | "moderation" | "alerts" | "demandesPersonnalisees";
 
 function AdminSidebar() {
   const location = useLocation();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const { isMobile, setOpenMobile } = useSidebar();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const { data: counts } = useAdminCounts();
@@ -170,14 +139,18 @@ function AdminSidebar() {
 
   const isActive = (href: string) => {
     if (href === '/modern-admin') {
-      return location.pathname === '/modern-admin' || location.pathname === '/modern-admin/';
+      return location.pathname === '/modern-admin' || location.pathname === '/modern-admin/' || location.pathname === '/modern-admin/dashboard';
     }
-    return location.pathname === href;
+    const aliases: Record<string,string> = {dashboard:"",prestataires:"providers",candidatures:"applications",paiements:"payments",factures:"invoices",alertes:"alerts",rapports:"reports",parametres:"settings",securite:"security",pricing:"tarifs"};
+    const path=location.pathname.replace(/\/$/,"");
+    const slug=path.split("/").pop()??"";
+    const canonical=Object.prototype.hasOwnProperty.call(aliases,slug)?"/modern-admin"+(aliases[slug]?"/"+aliases[slug]:""):path;
+    return canonical === href;
   };
 
   return (
-    <Sidebar className="border-r border-border">
-      <SidebarContent className="p-4">
+    <Sidebar className="border-r border-border" >
+      <SidebarContent className="p-3">
         {/* Logo */}
         <div className="flex items-center gap-3 px-2 py-4 mb-2 border-b">
           <img
@@ -194,8 +167,8 @@ function AdminSidebar() {
         </div>
 
         {/* Retour au site */}
-        <Link
-          to="/"
+        <a
+          href="https://bikawo.com/"
           className={cn(
             "flex items-center gap-2 px-3 py-2 mb-3 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors",
             collapsed && "justify-center"
@@ -203,7 +176,7 @@ function AdminSidebar() {
         >
           <Home className="w-4 h-4 flex-shrink-0" />
           {!collapsed && <span>← Retour au site</span>}
-        </Link>
+        </a>
 
         {/* Navigation */}
         {navigationGroups.map((group, groupIndex) => {
@@ -216,14 +189,17 @@ function AdminSidebar() {
             return true;
           });
           if (visibleItems.length === 0) return null;
+          const activeGroup=visibleItems.some(item=>isActive(item.href));
+          const groupKey=location.pathname+":"+group.label;
+          const open=expanded[groupKey]??activeGroup;
+          const pending=visibleItems.some(item=>{const key=(item as {countKey?:CountKey}).countKey;return !!key&&!!counts&&counts[key]>0;});
           return (
-          <SidebarGroup key={groupIndex}>
-            {!collapsed && (
-              <SidebarGroupLabel className="text-xs font-semibold text-foreground uppercase tracking-wide mb-1">
-                {group.label}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
+          <SidebarGroup key={groupIndex} className="p-0">
+            {!collapsed && <button type="button" aria-expanded={open} onClick={()=>setExpanded(prev=>({...prev,[groupKey]:!open}))}
+              className={cn("flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold text-left hover:bg-accent",activeGroup&&"text-primary bg-primary/5")}>
+              <group.icon className="h-4 w-4 shrink-0"/><span className="flex-1">{group.label}</span>{pending&&!open&&<span className="h-2 w-2 rounded-full bg-destructive" aria-label="Actions à traiter"/>}<ChevronDown className={cn("h-4 w-4 transition-transform",open&&"rotate-180")}/>
+            </button>}
+            {(open||collapsed)&&<SidebarGroupContent>
               <SidebarMenu className="space-y-0.5">
                 {visibleItems.map((item) => {
                   const active = isActive(item.href);
@@ -234,6 +210,8 @@ function AdminSidebar() {
                       <SidebarMenuButton asChild>
                         <Link
                           to={item.href}
+                          aria-current={active?"page":undefined}
+                          onClick={()=>{if(isMobile)setOpenMobile(false)}}
                           className={cn(
                             "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sm",
                             "hover:bg-accent hover:text-accent-foreground",
@@ -260,7 +238,7 @@ function AdminSidebar() {
                   );
                 })}
               </SidebarMenu>
-            </SidebarGroupContent>
+            </SidebarGroupContent>}
           </SidebarGroup>
           ); })}
       </SidebarContent>
@@ -278,7 +256,7 @@ export default function ModernAdminLayout() {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full bg-muted/20">
         <AdminSidebar />
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -288,21 +266,21 @@ export default function ModernAdminLayout() {
               <div className="flex items-center gap-2 sm:gap-4 min-w-0">
                 <SidebarTrigger />
                 <div className="min-w-0">
-                  <h1 className="text-sm sm:text-xl font-semibold truncate">Administration Bikawo</h1>
-                  <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Gérez votre plateforme en temps réel</p>
+                  <h1 className="text-sm sm:text-xl font-semibold truncate">Administration Bikawô</h1>
+                  <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Pilotage et opérations</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
                 <NotificationBell />
 
-                <Link
-                  to="/"
+                <a
+                  href="https://bikawo.com/"
                   className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-sm"
                 >
                   <Home className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="hidden sm:inline">Retour au site</span>
-                </Link>
+                </a>
 
                 <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent">
                   <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
