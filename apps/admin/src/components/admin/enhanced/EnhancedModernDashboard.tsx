@@ -319,41 +319,33 @@ export default function EnhancedModernDashboard() {
         <MetricCard
           title="Chiffre d'Affaires"
           value={`${stats.revenue.value.toLocaleString()}€`}
-          change={stats.revenue.change}
           changeType="positive"
           icon={Euro}
-          subtitle="vs période précédente"
-          trend={stats.revenue.trend}
+          subtitle="Indicateur historique — consulter les rapports"
           loading={loading}
         />
         <MetricCard
           title="Utilisateurs Actifs"
           value={stats.users.value.toLocaleString()}
-          change={stats.users.change}
           changeType="positive"
           icon={Users}
           subtitle={`${adminStats.total_users} inscrits au total`}
-          trend={stats.users.trend}
           loading={loading}
         />
         <MetricCard
           title="Missions Actives"
           value={stats.missions.value}
-          change={stats.missions.change}
           changeType="positive"
           icon={Target}
           subtitle={`${adminStats.total_bookings} réservations total`}
-          trend={stats.missions.trend}
           loading={loading}
         />
         <MetricCard
           title="Satisfaction Globale"
           value={`${stats.satisfaction.value}/5`}
-          change={stats.satisfaction.change}
           changeType="positive"
           icon={Star}
           subtitle={`${adminStats.pending_reviews} avis en attente`}
-          trend={stats.satisfaction.trend}
           loading={loading}
         />
       </div>
