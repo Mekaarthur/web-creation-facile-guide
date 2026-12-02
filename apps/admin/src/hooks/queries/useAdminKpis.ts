@@ -68,7 +68,7 @@ export const useAdminKpis = (period: KpiPeriod = "30d") => {
       // ── Revenus ─────────────────────────────────────────────
       const { data: txs } = await supabase
         .from("financial_transactions")
-        .select("client_price, company_commission, provider_payment, payment_status")
+        .select("client_price, company_commission, provider_payment, payment_status").filter("is_verification_archive", "eq", false)
         .gte("created_at", startISO)
         .lte("created_at", endISO);
 
@@ -83,7 +83,7 @@ export const useAdminKpis = (period: KpiPeriod = "30d") => {
       // ── Bookings ────────────────────────────────────────────
       const { data: bks } = await supabase
         .from("bookings")
-        .select("id, status, total_price, service_id, provider_id, created_at")
+        .select("id, status, total_price, service_id, provider_id, created_at").filter("is_verification_archive", "eq", false)
         .gte("created_at", startISO)
         .lte("created_at", endISO);
 

@@ -65,7 +65,7 @@ const STATUS_LABELS: Record<string, string> = {
 async function fetchMissionsData(): Promise<MissionsData> {
   const { data: bookingsData, error } = await supabase
     .from('bookings')
-    .select('*, services(name, category)')
+    .select('*, services(name, category)').filter("is_verification_archive", "eq", false)
     .order('created_at', { ascending: false });
 
   if (error) throw error;

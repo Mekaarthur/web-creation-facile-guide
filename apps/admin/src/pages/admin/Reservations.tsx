@@ -67,7 +67,7 @@ const AdminReservations = () => {
             name,
             category
           )
-        `)
+        `).filter("is_verification_archive", "eq", false)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

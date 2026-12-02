@@ -48,6 +48,7 @@ async function fetchTransactions(providerId: string): Promise<Transaction[]> {
     .from('financial_transactions')
     .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, created_at, paid_via, bookings(booking_date, status)')
     .eq('provider_id', providerId)
+    .filter("is_verification_archive", "eq", false)
     .order('created_at', { ascending: false })
     .limit(100);
   if (error) throw error;

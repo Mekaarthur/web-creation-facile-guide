@@ -26,7 +26,7 @@ const DEFAULT_STATS = { totalRevenue: 0, totalCommission: 0, pendingPayments: 0,
 
 async function fetchFinancialData(): Promise<FinancialData> {
   const [{ data: transactionsData }, { data: providerInvoices }] = await Promise.all([
-    supabase.from('financial_transactions').select('*').order('created_at', { ascending: false }).limit(50),
+    supabase.from('financial_transactions').select('*').filter("is_verification_archive", "eq", false).order('created_at', { ascending: false }).limit(50),
     supabase.from('provider_invoices').select('*, provider:providers(business_name)').order('created_at', { ascending: false }).limit(20),
   ]);
 
@@ -49,6 +49,15 @@ export const FinanceDashboard = () => {
     queryFn: fetchFinancialData,
   });
 
+  const archive = useQuery({
+    queryKey: ['admin-finance-verification-archive'],
+    queryFn: async () => {
+      const db = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+      const {data,error} = await db.from("financial_transactions").select("id,client_price,client_paid_at,stripe_payment_intent_id,provider_paid_at,payout_transfer_id").eq("is_verification_archive",true).order("created_at",{ascending:false});
+      if(error) throw error;
+      return data ?? [];
+    },
+  });
   const financialStats  = data?.stats ?? DEFAULT_STATS;
   const transactions    = data?.transactions ?? [];
   const providerPayments = data?.providerPaymentsList ?? [];
@@ -185,7 +194,14 @@ export const FinanceDashboard = () => {
           <TabsTrigger value="payouts">
             Virements Prestataires
           </TabsTrigger>
+          <TabsTrigger value="archive">Archives de vérification</TabsTrigger>
         </TabsList>
+        <TabsContent value="archive">
+          <Card><CardHeader><CardTitle>Vérifications historiques — lecture seule</CardTitle></CardHeader><CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">Les encaissements réels restent à rapprocher avec Stripe. Ces opérations ne représentent pas de prestations commerciales.</p>
+          {archive.isLoading?<p>Chargement…</p>:archive.isError?<p role="alert">Archives indisponibles.</p>:archive.data?.map(t=><div key={t.id} className="border rounded p-3 break-all"><strong>{Number(t.client_price).toFixed(2)} €</strong><p>{t.client_paid_at?"Encaissement enregistré — remboursement à rapprocher":"Aucun encaissement enregistré"}</p><p className="text-xs">{t.stripe_payment_intent_id||"Sans référence Stripe"}</p><p className="text-xs">{t.provider_paid_at?"Versement enregistré":"Aucun versement enregistré"}</p></div>)}
+          </CardContent></Card>
+        </TabsContent>
 
         <TabsContent value="transactions" className="space-y-4">
           <Card>

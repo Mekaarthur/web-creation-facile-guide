@@ -58,6 +58,7 @@ serve(async (req) => {
         profiles:client_id ( first_name, last_name )
       `)
       .eq("id", bookingId)
+      .eq("is_verification_archive", false)
       .single();
 
     if (bookingError || !booking) {

@@ -43,7 +43,7 @@ const FinancialReporting = () => {
   const { data: transactions = [], isLoading: loading } = useQuery<FinancialTransaction[]>({
     queryKey: ['financial-reporting', selectedPeriod],
     queryFn: async () => {
-      let query = supabase.from('financial_transactions').select('*').order('created_at', { ascending: false });
+      let query = supabase.from('financial_transactions').select('*').filter('is_verification_archive','eq',false).order('created_at', { ascending: false });
       const cutoff = getDateFilter(selectedPeriod);
       if (cutoff) query = query.gte('created_at', cutoff);
       const { data, error } = await query;
