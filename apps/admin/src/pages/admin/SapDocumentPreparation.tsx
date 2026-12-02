@@ -1,5 +1,6 @@
+import ConsolidatedSapDrafts from "./ConsolidatedSapDrafts";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const db = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
@@ -9,7 +10,7 @@ type Review = {eligible_cents:number; refund_cents:number; aid_cents:number; ben
 type Line = {source_type:string; source_id:string; client_id:string; paid_at:string; performed_on:string; service_code:string; gross_cents:number; duration_minutes:number|null; payment_reference:string; review:Review|null};
 
 export default function SapDocumentPreparation() {
- const [year,setYear]=useState(new Date().getFullYear());
+ const qc=useQueryClient();const [year,setYear]=useState(new Date().getFullYear());
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const [selected,setSelected]=useState("");
@@ -26,7 +27,7 @@ export default function SapDocumentPreparation() {
   const cents=(key:string)=>Math.round(Number(f.get(key))*100);
   try{
    const {error}=await db.rpc("admin_review_sap_document",{p_type:current.source_type,p_id:current.source_id,p_refund:cents("refund"),p_aid:cents("aid"),p_eligible:cents("eligible"),p_beneficiary:f.get("beneficiary"),p_worker:f.get("worker"),p_minutes:Number(f.get("minutes")),p_evidence:f.get("evidence")});
-   if(error) throw error; setMessage("Contrôle enregistré.");setSelected("");await refetch();
+   if(error) throw error; setMessage("Contrôle enregistré.");setSelected("");await refetch();await qc.invalidateQueries({queryKey:["consolidated-sap-drafts"]});
   }catch(e){setMessage(e instanceof Error?e.message:"Contrôle refusé. Vérifiez les données.");}finally{setBusy(false);}
  }
  function download(){
@@ -53,6 +54,7 @@ export default function SapDocumentPreparation() {
  <button className={field} disabled={busy}>Enregistrer le contrôle interne</button><button type="button" onClick={()=>setSelected("")}>Annuler</button>
  </form>}
  {totals.size>0&&<details><summary>Totaux par client (préparation)</summary>{[...totals].map(([id,c])=><p key={id}>{id} · {eur(c)}</p>)}</details>}
+ <ConsolidatedSapDrafts year={year} />
  </>}{message&&<p role="status">{message}</p>}
  </section>;
 }
