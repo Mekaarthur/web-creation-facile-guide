@@ -43,8 +43,11 @@ serve(async (req) => {
       const session = event.data.object as Stripe.Checkout.Session;
       console.log(`Paiement complété pour session: ${session.id}`);
       if (session.metadata?.family_program_id) {
-        if (!event.livemode && session.payment_status === "paid" && session.currency === "eur") {
-          const { error } = await supabaseAdmin.rpc("confirm_family_program_payment", {
+        const prepaid = session.metadata.family_program_flow === "prepaid";
+        if (prepaid === event.livemode && event.livemode === session.livemode &&
+            session.payment_status === "paid" && session.currency === "eur") {
+          const { error } = await supabaseAdmin.rpc(
+            prepaid ? "confirm_prepaid_family_program" : "confirm_family_program_payment", {
             p_program: session.metadata.family_program_id,
             p_amount: session.amount_total,
             p_intent: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
@@ -99,6 +102,19 @@ serve(async (req) => {
       }).catch(() => {});
     }
 
+    if (event.livemode && ["refund.created","refund.updated","refund.failed"].includes(event.type)) {
+      const refund = event.data.object as Stripe.Refund;
+      const programId = refund.metadata?.family_package_full_refund_program;
+      if (programId && refund.currency === "eur") {
+        const {error} = await supabaseAdmin.rpc("sync_prepaid_family_refund",{
+          p_program:programId,p_refund:refund.id,p_amount:refund.amount,
+          p_intent:typeof refund.payment_intent==="string" ? refund.payment_intent : refund.payment_intent?.id,
+          p_status:refund.status ?? "pending",
+        });
+        if (error) throw error;
+      }
+    }
+
     if (!event.livemode && ["refund.created","refund.updated","refund.failed"].includes(event.type)) {
       const refund = event.data.object as Stripe.Refund;
       if (refund.metadata?.family_package_refund_id && refund.currency === "eur") {
@@ -111,10 +127,13 @@ serve(async (req) => {
       }
     }
 
-    if (!event.livemode && event.type === "checkout.session.expired") {
+    if (event.type === "checkout.session.expired") {
       const session = event.data.object as Stripe.Checkout.Session;
-      if (session.metadata?.family_program_id && session.payment_status === "unpaid" && session.currency === "eur") {
-        const {error} = await supabaseAdmin.rpc("expire_family_package_checkout",{
+      const prepaid = session.metadata?.family_program_flow === "prepaid";
+      if (session.metadata?.family_program_id && prepaid === event.livemode &&
+          event.livemode === session.livemode && session.payment_status === "unpaid" && session.currency === "eur") {
+        const {error} = await supabaseAdmin.rpc(
+          prepaid ? "expire_prepaid_family_checkout" : "expire_family_package_checkout",{
           p_program:session.metadata.family_program_id,p_amount:session.amount_total,
         });
         if (error) throw error;

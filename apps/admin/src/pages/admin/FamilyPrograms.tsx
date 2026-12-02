@@ -7,7 +7,7 @@ const date = new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short
 type Visit = { id: string; service_code: string; starts_at: string; status: string };
 type Change = { id: string; kind: string; status: string; body: string; decision: string | null; family_package_visit_changes: { status: string; previous_start: string; proposed_start: string }[] };
 const changeName: Record<string,string> = { reschedule: "Report", exchange: "Échange", cancel: "Annulation", incident: "Signalement" };
-type Program = { id: string; offer: string; postal_code: string; address: string; status: string; assignment_due_at: string; family_program_visits: Visit[]; family_package_changes: Change[] };
+type Program = { id: string; offer: string; postal_code: string; address: string; status: string; pay_before_assignment: boolean; full_refund_status: string | null; assignment_due_at: string; family_program_visits: Visit[]; family_package_changes: Change[] };
 type Candidate = { provider_id: string; name: string | null };
 
 export default function FamilyPrograms() {
@@ -21,7 +21,7 @@ export default function FamilyPrograms() {
 
   async function refresh() {
     const { data,error,count } = await database.from("family_programs")
-      .select("id,offer,postal_code,address,status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
+      .select("id,offer,postal_code,address,status,pay_before_assignment,full_refund_status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
       .order("assignment_due_at").order("id").range(page*50,page*50+49);
     if (error) setMessage(error.message);
     else { setPrograms(data as Program[]); setTotal(count ?? 0); }
@@ -111,6 +111,19 @@ export default function FamilyPrograms() {
     finally { setBusy(false); }
   }
 
+  async function refundFull(programId: string) {
+    if (!window.confirm("Demander le remboursement intégral de ce package dans Stripe ?")) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("family-package-full-refund", {body:{programId}});
+      setMessage(error ? "Remboursement à vérifier dans Stripe."
+        : data.status === "succeeded" ? "Remboursement intégral confirmé."
+        : ["failed","canceled"].includes(data.status) ? "Remboursement à vérifier dans Stripe."
+        : "Remboursement en cours chez Stripe.");
+      await refresh();
+    } finally { setBusy(false); }
+  }
+
   async function refundTest(requestId: string) {
     if (!window.confirm("Rembourser en mode Stripe test les visites futures concernées au prix net ?")) return;
     setBusy(true);
@@ -136,6 +149,15 @@ export default function FamilyPrograms() {
     {programs.map((program) => <section key={program.id} className="space-y-2 rounded border p-4">
       <h2 className="font-semibold">{program.offer} · {program.postal_code}</h2>
       <p>{program.address}</p>
+      {program.status === "awaiting_payment" && <p>Paiement attendu</p>}
+      {program.status === "refund_required" && <div>
+        <p role="status">Remboursement intégral à traiter</p>
+        <button type="button" className="rounded border p-2" disabled={busy}
+          onClick={() => void refundFull(program.id)}>
+          {program.full_refund_status ? "Vérifier le remboursement Stripe" : "Rembourser intégralement"}
+        </button>
+      </div>}
+      {program.full_refund_status === "succeeded" && <p>Remboursement intégral confirmé</p>}
       <p>Échéance d’affectation le {date.format(new Date(program.assignment_due_at))}</p>
       {program.family_program_visits.map((visit) => <article key={visit.id} className="space-y-2 border-t pt-2">
         <p>{visit.service_code} · {date.format(new Date(visit.starts_at))} · {visit.status === "assigned" ? "Affectée" : "À couvrir"}</p>
@@ -191,7 +213,7 @@ export default function FamilyPrograms() {
             <label><input type="checkbox" required className="mr-2" />L’intervenant a confirmé le changement</label>
             <button type="submit" className="rounded border p-2" disabled={busy}>Proposer l’échange</button>
           </form>}
-        {change.status === "pending" && change.kind === "cancel" && program.status === "confirmed" &&
+        {!program.pay_before_assignment && change.status === "pending" && change.kind === "cancel" && program.status === "confirmed" &&
           <button type="button" className="rounded border p-2" disabled={busy} onClick={() => void refundTest(change.id)}>
             Rembourser les visites concernées · Stripe test
           </button>}

@@ -17,18 +17,21 @@ serve(async (req) => {
   const key = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("FAMILY_PACKAGE_EMAIL_FROM");
   const testRecipient = Deno.env.get("FAMILY_PACKAGE_EMAIL_TEST_RECIPIENT");
-  // This version is restricted to an explicitly configured test inbox.
-  if (!key || !from || !testRecipient || Deno.env.get("FAMILY_PACKAGE_EMAIL_MODE") !== "test") {
+  const mode = Deno.env.get("FAMILY_PACKAGE_EMAIL_MODE");
+  const live = mode === "prepaid";
+  if (!key || !from || (!live && (mode !== "test" || !testRecipient))) {
     return new Response(null,{status:503});
   }
   const admin = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const {data,error} = await admin.rpc("take_family_package_emails");
+  const {data,error} = await admin.rpc(live ? "take_prepaid_family_emails" : "take_family_package_emails");
   if (error) return new Response(null,{status:502});
   let sent = 0;
   let retry = 0;
   let failed = 0;
   for (const entry of data ?? []) {
-    const message = messages[entry.template];
+    const message = live && entry.template === "refund"
+      ? ["Votre package Bikawô a été remboursé","Stripe a confirmé le remboursement intégral sur votre mode de paiement initial."]
+      : messages[entry.template];
     let outcome = "failed";
     if (message && entry.email) {
       try {
@@ -38,7 +41,13 @@ serve(async (req) => {
             Authorization:`Bearer ${key}`,"Content-Type":"application/json",
             "Idempotency-Key":`bikawo-family-${entry.id}`,
           },
-          body:JSON.stringify({from,to:[testRecipient],subject:`[TEST] ${message[0]}`,text:message[1]}),
+          body:JSON.stringify({
+            from,
+            to:[live ? entry.email : testRecipient],
+            subject:live ? message[0] : `[TEST] ${message[0]}`,
+            text:[message[1], live && entry.planning ? `Planning confirmé (heure de Paris)\n${entry.planning}` : ""]
+              .filter(Boolean).join("\n\n"),
+          }),
           signal:AbortSignal.timeout(10_000),
         });
         outcome = response.ok ? "sent" : response.status === 429 || response.status >= 500 ? "pending" : "failed";
