@@ -1,3 +1,4 @@
+import {clientFinancialStatus,providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,9 +19,9 @@ const AdminPayments = () => {
     queryKey: ['admin-financial-transactions'],
     queryFn: async () => {
       // Récupérer les transactions financières avec les détails des bookings
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as unknown as import('@supabase/supabase-js').SupabaseClient)
         .from('financial_transactions')
-        .select('*').filter('is_verification_archive','eq',false)
+        .select('*,bookings(status)').filter('is_verification_archive','eq',false)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
@@ -52,25 +53,14 @@ const AdminPayments = () => {
     t.service_category?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getStatusBadge = (status: string) => {
-    const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-      paid: { label: "Payé", variant: "default" },
-      client_paid: { label: "Client payé", variant: "default" },
-      pending: { label: "En attente", variant: "secondary" },
-      provider_paid: { label: "Prestataire payé", variant: "default" },
-      failed: { label: "Échoué", variant: "destructive" },
-      refunded: { label: "Remboursé", variant: "outline" }
-    };
-    const config = statusConfig[status] || { label: status, variant: "secondary" };
-    return <Badge variant={config.variant}>{config.label}</Badge>;
-  };
+  const getStatusBadge = (transaction: Parameters<typeof clientFinancialStatus>[0]) => <div className="flex flex-wrap gap-1"><Badge variant="outline">{clientFinancialStatus(transaction).label}</Badge><Badge variant="secondary">{providerFinancialStatus(transaction).label}</Badge></div>;
 
   // Calculs des totaux
-  const totalClientAmount = transactions?.reduce((sum, t) => sum + (t.client_price || 0), 0) || 0;
-  const totalProviderAmount = transactions?.reduce((sum, t) => sum + (t.provider_payment || 0), 0) || 0;
-  const totalCommission = transactions?.reduce((sum, t) => sum + (t.company_commission || 0), 0) || 0;
-  const paidTransactions = transactions?.filter(t => t.payment_status === 'completed' || t.payment_status === 'client_paid') || [];
-  const pendingTransactions = transactions?.filter(t => t.payment_status === 'pending') || [];
+  const totalClientAmount = transactions?.filter(t=>clientFinancialStatus(t).code==='collected').reduce((sum, t) => sum + (t.client_price || 0), 0) || 0;
+  const totalProviderAmount = transactions?.filter(t=>providerFinancialStatus(t).code==='paid').reduce((sum, t) => sum + (t.provider_payment || 0), 0) || 0;
+  const totalCommission = transactions?.filter(t=>clientFinancialStatus(t).code==='collected').reduce((sum, t) => sum + (t.company_commission || 0), 0) || 0;
+  const paidTransactions = transactions?.filter(t => clientFinancialStatus(t).code === 'collected') || [];
+  const pendingTransactions = transactions?.filter(t => clientFinancialStatus(t).code === 'pending') || [];
 
   const handleExportCSV = () => {
     if (!transactions?.length) {
@@ -104,7 +94,7 @@ const AdminPayments = () => {
         t.client_price?.toFixed(2),
         t.provider_payment?.toFixed(2),
         t.company_commission?.toFixed(2),
-        t.payment_status,
+        clientFinancialStatus(t).label + ' / ' + providerFinancialStatus(t).label,
         t.client_paid_at ? format(new Date(t.client_paid_at), 'dd/MM/yyyy HH:mm') : '',
         t.provider_paid_at ? format(new Date(t.provider_paid_at), 'dd/MM/yyyy HH:mm') : '',
         format(new Date(t.created_at), 'dd/MM/yyyy HH:mm')
@@ -150,7 +140,7 @@ const AdminPayments = () => {
               <TrendingUp className="h-5 w-5 text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Clients</p>
+              <p className="text-sm text-muted-foreground">Encaissements enregistrés</p>
               <p className="text-2xl font-bold">{totalClientAmount.toFixed(2)}€</p>
             </div>
           </CardContent>
@@ -161,7 +151,7 @@ const AdminPayments = () => {
               <Euro className="h-5 w-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Prestataires</p>
+              <p className="text-sm text-muted-foreground">Versements enregistrés</p>
               <p className="text-2xl font-bold">{totalProviderAmount.toFixed(2)}€</p>
             </div>
           </CardContent>
@@ -172,7 +162,7 @@ const AdminPayments = () => {
               <CreditCard className="h-5 w-5 text-purple-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Commission</p>
+              <p className="text-sm text-muted-foreground">Commission indicative</p>
               <p className="text-2xl font-bold">{totalCommission.toFixed(2)}€</p>
             </div>
           </CardContent>
@@ -252,7 +242,7 @@ const AdminPayments = () => {
                         <TableCell className="text-right font-medium text-purple-600">
                           {transaction.company_commission?.toFixed(2)}€
                         </TableCell>
-                        <TableCell>{getStatusBadge(transaction.payment_status)}</TableCell>
+                        <TableCell>{getStatusBadge(transaction)}</TableCell>
                       </TableRow>
                     ))
                   )}

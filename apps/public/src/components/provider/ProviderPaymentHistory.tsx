@@ -1,3 +1,4 @@
+import {providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,18 +16,13 @@ interface Transaction {
   provider_payment: number;
   payment_status: string;
   provider_paid_at: string | null;
+  client_paid_at: string | null;
+  pricing_review_required: boolean;
+  payout_started_at: string | null;
   created_at: string;
   paid_via: string | null;
   bookings: { booking_date: string | null; status: string } | null;
 }
-
-const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  pending:   { label: 'En attente',   className: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  paid:      { label: 'Payé',         className: 'bg-green-100 text-green-700 border-green-200' },
-  completed: { label: 'Complété',     className: 'bg-green-100 text-green-700 border-green-200' },
-  cancelled: { label: 'Annulé',       className: 'bg-gray-100 text-gray-600 border-gray-200' },
-  refunded:  { label: 'Remboursé',    className: 'bg-red-100 text-red-700 border-red-200' },
-};
 
 const CATEGORY_LABEL: Record<string, string> = {
   bika_maison:  'Bika Maison',
@@ -44,9 +40,10 @@ interface Props {
 }
 
 async function fetchTransactions(providerId: string): Promise<Transaction[]> {
-  const { data, error } = await supabase
+  const db = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+  const { data, error } = await db
     .from('financial_transactions')
-    .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, created_at, paid_via, bookings(booking_date, status)')
+    .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, client_paid_at, pricing_review_required, payout_started_at, created_at, paid_via, bookings(booking_date, status)')
     .eq('provider_id', providerId)
     .filter("is_verification_archive", "eq", false)
     .order('created_at', { ascending: false })
@@ -67,10 +64,10 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
   const monthEnd   = endOfMonth(now);
 
   const { monthTotal, cumulTotal } = useMemo(() => {
-    const paid = transactions.filter(t => t.payment_status === 'paid' || t.payment_status === 'completed');
+    const paid = transactions.filter(t => providerFinancialStatus(t).code === "paid");
     const monthTotal = paid
       .filter(t => {
-        const d = new Date(t.provider_paid_at || t.created_at);
+        const d = new Date(t.provider_paid_at!);
         return d >= monthStart && d <= monthEnd;
       })
       .reduce((sum, t) => sum + (t.provider_payment || 0), 0);
@@ -106,7 +103,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
               <Calendar className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Ce mois</p>
+              <p className="text-sm text-muted-foreground">Versé ce mois (enregistré)</p>
               <p className="text-2xl font-bold text-blue-600">{monthTotal.toFixed(2)} €</p>
             </div>
           </CardContent>
@@ -117,7 +114,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total cumulé</p>
+              <p className="text-sm text-muted-foreground">Versements enregistrés</p>
               <p className="text-2xl font-bold text-green-600">{cumulTotal.toFixed(2)} €</p>
             </div>
           </CardContent>
@@ -154,7 +151,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
           ) : (
             <div className="divide-y">
               {transactions.map((tx) => {
-                const status = STATUS_CONFIG[tx.payment_status] ?? STATUS_CONFIG.pending;
+                const status = providerFinancialStatus(tx);
                 const date   = tx.provider_paid_at || tx.created_at;
                 const missionDate = tx.bookings?.booking_date;
                 return (
@@ -174,9 +171,9 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 ml-4 shrink-0">
-                      <Badge className={`text-xs border ${status.className}`}>{status.label}</Badge>
-                      <span className="font-bold text-base text-green-700 tabular-nums">
-                        +{(tx.provider_payment || 0).toFixed(2)} €
+                      <Badge variant={status.code==="paid"?"default":"outline"}>{status.label}</Badge>
+                      <span className={`font-bold text-base tabular-nums ${status.code==="paid"?"text-green-700":"text-muted-foreground"}`}>
+                        {status.code==="paid"?"+":""}{(tx.provider_payment || 0).toFixed(2)} €
                       </span>
                     </div>
                   </div>

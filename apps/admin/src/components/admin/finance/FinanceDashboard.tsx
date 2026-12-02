@@ -1,3 +1,4 @@
+import {clientFinancialStatus,providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -26,15 +27,15 @@ const DEFAULT_STATS = { totalRevenue: 0, totalCommission: 0, pendingPayments: 0,
 
 async function fetchFinancialData(): Promise<FinancialData> {
   const [{ data: transactionsData }, { data: providerInvoices }] = await Promise.all([
-    supabase.from('financial_transactions').select('*').filter("is_verification_archive", "eq", false).order('created_at', { ascending: false }).limit(50),
+    (supabase as unknown as import('@supabase/supabase-js').SupabaseClient).from('financial_transactions').select('*,bookings(status)').filter("is_verification_archive", "eq", false).order('created_at', { ascending: false }).limit(50),
     supabase.from('provider_invoices').select('*, provider:providers(business_name)').order('created_at', { ascending: false }).limit(20),
   ]);
 
-  const totalRevenue      = transactionsData?.reduce((sum, t) => sum + (t.client_price || 0), 0) || 0;
-  const totalCommission   = transactionsData?.reduce((sum, t) => sum + (t.company_commission || 0), 0) || 0;
-  const pendingPayments   = transactionsData?.filter(t => t.payment_status === 'pending').length || 0;
-  const completedPayments = transactionsData?.filter(t => t.payment_status === 'completed').length || 0;
-  const providerPayments  = providerInvoices?.reduce((sum, i) => sum + (i.amount_brut || 0), 0) || 0;
+  const totalRevenue      = transactionsData?.filter(t=>clientFinancialStatus(t).code==='collected').reduce((sum, t) => sum + (t.client_price || 0), 0) || 0;
+  const totalCommission   = transactionsData?.filter(t=>clientFinancialStatus(t).code==='collected').reduce((sum, t) => sum + (t.company_commission || 0), 0) || 0;
+  const pendingPayments   = transactionsData?.filter(t => clientFinancialStatus(t).code === 'pending').length || 0;
+  const completedPayments = transactionsData?.filter(t => clientFinancialStatus(t).code === 'collected').length || 0;
+  const providerPayments  = transactionsData?.filter(t=>providerFinancialStatus(t).code==="paid").reduce((sum,t)=>sum+Number(t.provider_payment||0),0) || 0;
 
   return {
     stats: { totalRevenue, totalCommission, pendingPayments, completedPayments, providerPayments },
@@ -71,7 +72,7 @@ export const FinanceDashboard = () => {
       'Prix Client': t.client_price,
       'Paiement Prestataire': t.provider_payment,
       Commission: t.company_commission,
-      Statut: t.payment_status,
+      Statut: clientFinancialStatus(t).label + " / " + providerFinancialStatus(t).label,
       Catégorie: t.service_category
     }));
 
@@ -100,7 +101,7 @@ export const FinanceDashboard = () => {
         <div>
           <h1 className="text-3xl font-bold mb-2">Dashboard Financier</h1>
           <p className="text-muted-foreground">
-            Vue d'ensemble des transactions et commissions
+            Indicateurs sur les 50 dernières transactions individuelles, hors archives.
           </p>
         </div>
         <Button onClick={exportFinancialReport}>
@@ -115,7 +116,7 @@ export const FinanceDashboard = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <DollarSign className="w-4 h-4" />
-              Revenu Total
+              Encaissements enregistrés
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -128,7 +129,7 @@ export const FinanceDashboard = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <TrendingUp className="w-4 h-4" />
-              Commission
+              Commission indicative
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -160,7 +161,7 @@ export const FinanceDashboard = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <CreditCard className="w-4 h-4" />
-              Paiements Complétés
+              Encaissements enregistrés
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -173,12 +174,12 @@ export const FinanceDashboard = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <Users className="w-4 h-4" />
-              Paiements Prestataires
+              Versements enregistrés
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{financialStats.providerPayments.toFixed(2)}€</div>
-            <p className="text-xs text-muted-foreground mt-1">À verser</p>
+            <p className="text-xs text-muted-foreground mt-1">Sur les transactions affichées</p>
           </CardContent>
         </Card>
       </div>
@@ -231,9 +232,7 @@ export const FinanceDashboard = () => {
                       <div className="text-sm text-green-600">
                         Commission: {transaction.company_commission}€ {transaction.stripe_fee_verified ? "" : "(frais à rapprocher)"}
                       </div>
-                      <Badge variant={transaction.payment_status === 'completed' ? 'default' : 'secondary'}>
-                        {transaction.payment_status}
-                      </Badge>
+                      <Badge variant="outline">{clientFinancialStatus(transaction).label}</Badge> <Badge variant="secondary">{providerFinancialStatus(transaction).label}</Badge>
                       {transaction.pricing_review_required && <Badge variant="outline">À rapprocher</Badge>}
                     </div>
                   </div>

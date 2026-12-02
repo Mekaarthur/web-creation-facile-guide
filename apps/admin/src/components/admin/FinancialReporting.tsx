@@ -1,3 +1,4 @@
+import {clientFinancialStatus,providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
 import { useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,8 +22,10 @@ interface FinancialTransaction {
   payment_status: string;
   client_paid_at: string | null;
   provider_paid_at: string | null;
+  pricing_review_required?: boolean;
+  payout_started_at?: string | null;
   created_at: string;
-  bookings?: { booking_date: string; services?: { name: string } };
+  bookings?: { status?:string; booking_date: string; services?: { name: string } };
   profiles?: { first_name: string; last_name: string };
   providers?: { business_name: string; profiles?: { first_name: string; last_name: string } };
 }
@@ -43,7 +46,7 @@ const FinancialReporting = () => {
   const { data: transactions = [], isLoading: loading } = useQuery<FinancialTransaction[]>({
     queryKey: ['financial-reporting', selectedPeriod],
     queryFn: async () => {
-      let query = supabase.from('financial_transactions').select('*').filter('is_verification_archive','eq',false).order('created_at', { ascending: false });
+      let query = (supabase as unknown as import('@supabase/supabase-js').SupabaseClient).from('financial_transactions').select('*,bookings(status)').filter('is_verification_archive','eq',false).order('created_at', { ascending: false });
       const cutoff = getDateFilter(selectedPeriod);
       if (cutoff) query = query.gte('created_at', cutoff);
       const { data, error } = await query;
@@ -53,26 +56,12 @@ const FinancialReporting = () => {
   });
 
   const stats = useMemo(() => ({
-    totalRevenue:          transactions.reduce((s, t) => s + t.client_price, 0),
-    totalCommissions:      transactions.reduce((s, t) => s + t.company_commission, 0),
-    totalProviderPayments: transactions.reduce((s, t) => s + t.provider_payment, 0),
-    pendingPayments:       transactions.filter(t => t.payment_status === 'pending' || t.payment_status === 'client_paid').reduce((s, t) => s + t.provider_payment, 0),
+    totalRevenue:          transactions.filter(t=>clientFinancialStatus(t).code==="collected").reduce((s, t) => s + t.client_price, 0),
+    totalCommissions:      transactions.filter(t=>clientFinancialStatus(t).code==="collected").reduce((s, t) => s + t.company_commission, 0),
+    totalProviderPayments: transactions.filter(t=>providerFinancialStatus(t).code==="paid").reduce((s, t) => s + t.provider_payment, 0),
+    pendingPayments:       transactions.filter(t => providerFinancialStatus(t).code === 'due').reduce((s, t) => s + t.provider_payment, 0),
     transactionCount:      transactions.length,
   }), [transactions]);
-
-  const handlePayProvider = async (transactionId: string) => {
-    try {
-      const { error } = await supabase
-        .from('financial_transactions')
-        .update({ payment_status: 'provider_paid', provider_paid_at: new Date().toISOString() })
-        .eq('id', transactionId);
-      if (error) throw error;
-      toast({ title: "Succès", description: "Paiement prestataire marqué comme effectué" });
-      qc.invalidateQueries({ queryKey: ['financial-reporting'] });
-    } catch {
-      toast({ title: "Erreur", description: "Impossible de marquer le paiement", variant: "destructive" });
-    }
-  };
 
   const exportToCSV = () => {
     const csvHeaders = ['Date','Service','Client','Prestataire','Prix Client','Paiement Prestataire','Commission','Statut Paiement'];
@@ -81,7 +70,7 @@ const FinancialReporting = () => {
       t.service_category,
       `${t.profiles?.first_name || ''} ${t.profiles?.last_name || ''}`.trim(),
       t.providers?.business_name || `${t.providers?.profiles?.first_name || ''} ${t.providers?.profiles?.last_name || ''}`.trim(),
-      t.client_price, t.provider_payment, t.company_commission, t.payment_status,
+      t.client_price, t.provider_payment, t.company_commission, clientFinancialStatus(t).label + " / " + providerFinancialStatus(t).label,
     ]);
     const csvContent = [csvHeaders, ...csvData].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -89,14 +78,6 @@ const FinancialReporting = () => {
     link.href = URL.createObjectURL(blob);
     link.download = `financial-report-${format(new Date(), 'yyyy-MM-dd')}.csv`;
     link.click();
-  };
-
-  const getStatusBadge = (status: string) => {
-    if (status === 'pending')       return <Badge variant="secondary">En attente</Badge>;
-    if (status === 'client_paid')   return <Badge variant="default">Client payé</Badge>;
-    if (status === 'provider_paid') return <Badge variant="outline">Prestataire payé</Badge>;
-    if (status === 'completed')     return <Badge>Terminé</Badge>;
-    return <Badge variant="secondary">{status}</Badge>;
   };
 
   if (loading) return <div className="p-6">Chargement des données financières...</div>;
@@ -126,10 +107,10 @@ const FinancialReporting = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { icon: TrendingUp,  color: 'text-primary',   label: "Chiffre d'affaires",       value: `${stats.totalRevenue.toFixed(2)}€` },
-          { icon: DollarSign,  color: 'text-green-600', label: 'Commissions',               value: `${stats.totalCommissions.toFixed(2)}€` },
-          { icon: Users,       color: 'text-blue-600',  label: 'Paiements prestataires',    value: `${stats.totalProviderPayments.toFixed(2)}€` },
-          { icon: Eye,         color: 'text-orange-600',label: 'En attente',                value: `${stats.pendingPayments.toFixed(2)}€` },
+          { icon: TrendingUp,  color: 'text-primary',   label: "Encaissements enregistrés",       value: `${stats.totalRevenue.toFixed(2)}€` },
+          { icon: DollarSign,  color: 'text-green-600', label: 'Commissions indicatives',               value: `${stats.totalCommissions.toFixed(2)}€` },
+          { icon: Users,       color: 'text-blue-600',  label: 'Versements enregistrés',    value: `${stats.totalProviderPayments.toFixed(2)}€` },
+          { icon: Eye,         color: 'text-orange-600',label: 'À verser (indicatif)',                value: `${stats.pendingPayments.toFixed(2)}€` },
           { icon: TrendingUp,  color: '',               label: 'Transactions',              value: stats.transactionCount },
         ].map(({ icon: Icon, color, label, value }) => (
           <Card key={label}>
@@ -174,10 +155,7 @@ const FinancialReporting = () => {
                       <div className="font-semibold">{t.client_price}€</div>
                       <div className="text-sm text-muted-foreground">{t.provider_payment}€ + {t.company_commission}€</div>
                     </div>
-                    {getStatusBadge(t.payment_status)}
-                    {t.payment_status === 'client_paid' && (
-                      <Button size="sm" onClick={() => handlePayProvider(t.id)}>Marquer payé</Button>
-                    )}
+                    <Badge variant="outline">{clientFinancialStatus(t).label}</Badge><Badge variant="secondary">{providerFinancialStatus(t).label}</Badge>
                   </div>
                 </div>
               ))
