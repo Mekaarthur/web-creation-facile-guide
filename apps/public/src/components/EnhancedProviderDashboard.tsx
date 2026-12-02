@@ -1,3 +1,5 @@
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import {usePublicCopy} from "@/hooks/usePublicCopy";
 import ProviderSapStatus from "@/components/provider/ProviderSapStatus";
 import { useSearchParams } from 'react-router-dom';
 import FamilyPackageOffers from '@/components/FamilyPackageOffers';
@@ -51,6 +53,7 @@ import { EarningsSimulator } from '@/components/provider/EarningsSimulator';
 import { ProviderPaymentHistory } from '@/components/provider/ProviderPaymentHistory';
 
 const EnhancedProviderDashboard = () => {
+  const {copy,isEnglish,locale}=usePublicCopy();
   const { t } = useTranslation();
   const { toast } = useToast();
 
@@ -197,7 +200,7 @@ const EnhancedProviderDashboard = () => {
                 }`}
               >
                 <CheckCircle className="h-3 w-3 mr-1" />
-                <span className="hidden sm:inline">
+                <span className="inline">
                   {provider?.is_verified ? t('providerDashboard.verified') : t('providerDashboard.inVerification')}
                 </span>
               </Badge>
@@ -216,6 +219,7 @@ const EnhancedProviderDashboard = () => {
                 <RefreshCw className={`h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2 ${refreshing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline text-xs sm:text-sm">{t('providerDashboard.refresh')}</span>
               </Button>
+              <LanguageSwitcher />
               {provider?.id && <EmergencyReportButton providerId={provider.id} />}
               <Button
                 variant="outline"
@@ -229,7 +233,7 @@ const EnhancedProviderDashboard = () => {
               <Button asChild variant="ghost" size="sm" className="hover:bg-primary/10 h-8 sm:h-9 px-2 sm:px-3 text-muted-foreground">
                 <Link to="/">
                   <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
-                  <span className="hidden sm:inline text-xs sm:text-sm">Retour au site</span>
+                  <span className="hidden sm:inline text-xs sm:text-sm">{copy("Retour au site","Back to website")}</span>
                 </Link>
               </Button>
               <SecureLogout variant="outline" size="sm" showIcon={true} />
@@ -240,36 +244,36 @@ const EnhancedProviderDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 pb-20 lg:pb-8 space-y-4 sm:space-y-6 lg:space-y-8">
         <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav aria-label="Espace prestataire" className="grid grid-cols-2 sm:grid-cols-3 gap-2 lg:flex lg:flex-col lg:sticky lg:top-28 lg:self-start rounded-2xl border bg-card p-3">
+          <nav aria-label={copy("Espace prestataire","Professional account")} className="grid grid-cols-2 sm:grid-cols-3 gap-2 lg:flex lg:flex-col lg:sticky lg:top-28 lg:self-start rounded-2xl border bg-card p-3">
             {[
               ['accueil','Accueil'],['missions','Mes missions'],['agenda','Mon agenda'],['services','Compétences et zones'],
               ['communaute','Messages'],['activite','Mes revenus'],['profil','Mon entreprise']
-            ].map(([id,label]) => <Button key={id} variant={navTab===id?'default':'ghost'} aria-current={navTab===id?'page':undefined} className="justify-start h-auto min-h-11 whitespace-normal text-left" onClick={()=>setActiveTab(id)}>{label}</Button>)}
+            ].map(([id,label]) => <Button key={id} variant={navTab===id?'default':'ghost'} aria-current={navTab===id?'page':undefined} className="justify-start h-auto min-h-11 whitespace-normal text-left" onClick={()=>setActiveTab(id)}>{isEnglish?({Accueil:'Home','Mes missions':'My jobs','Mon agenda':'My schedule','Compétences et zones':'Skills and areas',Messages:'Messages','Mes revenus':'My earnings','Mon entreprise':'My business','Compétences':'Skills','Zones d’intervention':'Service areas','Profil et avis':'Profile and reviews','Documents et SAP':'Documents and SAP'} as Record<string,string>)[label]??label:label}</Button>)}
           </nav>
           <main className="min-w-0 space-y-5">
-            {(navTab==="services"||navTab==="profil")&&<nav aria-label="Rubriques professionnelles" className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">{(navTab==="services"?[["services","Compétences"],["zones","Zones d’intervention"]]:[["profil","Profil et avis"],["documents","Documents et SAP"]]).map(([id,label])=><Button key={id} variant={activeTab===id?"default":"ghost"} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{label}</Button>)}</nav>}
+            {(navTab==="services"||navTab==="profil")&&<nav aria-label={copy("Rubriques professionnelles","Professional sections")} className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">{(navTab==="services"?[["services","Compétences"],["zones","Zones d’intervention"]]:[["profil","Profil et avis"],["documents","Documents et SAP"]]).map(([id,label])=><Button key={id} variant={activeTab===id?"default":"ghost"} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{isEnglish?({Accueil:'Home','Mes missions':'My jobs','Mon agenda':'My schedule','Compétences et zones':'Skills and areas',Messages:'Messages','Mes revenus':'My earnings','Mon entreprise':'My business','Compétences':'Skills','Zones d’intervention':'Service areas','Profil et avis':'Profile and reviews','Documents et SAP':'Documents and SAP'} as Record<string,string>)[label]??label:label}</Button>)}</nav>}
             {activeTab==='accueil' && <ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
             {activeTab==='missions' && <>
               {packagesEnabled && <FamilyPackageOffers/>}
-              <h2 className="text-xl font-semibold">Missions à l’unité</h2>
+              <h2 className="text-xl font-semibold">{copy("Missions à l’unité","Individual jobs")}</h2>
               <ProviderMissionManager missions={missions ?? []} onUpdateStatus={updateMissionStatus} loading={missionsLoading || updateStatusMutation.isPending}/>
             </>}
             {activeTab==='agenda' && <>
-              <h2 className="text-xl font-semibold">Mon agenda</h2>
+              <h2 className="text-xl font-semibold">{copy("Mon agenda","My schedule")}</h2>
               <ProviderAppointments/>
               {packagesEnabled && <FamilyPackageOffers mode="calendar"/>}
               {providerId && <ProviderWeeklyAvailability providerId={providerId}/>}
-              <details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Disponibilités et absences à l’unité</summary><div className="mt-3"><ProviderAvailabilityManager/></div></details>
+              <details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Disponibilités et absences à l’unité","Individual service availability and absences")}</summary><div className="mt-3"><ProviderAvailabilityManager/></div></details>
             </>}
-            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Services à l’unité</summary><div className="mt-3"><ProviderServices/></div></details></>}
-            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Zones à l’unité</summary><div className="mt-3"><MyZones/></div></details></>}
-            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Parrainage et demandes favorites</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
-            {activeTab==='activite' && <><h2 className="text-xl font-semibold">Rémunération et virements</h2>
-              <p className="text-sm text-muted-foreground">La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.</p>
-              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Simuler mes revenus</summary><div className="mt-3"><EarningsSimulator/></div></details><StripeConnectCard/>
+            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Services à l’unité","Individual services")}</summary><div className="mt-3"><ProviderServices/></div></details></>}
+            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Zones à l’unité","Individual service areas")}</summary><div className="mt-3"><MyZones/></div></details></>}
+            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Parrainage et demandes favorites","Referrals and favourite requests")}</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
+            {activeTab==='activite' && <><h2 className="text-xl font-semibold">{copy("Rémunération et virements","Earnings and transfers")}</h2>
+              <p className="text-sm text-muted-foreground">{copy("La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.","Bikawô sets the remuneration schedule. Estimates are not actual transfers.")}</p>
+              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Simuler mes revenus","Estimate my earnings")}</summary><div className="mt-3"><EarningsSimulator/></div></details><StripeConnectCard/>
             </>}
             {activeTab==='documents' && <><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/></>}
-            {activeTab==='profil' && <><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Avantages et reconnaissance</summary><ProviderPerformanceRewards/></details></>}
+            {activeTab==='profil' && <><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Avantages et reconnaissance","Benefits and recognition")}</summary><ProviderPerformanceRewards/></details></>}
           </main>
         </div>
       </div>

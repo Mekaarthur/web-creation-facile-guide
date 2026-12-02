@@ -1,3 +1,4 @@
+import {InstallPrompt} from "@/components/pwa/InstallPrompt";
 import {
   MessageCircle,
   Mail,
@@ -138,6 +139,7 @@ const Footer = () => {
 
               </div>
 
+              <InstallPrompt/>
               {/* Social Links */}
               <div className="flex space-x-3">
                 {socialLinks.map((social) => {
