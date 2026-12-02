@@ -64,10 +64,10 @@ const EnhancedProviderDashboard = () => {
 
   const providerId = provider?.id;
 
-  const { data: missions, isLoading: missionsLoading, isFetching: missionsFetching } = useDashboardMissions(providerId);
-  const { data: opportunities, isFetching: oppsFetching } = useDashboardOpportunities(providerId);
-  const { data: reviews, isFetching: reviewsFetching } = useDashboardReviews(providerId);
-  const { data: earnings, isFetching: earningsFetching } = useDashboardEarnings(providerId);
+  const { data: missions, isLoading: missionsLoading, isFetching: missionsFetching, isError: missionsError } = useDashboardMissions(providerId);
+  const { data: opportunities, isFetching: oppsFetching, isError: oppsError } = useDashboardOpportunities(providerId);
+  const { data: reviews, isFetching: reviewsFetching, isError: reviewsError } = useDashboardReviews(providerId);
+  const { data: earnings, isFetching: earningsFetching, isError: earningsError } = useDashboardEarnings(providerId);
 
   const stats = useDashboardStats({ provider, missions, reviews, earnings });
 
@@ -77,8 +77,10 @@ const EnhancedProviderDashboard = () => {
   const invalidateAll = useInvalidateProviderDashboard();
 
   const [params,setParams] = useSearchParams();
-  const activeTab = params.get('tab') || 'accueil';
-  const setActiveTab = (tab:string) => setParams({tab});
+  const requested=params.get('tab')||'accueil';
+  const activeTab=['accueil','missions','agenda','services','zones','communaute','activite','profil','documents'].includes(requested)?requested:'accueil';
+  const navTab=activeTab==='zones'?'services':activeTab==='documents'?'profil':activeTab;
+  const setActiveTab = (tab:string) => {const next=new URLSearchParams(params);next.set('tab',tab);setParams(next);};
   const packagesEnabled = import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === 'true' || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === 'true';
 
   // Indicateurs globaux
@@ -136,7 +138,7 @@ const EnhancedProviderDashboard = () => {
   // ── États de chargement / erreur ─────────────────────────────
   if (initialLoading && !provider) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30">
+      <div className="min-h-screen bg-[#FAF7F2] dark:bg-background">
         <div className="max-w-7xl mx-auto p-6">
           <DashboardLoadingSkeleton />
         </div>
@@ -164,19 +166,19 @@ const EnhancedProviderDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30">
+    <div className="min-h-screen bg-[#FAF7F2] dark:bg-background">
       {/* Header */}
       <div className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4 w-full sm:w-auto">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-12 lg:h-12 bg-gradient-to-br from-primary to-secondary rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-12 lg:h-12 bg-[#17365C] rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                 <Briefcase className="w-5 h-5 sm:w-5.5 sm:h-5.5 lg:w-6 lg:h-6 text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                  <h1 className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent truncate">
-                    {t('providerDashboard.greeting')} {provider?.profiles?.first_name || 'Prestataire'} ! 👋
+                  <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-foreground truncate">
+                    {t('providerDashboard.greeting')} {provider?.profiles?.first_name || 'Prestataire'}
                   </h1>
                   {refreshing && (
                     <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin text-primary flex-shrink-0" />
@@ -185,7 +187,7 @@ const EnhancedProviderDashboard = () => {
                 <p className="text-muted-foreground text-xs sm:text-sm truncate">{t('providerDashboard.welcome')}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
+            <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 w-full sm:w-auto flex-wrap pb-2 sm:pb-0">
               <Badge
                 variant={provider?.is_verified ? 'default' : 'secondary'}
                 className={`text-xs sm:text-sm whitespace-nowrap flex-shrink-0 ${
@@ -238,14 +240,15 @@ const EnhancedProviderDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 pb-20 lg:pb-8 space-y-4 sm:space-y-6 lg:space-y-8">
         <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav aria-label="Espace prestataire" className="flex flex-wrap gap-2 lg:flex-col lg:sticky lg:top-28 lg:self-start">
+          <nav aria-label="Espace prestataire" className="grid grid-cols-2 sm:grid-cols-3 gap-2 lg:flex lg:flex-col lg:sticky lg:top-28 lg:self-start rounded-2xl border bg-card p-3">
             {[
-              ['accueil','Accueil'],['missions','Mes missions'],['agenda','Mon agenda'],['services','Mes compétences'],
-              ['zones','Mes zones'],['communaute','Messages'],['activite','Mes revenus'],['profil','Mon profil']
-            ].map(([id,label]) => <Button key={id} variant={activeTab===id?'default':'outline'} aria-current={activeTab===id?'page':undefined} className="justify-start" onClick={()=>setActiveTab(id)}>{label}</Button>)}
+              ['accueil','Accueil'],['missions','Mes missions'],['agenda','Mon agenda'],['services','Compétences et zones'],
+              ['communaute','Messages'],['activite','Mes revenus'],['profil','Mon entreprise']
+            ].map(([id,label]) => <Button key={id} variant={navTab===id?'default':'ghost'} aria-current={navTab===id?'page':undefined} className="justify-start h-auto min-h-11 whitespace-normal text-left" onClick={()=>setActiveTab(id)}>{label}</Button>)}
           </nav>
-          <main className="min-w-0 space-y-6">
-            {activeTab==='accueil' && <ProviderDashboardTab stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
+          <main className="min-w-0 space-y-5">
+            {(navTab==="services"||navTab==="profil")&&<nav aria-label="Rubriques professionnelles" className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">{(navTab==="services"?[["services","Compétences"],["zones","Zones d’intervention"]]:[["profil","Profil et avis"],["documents","Documents et SAP"]]).map(([id,label])=><Button key={id} variant={activeTab===id?"default":"ghost"} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{label}</Button>)}</nav>}
+            {activeTab==='accueil' && <ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
             {activeTab==='missions' && <>
               {packagesEnabled && <FamilyPackageOffers/>}
               <h2 className="text-xl font-semibold">Missions à l’unité</h2>
@@ -256,16 +259,17 @@ const EnhancedProviderDashboard = () => {
               <ProviderAppointments/>
               {packagesEnabled && <FamilyPackageOffers mode="calendar"/>}
               {providerId && <ProviderWeeklyAvailability providerId={providerId}/>}
-              <ProviderAvailabilityManager/>
+              <details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Disponibilités et absences à l’unité</summary><div className="mt-3"><ProviderAvailabilityManager/></div></details>
             </>}
-            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><ProviderServices/></>}
-            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><MyZones/></>}
-            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<ProviderReferralProgram/><ProviderFavoriteRequests/></>}
+            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Services à l’unité</summary><div className="mt-3"><ProviderServices/></div></details></>}
+            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Zones à l’unité</summary><div className="mt-3"><MyZones/></div></details></>}
+            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Parrainage et demandes favorites</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
             {activeTab==='activite' && <><h2 className="text-xl font-semibold">Rémunération et virements</h2>
               <p className="text-sm text-muted-foreground">La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.</p>
-              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<EarningsSimulator/><StripeConnectCard/>
+              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Simuler mes revenus</summary><div className="mt-3"><EarningsSimulator/></div></details><StripeConnectCard/>
             </>}
-            {activeTab==='profil' && <><ProviderProfileForm/><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/><ProviderEvaluationsTab reviews={reviews ?? []}/><ProviderPerformanceRewards/></>}
+            {activeTab==='documents' && <><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/></>}
+            {activeTab==='profil' && <><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">Avantages et reconnaissance</summary><ProviderPerformanceRewards/></details></>}
           </main>
         </div>
       </div>

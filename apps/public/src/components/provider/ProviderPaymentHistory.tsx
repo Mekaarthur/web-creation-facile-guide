@@ -45,7 +45,7 @@ interface Props {
   providerId: string;
 }
 
-async function fetchTransactions(providerId: string): Promise<Transaction[]> {
+export async function fetchTransactions(providerId: string): Promise<Transaction[]> {
   const db = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
   const rows:Transaction[]=[];
   for(let offset=0;;offset+=500){

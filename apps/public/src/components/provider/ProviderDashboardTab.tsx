@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { fetchTransactions } from './ProviderPaymentHistory';
+import { summarizeProviderRevenue } from '@bikawo/shared/lib/providerRevenue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,140 +19,39 @@ interface ProviderDashboardTabProps {
     activeMissions: number;
     averageRating: number;
     completedMissions: number;
+    totalReviews: number;
   };
+  providerId?: string;
+  unavailable: { earnings:boolean; missions:boolean; opportunities:boolean; reviews:boolean };
+  onNavigate: (tab:string)=>void;
   opportunities: any[];
   missions: any[];
   applyToMission: (id: string) => void;
 }
 
-const motivationalQuotes = [
-  "Chaque mission est une nouvelle opportunité de briller ! ✨",
-  "Votre talent fait la différence dans la vie de vos clients 🌟",
-  "Aujourd'hui est parfait pour dépasser vos objectifs ! 🚀",
-  "L'excellence n'est pas un acte, mais une habitude 💎"
-];
-
-const ProviderDashboardTab = ({ stats, opportunities, missions, applyToMission }: ProviderDashboardTabProps) => {
-  const todayQuote = motivationalQuotes[new Date().getDay() % motivationalQuotes.length];
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
-  };
-
-  return (
-    <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-      {/* Citation motivante */}
-      <Card className="relative overflow-hidden border-0 shadow-lg">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/5 to-transparent"></div>
-        <CardContent className="relative p-4 sm:p-6 lg:p-8">
-          <div className="flex items-start sm:items-center gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-br from-primary to-secondary rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-              <Zap className="h-5 w-5 sm:h-6 sm:w-6 lg:h-8 lg:w-8 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm sm:text-lg lg:text-xl font-semibold text-foreground mb-1 sm:mb-2">Motivation du jour</p>
-              <p className="text-muted-foreground italic text-xs sm:text-base lg:text-lg">{todayQuote}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-        <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-green-600/5"></div>
-          <CardContent className="relative p-3 sm:p-4 lg:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-2 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                <DollarSign className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-white" />
-              </div>
-              <div className="sm:text-right">
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Versements enregistrés ce mois</p>
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{formatCurrency(stats.monthlyEarnings)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
-              <div className={`flex items-center gap-1 ${stats.earningsGrowth >= 0 ? 'text-success' : 'text-destructive'} text-xs sm:text-sm font-medium`}>
-                {stats.earningsGrowth >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {stats.earningsGrowth >= 0 ? '+' : ''}{stats.earningsGrowth}%
-              </div>
-              <span className="text-[10px] sm:text-xs text-muted-foreground">vs mois dernier</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-blue-600/5"></div>
-          <CardContent className="relative p-3 sm:p-4 lg:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-2 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                <Activity className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-white" />
-              </div>
-              <div className="sm:text-right">
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Missions</p>
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{stats.activeMissions}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 sm:gap-2">
-              <div className="flex items-center gap-1 text-blue-600 text-xs sm:text-sm font-medium">
-                <Clock className="h-3 w-3" />
-                À traiter
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-yellow-600/5"></div>
-          <CardContent className="relative p-3 sm:p-4 lg:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-2 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                <Star className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-white" />
-              </div>
-              <div className="sm:text-right">
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Note</p>
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{stats.averageRating.toFixed(1)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-0.5 sm:gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className={`h-3 w-3 sm:h-4 sm:w-4 ${i < Math.floor(stats.averageRating) ? 'fill-warning text-warning' : 'text-muted-foreground/40'}`} />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-purple-600/5"></div>
-          <CardContent className="relative p-3 sm:p-4 lg:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-2 sm:mb-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                <Award className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-white" />
-              </div>
-              <div className="sm:text-right">
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Total</p>
-                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{stats.completedMissions}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 sm:gap-2">
-              <div className="flex items-center gap-1 text-purple-600 text-xs sm:text-sm font-medium">
-                <CheckCircle className="h-3 w-3" />
-                Réalisées
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
+const ProviderDashboardTab = ({ stats, opportunities, missions, applyToMission, providerId, unavailable, onNavigate }: ProviderDashboardTabProps) => {
+  const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+  const q=useQuery({queryKey:["provider-transactions",providerId],enabled:!!providerId,queryFn:()=>fetchTransactions(providerId!)});
+  const due=q.data?summarizeProviderRevenue(q.data).due:null;
+  const cards=[
+    {label:"Versements enregistrés ce mois",value:unavailable.earnings?"—":formatCurrency(stats.monthlyEarnings),icon:DollarSign,tab:"activite",note:"Versements datés"},
+    {label:"Sommes à recevoir",value:q.isError||due===null?"—":formatCurrency(due),icon:Clock,tab:"activite",note:"Sous réserve des contrôles"},
+    {label:"Missions individuelles actives",value:unavailable.missions?"—":stats.activeMissions,icon:Activity,tab:"missions",note:"Confirmées ou en cours"},
+    {label:"Avis clients",value:unavailable.reviews?"—":stats.totalReviews>0?stats.averageRating.toFixed(1)+"/5":"Pas encore d’avis",icon:Star,tab:"profil",note:unavailable.reviews?"":stats.totalReviews+" avis"},
+  ];
+  return (<div className="space-y-5">
+    <header className="rounded-2xl bg-[#17365C] text-white p-5 sm:p-7 space-y-3"><p className="text-xs tracking-wide text-white/80">MON ACTIVITÉ · BIKAWÔ</p><h2 className="text-2xl font-semibold">Organisez votre activité.</h2><p className="text-sm text-white/90">Consultez vos propositions, vos missions, votre planning et vos versements.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>onNavigate("missions")} className="rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold">Voir mes missions</button><button type="button" onClick={()=>onNavigate("agenda")} className="rounded-xl border border-white/60 px-4 py-3 text-sm font-semibold hover:bg-white/10">Mes disponibilités</button></div></header>
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">{cards.map(c=><button type="button" key={c.label} onClick={()=>onNavigate(c.tab)} className="text-left rounded-xl border bg-card p-4 hover:border-primary/50"><c.icon className="h-5 w-5 text-primary mb-2"/><p className="text-sm text-muted-foreground">{c.label}</p><p className="mt-2 text-lg sm:text-xl font-semibold break-words tabular-nums">{c.value}</p><p className="text-xs mt-2 text-muted-foreground">{c.note}</p></button>)}</div>
+    <section className="rounded-xl border bg-card p-4 flex flex-wrap gap-3 justify-between items-center"><div><h2 className="font-semibold">Propositions et interventions</h2><p className="text-sm text-muted-foreground">Les propositions packages et les missions acceptées sont disponibles dans Mes missions.</p></div><button type="button" className="text-primary font-semibold text-sm underline" onClick={()=>onNavigate("missions")}>Consulter les missions</button></section>
       {/* Opportunités et missions récentes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <Card className="border-0 shadow-lg">
           <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-base sm:text-lg">Opportunités récentes</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Postes disponibles correspondant à vos services</CardDescription>
+            <CardTitle className="text-base sm:text-lg">Propositions individuelles</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Missions disponibles correspondant à vos services</CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
-            {opportunities.length === 0 ? (
+            {unavailable.opportunities ? <p role="alert">Propositions temporairement indisponibles.</p> : opportunities.length === 0 ? (
               <p className="text-muted-foreground text-center py-4 sm:py-6 text-sm">Aucune opportunité disponible pour le moment.</p>
             ) : (
               <ul className="space-y-3 sm:space-y-4">
@@ -193,11 +95,11 @@ const ProviderDashboardTab = ({ stats, opportunities, missions, applyToMission }
 
         <Card className="border-0 shadow-lg">
           <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-base sm:text-lg">Missions récentes</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Suivi de vos missions récentes</CardDescription>
+            <CardTitle className="text-base sm:text-lg">Missions individuelles récentes</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">Suivi des prestations à l’unité</CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
-            {missions.length === 0 ? (
+            {unavailable.missions ? <p role="alert">Missions temporairement indisponibles.</p> : missions.length === 0 ? (
               <p className="text-muted-foreground text-center py-4 sm:py-6 text-sm">Vous n'avez pas encore de missions.</p>
             ) : (
               <ul className="space-y-3 sm:space-y-4">
@@ -226,7 +128,7 @@ const ProviderDashboardTab = ({ stats, opportunities, missions, applyToMission }
       </div>
 
       {/* Zone Alerts */}
-      <ZoneAlerts />
+      <details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer font-semibold">Paramètres des alertes</summary><div className="mt-3"><ZoneAlerts/></div></details>
     </div>
   );
 };

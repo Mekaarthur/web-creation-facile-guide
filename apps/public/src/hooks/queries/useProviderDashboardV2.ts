@@ -257,6 +257,7 @@ export const useUpdateMissionStatus = () => {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: providerDashboardKeys.missions(variables.providerId) });
       qc.invalidateQueries({ queryKey: providerDashboardKeys.earnings(variables.providerId) });
+      qc.invalidateQueries({queryKey:["provider-transactions",variables.providerId]});
       qc.invalidateQueries({ queryKey: bookingKeys.detail(variables.missionId) });
       qc.invalidateQueries({ queryKey: bookingKeys.lists() });
     },
@@ -272,6 +273,8 @@ export const useInvalidateProviderDashboard = () => {
     qc.invalidateQueries({ queryKey: providerDashboardKeys.all });
     if (providerId) {
       qc.invalidateQueries({ queryKey: providerKeys.detail(providerId) });
+      qc.invalidateQueries({queryKey:["provider-transactions",providerId]});
+      qc.invalidateQueries({queryKey:["weekly-payout-documents"]});
     }
   };
 };
