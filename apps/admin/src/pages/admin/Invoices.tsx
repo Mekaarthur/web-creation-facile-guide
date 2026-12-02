@@ -1,3 +1,4 @@
+import MandatedBillingPreparation from "./MandatedBillingPreparation";
 import SapDocumentPreparation from "./SapDocumentPreparation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,6 +48,7 @@ const AdminInvoices = () => {
 
   return (
     <div className="space-y-6">
+      <MandatedBillingPreparation />
       <SapDocumentPreparation />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
