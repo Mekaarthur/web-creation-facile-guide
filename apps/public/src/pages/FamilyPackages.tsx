@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Phone } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { readPackageDraft } from "@/utils/packageDraft";
 import FamilyProgramRequest from "@/components/FamilyProgramRequest";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -94,8 +95,8 @@ export function FamilyPackageCatalog() {
 function PackageConfigurator({ offer }: { offer: Offer }) {
   const prepaid = import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true";
   const bookingEnabled = prepaid || import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true";
-  const [level, setLevel] = useState<number | null>(offer.compositions ? 0 : null);
-  const [composition, setComposition] = useState<Partial<Record<PackageService, number>>>(()=>({...offer.compositions?.[0]}));
+  const [level, setLevel] = useState<number | null>(()=>readPackageDraft(offer.slug) ? null : offer.compositions ? 0 : null);
+  const [composition, setComposition] = useState<Partial<Record<PackageService, number>>>(()=>readPackageDraft(offer.slug)??({...offer.compositions?.[0]}));
   const { hours, discount } = summarizeComposition(composition);
   const services = (offer.compositions
     ? [...new Set(offer.compositions.flatMap(Object.keys))]

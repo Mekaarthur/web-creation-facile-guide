@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Progress } from '@/components/ui/progress';
 import { 
   FileText, 
   Download, 
@@ -101,7 +100,6 @@ const ModernInvoiceManagement = () => {
       .filter(inv => inv.status === 'pending')
       .reduce((sum, inv) => sum + inv.amount, 0);
     
-    const creditImpotSavings = totalAmount * 0.5; // 50% crédit d'impôt
 
     return {
       filteredInvoices: filtered,
@@ -109,8 +107,7 @@ const ModernInvoiceManagement = () => {
         total: totalAmount,
         paid: paidAmount,
         pending: pendingAmount,
-        count: invoices.length,
-        creditImpotSavings
+        count: invoices.length
       }
     };
   }, [invoices, searchTerm, statusFilter, yearFilter]);
@@ -223,19 +220,6 @@ const ModernInvoiceManagement = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-50 to-indigo-50">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Crédit d'impôt</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.creditImpotSavings.toFixed(2)}€</p>
-              </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                <Receipt className="w-6 h-6 text-purple-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Barre de contrôles */}
@@ -395,46 +379,7 @@ const ModernInvoiceManagement = () => {
       )}
 
       {/* Section crédit d'impôt */}
-      <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-500/10 rounded-lg flex items-center justify-center">
-              <PieChart className="w-5 h-5 text-blue-600" />
-            </div>
-            Crédit d'impôt 2024
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-blue-800">Total économisé cette année</span>
-              <span className="text-2xl font-bold text-blue-600">
-                {stats.creditImpotSavings.toFixed(2)}€
-              </span>
-            </div>
-            
-            <Progress 
-              value={Math.min((stats.creditImpotSavings / 12000) * 100, 100)} 
-              className="h-3"
-            />
-            
-            <div className="flex justify-between text-sm text-blue-700">
-              <span>Économisé: {stats.creditImpotSavings.toFixed(2)}€</span>
-              <span>Plafond: 12 000€</span>
-            </div>
-            
-            <div className="bg-white/50 p-4 rounded-lg">
-              <p className="text-sm text-blue-800 mb-2">
-                <strong>💡 Astuce:</strong> Conservez toutes vos factures pour votre déclaration d'impôts.
-              </p>
-              <Button variant="outline" size="sm" className="text-blue-600 border-blue-300 hover:bg-blue-50">
-                <Download className="w-4 h-4 mr-2" />
-                Télécharger le récapitulatif annuel
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <p className="text-sm text-muted-foreground">Retrouvez vos attestations et les informations relatives au crédit d’impôt annuel dans la rubrique Mes attestations.</p>
     </div>
   );
 };
