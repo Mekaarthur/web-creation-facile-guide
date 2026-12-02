@@ -1,3 +1,4 @@
+import ProviderSapStatus from "@/components/provider/ProviderSapStatus";
 import { useSearchParams } from 'react-router-dom';
 import FamilyPackageOffers from '@/components/FamilyPackageOffers';
 import ProviderPackageSettings from '@/components/provider/ProviderPackageSettings';
@@ -264,7 +265,7 @@ const EnhancedProviderDashboard = () => {
               <p className="text-sm text-muted-foreground">La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.</p>
               {providerId && <ProviderPaymentHistory providerId={providerId}/>}<EarningsSimulator/><StripeConnectCard/>
             </>}
-            {activeTab==='profil' && <><ProviderProfileForm/><ProviderDocuments/><ProviderAttestationsTab/><ProviderEvaluationsTab reviews={reviews ?? []}/><ProviderPerformanceRewards/></>}
+            {activeTab==='profil' && <><ProviderProfileForm/><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/><ProviderEvaluationsTab reviews={reviews ?? []}/><ProviderPerformanceRewards/></>}
           </main>
         </div>
       </div>
