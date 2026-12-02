@@ -8,14 +8,14 @@ import { ServiceCardSkeleton } from "@/components/ui/skeleton";
 import { useServicePrices } from "@/hooks/useServicePrices";
 
 // Import existing service images
-import serviceKids from "@/assets/service-kids.jpg";
-import serviceMaison from "@/assets/service-maison.jpg";
-import serviceVie from "@/assets/service-vie-full.jpg";
-import serviceTravel from "@/assets/service-travel.jpg";
-import servicePlus from "@/assets/service-premium.jpg";
-import serviceAnimals from "@/assets/service-animals.jpg";
-import serviceSeniors from "@/assets/service-seniors.jpg";
-import serviceBusiness from "@/assets/service-business.jpg";
+import serviceKids from "@/assets/ux06/evening.webp";
+import serviceMaison from "@/assets/ux06/active.webp";
+import serviceVie from "@/assets/ux06/admin.webp";
+import serviceTravel from "@/assets/ux06/holiday.webp";
+import servicePlus from "@/assets/ux06/tailored.webp";
+import serviceAnimals from "@/assets/ux06/animals.webp";
+import serviceSeniors from "@/assets/ux06/autonomy.webp";
+import serviceBusiness from "@/assets/ux06/admin.webp";
 
 const imageMap: Record<ServiceCategoryKey, string> = {
   kids: serviceKids,
@@ -43,11 +43,12 @@ interface ServiceCardProps {
 
 // Composant ServiceCard optimisé avec lazy loading d'image
 const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
+  const {i18n}=useTranslation();const en=i18n.language.startsWith("en");
   const [imageLoaded, setImageLoaded] = useState(false);
 
   return (
     <Link to={service.path} className="group">
-      <Card className="overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-[1.02] cursor-pointer relative bg-card">
+      <Card className="h-full rounded-[1.4rem] overflow-hidden transition-all duration-300 hover:shadow-lg motion-safe:hover:scale-[1.02] cursor-pointer relative bg-card">
         <div className="aspect-[4/3] overflow-hidden relative bg-muted/30">
           {/* Skeleton pendant le chargement */}
           {!imageLoaded && (
@@ -56,15 +57,16 @@ const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
           <img
             src={service.image}
             alt={`${service.title} - ${service.subtitle}`}
-            className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
+            className={`w-full h-full object-cover transition-all duration-500 motion-safe:group-hover:scale-105 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             loading="lazy"
             onLoad={() => setImageLoaded(true)}
+            onError={() => setImageLoaded(true)}
           />
           {/* Badge prix — R-SEL-01 */}
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-primary text-primary-foreground px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold shadow-lg">
-            <span className="text-white font-bold"><span className="hidden sm:inline">À partir de </span>{pricing?.original}</span>
+            <span className="text-white font-bold"><span className="hidden sm:inline">{pricing?.original==="Sur devis"||pricing?.original==="On request"?"":en?"From ":"À partir de "}</span>{pricing?.original}</span>
           </div>
         </div>
         <CardContent className="p-3 sm:p-4">
@@ -114,7 +116,7 @@ const ServicesGrid = () => {
           .filter(service => !service.isForfait && service.price >= 10 && service.price <= 500)
           .map(service => Number(getPrice(service.slug, service.price)))
           .filter(price => Number.isFinite(price) && price > 0);
-        if (hourly.length === 0) return [key, { original: "Sur devis" }];
+        if (hourly.length === 0) return [key, { original: isEn?"On request":"Sur devis" }];
         const minPrice = Math.min(...hourly);
         return [key, { original: `${minPrice}€/h` }];
       })
@@ -143,7 +145,7 @@ const ServicesGrid = () => {
         ))}
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">
-        Tarifs avant avantage fiscal. Crédit d’impôt annuel possible pour les prestations éligibles.
+        {isEn?"Prices before tax relief. Annual tax credit may apply to eligible services.":"Tarifs avant avantage fiscal. Crédit d’impôt annuel possible pour les prestations éligibles."}
       </p>
     </>
   );

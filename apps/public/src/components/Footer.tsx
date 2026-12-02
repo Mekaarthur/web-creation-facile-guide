@@ -13,13 +13,13 @@ import { useTranslation } from "react-i18next";
 import traceurSap from "@/assets/traceur-sap.jpg";
 
 const Footer = () => {
-  const { t } = useTranslation();
+  const { t,i18n } = useTranslation();const en=i18n.language.startsWith("en");
   const footerSections = [
     {
-      title: "Nos offres",
+      title: en?"Our services":"Nos offres",
       links: [
-        { name: "Découvrir nos huit packages", href: "/packages" },
-        { name: "Services à l’unité", href: "/services" },
+        { name: en?"Explore our eight packages":"Découvrir nos huit packages", href: "/packages" },
+        { name: en?"Individual services":"Services à l’unité", href: "/services" },
         { name: "Bika Kids", href: "/bika-kids" },
         { name: "Bika Maison", href: "/bika-maison" },
         { name: "Bika Seniors", href: "/bika-seniors" },
@@ -57,7 +57,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-foreground text-background overflow-hidden">
+    <footer className="relative bg-[#17365C] text-white overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.02)_50%,transparent_75%)] bg-[length:20px_20px]"></div>
 
@@ -69,7 +69,7 @@ const Footer = () => {
             <div className="lg:col-span-2 space-y-6">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-gradient-primary rounded-xl flex items-center justify-center shadow-lg">
-                  <MessageCircle className="w-6 h-6 text-white" />
+                  <img src="/images/bikawo-logo.png" alt="" className="h-8 w-8 object-contain"/>
                 </div>
                 <span className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
                   {t("footer.title")}
@@ -80,6 +80,7 @@ const Footer = () => {
                 {t("footer.description")}
               </p>
 
+              <p className="text-xs text-white/60">{en?"Illustrative stock photography; people pictured are not identified Bikawô clients or professionals.":"Photographies illustratives ; les personnes représentées ne sont pas identifiées comme clients ou intervenants Bikawô."}</p>
               {/* Contact Cards */}
               <div className="flex items-center gap-2 text-white/60 text-sm mb-2">
                 <MapPin className="w-4 h-4 text-primary flex-shrink-0" />

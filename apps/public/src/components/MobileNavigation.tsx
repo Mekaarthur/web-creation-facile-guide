@@ -14,7 +14,7 @@ const mainIcons = [Briefcase,Home,CalendarDays,User];
 
 export function MobileNavigation() {
   const [open,setOpen] = useState(false);
-  const { t } = useTranslation();
+  const { t,i18n } = useTranslation();const en=i18n.language.startsWith("en");
   const { user,primaryRole } = useAuth();
   const close = () => setOpen(false);
   const accountPath = user ? primaryRole === "provider" ? "/espace-prestataire" : "/espace-personnel" : "/auth";
@@ -22,7 +22,7 @@ export function MobileNavigation() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl xl:hidden" aria-label="Ouvrir le menu">
+        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl xl:hidden" aria-label={en?"Open menu":"Ouvrir le menu"}>
           <Menu className="h-6 w-6" aria-hidden="true" />
         </Button>
       </SheetTrigger>
@@ -53,8 +53,8 @@ export function MobileNavigation() {
               {label:t("nav.about"),href:"/a-propos-de-nous"},
               {label:t("nav.blog"),href:"/blog"},
               {label:"Bikawô Pro",href:"/bika-pro"},
-              {label:"Crédit d’impôt",href:"/credit-impot"},
-              {label:"Centre d’aide",href:"/aide"},
+              {label:en?"Tax credit":"Crédit d’impôt",href:"/credit-impot"},
+              {label:en?"Help centre":"Centre d’aide",href:"/aide"},
             ].map(({label,href})=>(
               <Link key={href} to={href} onClick={close} className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">{label}</Link>
             ))}
@@ -62,7 +62,7 @@ export function MobileNavigation() {
         </div>
         <div className="space-y-3 border-t border-border p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm text-muted-foreground">Langue</span><LanguageSwitcher />
+            <span className="text-sm text-muted-foreground">{en?"Language":"Langue"}</span><LanguageSwitcher />
           </div>
           <Button asChild className="min-h-11 w-full rounded-xl">
             <Link to={accountPath} onClick={close}><User className="mr-2 h-4 w-4" aria-hidden="true" />{user?t("nav.myAccount"):t("auth.login")}</Link>
