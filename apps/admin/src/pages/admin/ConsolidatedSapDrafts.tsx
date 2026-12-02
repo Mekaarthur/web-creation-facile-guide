@@ -1,0 +1,20 @@
+import {useState} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {supabase} from "@/integrations/supabase/client";
+const db=supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+const eur=(n:number)=>(n/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+type Line={source_type:string;source_id:string;service_code:string;paid_on:string;performed_on:string;gross_cents:number;review_status:string;eligible_cents:number|null;refund_cents:number|null;aid_cents:number|null;beneficiary:string|null;worker_reference:string|null;actual_minutes:number|null;provider_name:string|null;sap_number:string|null;siret:string|null;sap_activities:string|null};
+type Draft={client_id:string;line_count:number;pending_count:number;reviewed_cents:number;lines:Line[]};
+const labels:Record<string,string>={reviewed:"Contrôlé",not_eligible:"Non éligible",unreviewed:"Contrôle manquant",sap_review:"Dossier SAP à contrôler",refund_review:"Remboursement à ventiler",source_review:"Données à rapprocher"};
+export default function ConsolidatedSapDrafts({year}:{year:number}){
+ const [open,setOpen]=useState(false);
+ const q=useQuery<Draft[]>({queryKey:["consolidated-sap-drafts",year],enabled:open,queryFn:async()=>{const {data,error}=await db.rpc("admin_consolidated_sap_draft",{p_year:year});if(error)throw error;return data;}});
+ function download(d:Draft){
+ const safe=(v:unknown)=>{let s=String(v??"");if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const rows=[["BIKAWÔ — DOCUMENT INTERNE — NON VALABLE COMME ATTESTATION FISCALE"],["Année",year,"Client",d.client_id,"Base partielle contrôlée EUR",d.reviewed_cents/100,"Lignes à contrôler",d.pending_count],["Source","Identifiant","Activité","Paiement","Intervention","Montant brut EUR","Base contrôlée EUR","Aides EUR","Remboursement EUR","Bénéficiaire","Intervenant","Identification","SIRET","SAP","Activités déclarées","Minutes","Statut"],...d.lines.map(l=>[l.source_type,l.source_id,l.service_code,l.paid_on,l.performed_on,l.gross_cents/100,l.eligible_cents===null?"":l.eligible_cents/100,l.aid_cents===null?"":l.aid_cents/100,l.refund_cents===null?"":l.refund_cents/100,l.beneficiary,l.provider_name,l.worker_reference,l.siret,l.sap_number,l.sap_activities,l.actual_minutes,labels[l.review_status]??l.review_status])];
+ const url=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(safe).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Bikawo-brouillon-interne-"+year+"-"+d.client_id+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ return <details className="border rounded-xl p-4 space-y-3" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary className="cursor-pointer font-semibold">Dossiers annuels consolidés par client</summary><p className="text-sm text-muted-foreground">Brouillons internes non opposables, sans émission officielle ni transmission au client. Les montants sont partiels : les opérations absentes du registre ou remboursées doivent être rapprochées séparément. Le dossier SAP ne garantit pas à lui seul l’éligibilité.</p><button className="border rounded p-2" onClick={()=>void q.refetch()}>Actualiser les dossiers</button>
+ {q.isError?<p role="alert">Dossiers indisponibles.</p>:q.isLoading?<p>Chargement…</p>:!q.data?.length?<p>Aucun dossier annuel à préparer.</p>:q.data.map(d=><div key={d.client_id} className="border rounded p-3 space-y-2"><p className="break-all">Client : {d.client_id}</p><p>{d.line_count} ligne(s) · {d.pending_count} à contrôler · Base partielle : {eur(d.reviewed_cents)}</p><button className="text-primary underline" onClick={()=>download(d)}>Télécharger le brouillon CSV</button><details><summary>Détail des interventions</summary>{d.lines.map(l=><p className="text-sm" key={l.source_type+l.source_id}>{l.performed_on} · {l.service_code} · {l.sap_number??"SAP non historisé"} · {labels[l.review_status]??l.review_status}</p>)}</details></div>)}
+ </details>;
+}
