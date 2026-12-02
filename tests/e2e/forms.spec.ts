@@ -497,7 +497,7 @@ test.describe('F12 — CustomRequest soumission', () => {
     await page.route('**/functions/v1/send-modern-notification**', json(200, {}));
     // Stub any address autocomplete API calls
     await page.route('**/api.gouv.fr/**', json(200, { features: [] }));
-    await page.route('**/api-adresse**',  json(200, { features: [] }));
+    await page.route('**/geocodage/search**',  json(200, { features: [] }));
 
     await page.goto('/demande-personnalisee');
 

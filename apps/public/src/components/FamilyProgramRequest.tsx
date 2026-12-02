@@ -1,3 +1,4 @@
+import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import {localizedService} from "@/utils/packagePresentation";
 import { useState } from "react";
@@ -103,7 +104,7 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
       <p className="mt-2 text-sm text-muted-foreground">{copy("Choisissez librement vos créneaux en heure de Paris. Après paiement, Bikawô recherche et confirme vos intervenants dans le délai indiqué. Si votre package ne peut être assuré, Bikawô procède à son remboursement intégral.","Choose your preferred times in Paris time. After payment, Bikawô finds and confirms professionals by the stated deadline. If your package cannot be fulfilled, Bikawô issues a full refund.")}</p></div>
     <fieldset disabled={busy} className="grid gap-5">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium">{copy("Adresse d’intervention","Service address")}<input className={input} value={address} required minLength={5} maxLength={300} onChange={event=>{setAddress(event.target.value);setRequestKey(crypto.randomUUID());setQuote(null);}}/></label>
+        <div className="grid gap-1 text-sm font-medium"><label htmlFor="package-address">{copy("Adresse d’intervention","Service address")}</label><AddressAutocomplete id="package-address" showIcon={false} className={input} value={address} required minLength={5} maxLength={300} onChange={value=>{setAddress(value);setPostcode("");setRequestKey(crypto.randomUUID());setQuote(null);}} onSelect={selection=>setPostcode(selection.postcode)}/></div>
         <label className="grid gap-1 text-sm font-medium">{copy("Code postal","Postcode")}<input className={input} value={postcode} required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} onChange={event=>{setPostcode(event.target.value.replace(/\D/g,""));setRequestKey(crypto.randomUUID());setQuote(null);}}/></label>
       </div>
       <div className="grid gap-3">

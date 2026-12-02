@@ -1,3 +1,4 @@
+import { usePublicCopy } from "@/hooks/usePublicCopy";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,8 @@ interface BikawoCartProps {
 }
 
 const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
+  const {copy,locale}=usePublicCopy();
+  const euros=new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"});
   const { 
     cartItems, 
     separatedBookings, 
@@ -48,7 +51,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
   const formatTimeSlot = (timeSlot: any) => {
     const date = new Date(timeSlot.date);
     return {
-      date: date.toLocaleDateString('fr-FR', { 
+      date: date.toLocaleDateString(locale, {
         weekday: 'long', 
         year: 'numeric', 
         month: 'long', 
@@ -92,8 +95,8 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
   return (
     <div className="w-full px-3 sm:px-4 lg:px-6">
       <div className="mb-4 sm:mb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Mon Panier</h1>
-        <p className="text-sm sm:text-base text-muted-foreground">Finalisez votre réservation</p>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">{copy("Mon Panier","My cart")}</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">{copy("Finalisez votre réservation","Complete your booking")}</p>
       </div>
       
       <Card className={cn(
@@ -103,11 +106,11 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
         <CardHeader className="flex flex-row items-center justify-between p-4 sm:p-6">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
             <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="truncate">Panier ({cartItems.length})</span>
+            <span className="truncate">{copy("Panier","Cart")} ({cartItems.length})</span>
           </CardTitle>
         {cartItems.length > 0 && (
           <Button variant="ghost" size="sm" onClick={clearCart} className="hover-scale text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3">
-            Vider
+            {copy("Vider","Clear")}
           </Button>
         )}
       </CardHeader>
@@ -116,9 +119,9 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
         {cartItems.length === 0 ? (
           <div className="text-center py-6 sm:py-8">
             <ShoppingCart className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-muted-foreground mb-3 sm:mb-4" />
-            <p className="text-sm sm:text-base text-muted-foreground">Votre panier est vide</p>
+            <p className="text-sm sm:text-base text-muted-foreground">{copy("Votre panier est vide","Your cart is empty")}</p>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Le panier est conservé pendant 30 minutes
+              {copy("Le panier est conservé pendant 30 minutes","Your cart is kept for 30 minutes")}
             </p>
           </div>
         ) : (
@@ -128,7 +131,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
               <Alert className="border-orange-200 bg-orange-50 animate-fade-in">
                 <AlertTriangle className="w-4 h-4 text-orange-600" />
                 <AlertDescription className="text-xs sm:text-sm">
-                  Services incompatibles détectés. Ils seront séparés en <strong>{getSeparatedBookingsCount()} réservations</strong> distinctes.
+                  {copy("Services incompatibles :","Incompatible services:")} <strong>{getSeparatedBookingsCount()} {copy("réservations distinctes","separate bookings")}</strong>.
                 </AlertDescription>
               </Alert>
             )}
@@ -138,11 +141,11 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b bg-muted/30">
-                    <th className="text-left p-3 text-sm font-semibold">Service</th>
-                    <th className="text-left p-3 text-sm font-semibold">Date & Heure</th>
-                    <th className="text-center p-3 text-sm font-semibold">Durée</th>
-                    <th className="text-right p-3 text-sm font-semibold">Prix/h</th>
-                    <th className="text-right p-3 text-sm font-semibold">Total</th>
+                    <th className="text-left p-3 text-sm font-semibold">{copy("Service","Service")}</th>
+                    <th className="text-left p-3 text-sm font-semibold">{copy("Date & Heure","Date & time")}</th>
+                    <th className="text-center p-3 text-sm font-semibold">{copy("Durée","Duration")}</th>
+                    <th className="text-right p-3 text-sm font-semibold">{copy("Prix/h","Price/hour")}</th>
+                    <th className="text-right p-3 text-sm font-semibold">{copy("Total","Total")}</th>
                     <th className="text-center p-3 text-sm font-semibold w-16"></th>
                   </tr>
                 </thead>
@@ -169,7 +172,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                         </td>
                         <td className="p-3">
                           <div className="text-sm">
-                            <p className="font-medium">{new Date(item.timeSlot.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
+                            <p className="font-medium">{new Date(item.timeSlot.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
                             <p className="text-xs text-muted-foreground">{item.timeSlot.startTime} - {item.timeSlot.endTime}</p>
                           </div>
                         </td>
@@ -179,11 +182,11 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                           </Badge>
                         </td>
                         <td className="p-3 text-right font-medium">
-                          {item.price}€/h
+                          {euros.format(item.price)}/h
                         </td>
                         <td className="p-3 text-right">
                           <span className="text-lg font-bold text-primary" data-testid="cart-item-price">
-                            {item.price * item.quantity}€
+                            {euros.format(item.price * item.quantity)}
                           </span>
                         </td>
                         <td className="p-3 text-center">
@@ -191,7 +194,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                             size="sm"
                             variant="ghost"
                             onClick={() => removeFromCart(item.id)}
-                            aria-label={`Supprimer ${item.serviceName} du panier`}
+                            aria-label={copy(`Supprimer ${item.serviceName} du panier`,`Remove ${item.serviceName} from cart`)}
                             className="text-destructive hover:text-destructive hover:bg-destructive/10 hover-scale"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -205,7 +208,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
             </div>
 
             {/* Vue mobile (cartes) */}
-            <div className="md:hidden space-y-2.5 sm:space-y-3 max-h-80 sm:max-h-96 overflow-y-auto">
+            <div className="md:hidden space-y-2.5 sm:space-y-3 ">
               {cartItems.map((item, index) => {
                 const slot = formatTimeSlot(item.timeSlot);
                 return (
@@ -223,7 +226,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                           <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4 text-primary flex-shrink-0" />
                             <div>
-                              <p className="font-medium">{new Date(item.timeSlot.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
+                              <p className="font-medium">{new Date(item.timeSlot.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
                               <p className="text-xs text-muted-foreground">{item.timeSlot.startTime} - {item.timeSlot.endTime}</p>
                             </div>
                           </div>
@@ -238,7 +241,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                         size="sm"
                         variant="ghost"
                         onClick={() => removeFromCart(item.id)}
-                        aria-label={`Supprimer ${item.serviceName} du panier`}
+                        aria-label={copy(`Supprimer ${item.serviceName} du panier`,`Remove ${item.serviceName} from cart`)}
                         className="text-destructive hover:text-destructive hover:bg-destructive/10 hover-scale ml-2"
                       >
                         <Trash2 className="w-5 h-5" />
@@ -253,11 +256,11 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                           {item.quantity}h
                         </Badge>
                         <span className="text-sm text-muted-foreground">
-                          {item.price}€/h
+                          {euros.format(item.price)}/h
                         </span>
                       </div>
                       <span className="text-xl font-bold text-primary" data-testid="cart-item-price">
-                        {item.price * item.quantity}€
+                        {euros.format(item.price * item.quantity)}
                       </span>
                     </div>
                   </div>
@@ -269,17 +272,17 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
 
             <div className="space-y-2.5 sm:space-y-3 bg-gradient-subtle p-3 sm:p-4 rounded-lg">
               <div className="flex justify-between items-center text-xs sm:text-sm text-muted-foreground">
-                <span>Sous-total</span>
-                <span className="font-medium">{getCartTotal()}€</span>
+                <span>{copy("Sous-total","Subtotal")}</span>
+                <span className="font-medium">{euros.format(getCartTotal())}</span>
               </div>
               <Separator />
               <div className="flex justify-between items-center gap-2">
-                <span className="text-base sm:text-lg font-semibold">Total à payer</span>
-                <span className="text-xl sm:text-2xl font-bold text-primary whitespace-nowrap">{getCartTotal()}€</span>
+                <span className="text-base sm:text-lg font-semibold">{copy("Total à payer","Total to pay")}</span>
+                <span className="text-xl sm:text-2xl font-bold text-primary whitespace-nowrap">{euros.format(getCartTotal())}</span>
               </div>
               {hasIncompatibleServices() && (
                 <p className="text-xs text-muted-foreground text-center pt-2 border-t">
-                  💳 Un seul paiement pour {getSeparatedBookingsCount()} réservations séparées
+                  {copy("Un seul paiement pour","One payment for")} {getSeparatedBookingsCount()} {copy("réservations séparées","separate bookings")}
                 </p>
               )}
             </div>
@@ -288,7 +291,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
               onClick={proceedToCheckout} 
               className="w-full bg-gradient-primary hover:opacity-90 transition-all duration-200 text-sm sm:text-base h-12 sm:h-14"
             >
-              <span>Procéder au paiement</span>
+              <span>{copy("Procéder au paiement","Proceed to payment")}</span>
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </>

@@ -13,7 +13,7 @@
     --popover-foreground: 222.2 84% 4.9%;
 
     /* Primary palette - Warm terracotta */
-    --primary: 15 78% 54%;
+    --primary: 15 70% 42%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 15 78% 66%;
 
@@ -32,7 +32,7 @@
     /* Border and input */
     --border: 84 20% 88%;
     --input: 84 20% 88%;
-    --ring: 15 78% 54%;
+    --ring: 15 70% 42%;
 
     /* Status colors */
     --destructive: 0 84.2% 60.2%;

@@ -1,3 +1,4 @@
+import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -284,7 +285,7 @@ export const GuestCheckout: React.FC<GuestCheckoutProps> = ({
                     <FormItem>
                       <FormLabel>Adresse *</FormLabel>
                       <FormControl>
-                        <Input placeholder="123 rue de la République" {...field} />
+                        <AddressAutocomplete placeholder="123 rue de la République" name={field.name} value={field.value} onChange={field.onChange} onSelect={selection=>{form.setValue("address",selection.streetAddress,{shouldValidate:true});form.setValue("postalCode",selection.postcode,{shouldValidate:true});form.setValue("city",selection.city,{shouldValidate:true});}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -4,7 +4,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { Loader2, Shield, Clock } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
 
 const AO_HOUR_START = 7;
 const AO_HOUR_END = 22;
@@ -62,24 +61,24 @@ const AdminRoute = ({ children, redirectTo = '/admin/login' }: AdminRouteProps) 
             </div>
             <div className="flex flex-col gap-2">
               {primaryRole === 'provider' && (
-                <Link to="/espace-prestataire" className="w-full">
+                <a href="https://bikawo.com/espace-prestataire" className="w-full">
                   <Button className="w-full" variant="default">
                     Accéder à mon espace prestataire
                   </Button>
-                </Link>
+                </a>
               )}
               {(primaryRole === 'client' || primaryRole === 'user') && (
-                <Link to="/espace-personnel" className="w-full">
+                <a href="https://bikawo.com/espace-personnel" className="w-full">
                   <Button className="w-full" variant="default">
                     Accéder à mon espace personnel
                   </Button>
-                </Link>
+                </a>
               )}
-              <Link to="/" className="w-full">
+              <a href="https://bikawo.com/" className="w-full">
                 <Button className="w-full" variant="outline">
                   Retour à l'accueil
                 </Button>
-              </Link>
+              </a>
             </div>
             <p className="text-xs text-center text-muted-foreground">
               Si vous pensez qu'il s'agit d'une erreur, contactez le support.
