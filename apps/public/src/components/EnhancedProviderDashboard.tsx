@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import FamilyPackageOffers from '@/components/FamilyPackageOffers';
+import ProviderPackageSettings from '@/components/provider/ProviderPackageSettings';
+import ProviderWeeklyAvailability from '@/components/provider/ProviderWeeklyAvailability';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -72,7 +75,10 @@ const EnhancedProviderDashboard = () => {
   const updateStatusMutation = useUpdateMissionStatus();
   const invalidateAll = useInvalidateProviderDashboard();
 
-  const [activeTab, setActiveTab] = useState('accueil');
+  const [params,setParams] = useSearchParams();
+  const activeTab = params.get('tab') || 'accueil';
+  const setActiveTab = (tab:string) => setParams({tab});
+  const packagesEnabled = import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === 'true' || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === 'true';
 
   // Indicateurs globaux
   const initialLoading = providerLoading || (!!providerId && missionsLoading);
@@ -230,191 +236,37 @@ const EnhancedProviderDashboard = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 pb-20 lg:pb-8 space-y-4 sm:space-y-6 lg:space-y-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0 pb-2">
-            <TabsList className="grid grid-cols-5 bg-card/80 backdrop-blur-sm p-0.5 sm:p-1 h-auto shadow-lg rounded-lg sm:rounded-xl border-0 w-full min-w-[280px]">
-              <TabsTrigger
-                value="accueil"
-                className="flex flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 py-2.5 sm:py-3 lg:py-4 px-2 sm:px-2.5 lg:px-3 data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-secondary data-[state=active]:text-white data-[state=active]:shadow-lg rounded-md sm:rounded-lg transition-all duration-200"
-              >
-                <LayoutDashboard className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">Accueil</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="missions"
-                className="flex flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 py-2.5 sm:py-3 lg:py-4 px-2 sm:px-2.5 lg:px-3 data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-secondary data-[state=active]:text-white data-[state=active]:shadow-lg rounded-md sm:rounded-lg transition-all duration-200"
-              >
-                <Briefcase className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">
-                  <span className="sm:hidden">Missions</span>
-                  <span className="hidden sm:inline">Mes missions</span>
-                </span>
-                {stats.activeMissions > 0 && (
-                  <Badge variant="destructive" className="text-[9px] px-1 py-0.5 h-4 min-w-4">
-                    {stats.activeMissions}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger
-                value="activite"
-                className="flex flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 py-2.5 sm:py-3 lg:py-4 px-2 sm:px-2.5 lg:px-3 data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-secondary data-[state=active]:text-white data-[state=active]:shadow-lg rounded-md sm:rounded-lg transition-all duration-200"
-              >
-                <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">
-                  <span className="sm:hidden">Activité</span>
-                  <span className="hidden sm:inline">Mon activité</span>
-                </span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="communaute"
-                className="flex flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 py-2.5 sm:py-3 lg:py-4 px-2 sm:px-2.5 lg:px-3 data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-secondary data-[state=active]:text-white data-[state=active]:shadow-lg rounded-md sm:rounded-lg transition-all duration-200"
-              >
-                <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">
-                  <span className="sm:hidden">Communauté</span>
-                  <span className="hidden sm:inline">Ma communauté</span>
-                </span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="profil"
-                className="flex flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 py-2.5 sm:py-3 lg:py-4 px-2 sm:px-2.5 lg:px-3 data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary data-[state=active]:to-secondary data-[state=active]:text-white data-[state=active]:shadow-lg rounded-md sm:rounded-lg transition-all duration-200"
-              >
-                <User className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">
-                  <span className="sm:hidden">Profil</span>
-                  <span className="hidden sm:inline">Mon profil</span>
-                </span>
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          {/* ═══════ ACCUEIL: Dashboard + Opportunités ═══════ */}
-          <TabsContent value="accueil" className="mt-4 sm:mt-6 lg:mt-8">
-            <ProviderDashboardTab
-              stats={stats}
-              opportunities={opportunities ?? []}
-              missions={missions ?? []}
-              applyToMission={applyToMission}
-            />
-          </TabsContent>
-
-          {/* ═══════ MES MISSIONS: RDV + Missions + Planning ═══════ */}
-          <TabsContent value="missions" className="mt-4 sm:mt-6 lg:mt-8">
-            <Tabs defaultValue="rdv" className="w-full">
-              <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0 pb-2">
-                <TabsList className="inline-flex sm:grid sm:grid-cols-3 mb-4 min-w-max sm:min-w-0 sm:w-full">
-                  <TabsTrigger value="rdv" className="text-xs sm:text-sm whitespace-nowrap">Rendez-vous</TabsTrigger>
-                  <TabsTrigger value="gestion" className="text-xs sm:text-sm whitespace-nowrap">Gestion missions</TabsTrigger>
-                  <TabsTrigger value="planning" className="text-xs sm:text-sm whitespace-nowrap">Planning</TabsTrigger>
-                </TabsList>
-              </div>
-              <TabsContent value="rdv">
-                <ProviderAppointments />
-              </TabsContent>
-              <TabsContent value="gestion">
-                <ProviderMissionManager
-                  missions={missions ?? []}
-                  onUpdateStatus={updateMissionStatus}
-                  loading={missionsLoading || updateStatusMutation.isPending}
-                />
-              </TabsContent>
-              <TabsContent value="planning">
-                <ProviderCalendar />
-              </TabsContent>
-            </Tabs>
-          </TabsContent>
-
-          {/* ═══════ MON ACTIVITÉ: Revenus + Évaluations + Récompenses ═══════ */}
-          <TabsContent value="activite" className="mt-4 sm:mt-6 lg:mt-8">
-            <Tabs defaultValue="revenus" className="w-full">
-              <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0 pb-2">
-                <TabsList className="inline-flex sm:grid sm:grid-cols-4 mb-4 min-w-max sm:min-w-0 sm:w-full">
-                  <TabsTrigger value="revenus" className="text-xs sm:text-sm whitespace-nowrap">Revenus</TabsTrigger>
-                  <TabsTrigger value="historique" className="text-xs sm:text-sm whitespace-nowrap">Historique paiements</TabsTrigger>
-                  <TabsTrigger value="evaluations" className="text-xs sm:text-sm whitespace-nowrap">Évaluations</TabsTrigger>
-                  <TabsTrigger value="recompenses" className="text-xs sm:text-sm whitespace-nowrap">Récompenses</TabsTrigger>
-                </TabsList>
-              </div>
-              <TabsContent value="revenus" className="space-y-6">
-                <ProviderKPIsDashboard
-                  stats={stats}
-                  reviews={reviews ?? []}
-                  missions={missions ?? []}
-                />
-                <EarningsSimulator />
-              </TabsContent>
-              <TabsContent value="historique" className="space-y-6">
-                {providerId && <ProviderPaymentHistory providerId={providerId} />}
-              </TabsContent>
-              <TabsContent value="evaluations">
-                <ProviderEvaluationsTab reviews={reviews ?? []} />
-              </TabsContent>
-              <TabsContent value="recompenses">
-                <ProviderPerformanceRewards />
-              </TabsContent>
-            </Tabs>
-          </TabsContent>
-
-          {/* ═══════ MA COMMUNAUTÉ: Messages + Cooptation ═══════ */}
-          <TabsContent value="communaute" className="mt-4 sm:mt-6 lg:mt-8">
-            <Tabs defaultValue="messages" className="w-full">
-              <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0 pb-2">
-                <TabsList className="inline-flex sm:grid sm:grid-cols-3 mb-4 min-w-max sm:min-w-0 sm:w-full">
-                  <TabsTrigger value="messages" className="text-xs sm:text-sm whitespace-nowrap">Messages</TabsTrigger>
-                  <TabsTrigger value="cooptation" className="text-xs sm:text-sm whitespace-nowrap">Cooptation</TabsTrigger>
-                  <TabsTrigger value="binomes" className="text-xs sm:text-sm whitespace-nowrap">Binômes</TabsTrigger>
-                </TabsList>
-              </div>
-              <TabsContent value="messages">
-                <ProviderMessaging />
-              </TabsContent>
-              <TabsContent value="cooptation">
-                <ProviderReferralProgram />
-              </TabsContent>
-              <TabsContent value="binomes">
-                <ProviderFavoriteRequests />
-              </TabsContent>
-            </Tabs>
-          </TabsContent>
-
-          {/* ═══════ MON PROFIL: Profil + Services + Zones + Documents ═══════ */}
-          <TabsContent value="profil" className="mt-4 sm:mt-6 lg:mt-8">
-            <Tabs defaultValue="infos" className="w-full">
-              <div className="overflow-x-auto -mx-3 sm:mx-0 px-3 sm:px-0 pb-2">
-                <TabsList className="inline-flex sm:grid sm:grid-cols-7 mb-4 min-w-max sm:min-w-0 sm:w-full">
-                  <TabsTrigger value="infos"          className="text-xs sm:text-sm whitespace-nowrap">Informations</TabsTrigger>
-                  <TabsTrigger value="services"       className="text-xs sm:text-sm whitespace-nowrap">Services</TabsTrigger>
-                  <TabsTrigger value="zones"          className="text-xs sm:text-sm whitespace-nowrap">Zones</TabsTrigger>
-                  <TabsTrigger value="disponibilites" className="text-xs sm:text-sm whitespace-nowrap">Disponibilités</TabsTrigger>
-                  <TabsTrigger value="documents"      className="text-xs sm:text-sm whitespace-nowrap">Documents</TabsTrigger>
-                  <TabsTrigger value="attestations"   className="text-xs sm:text-sm whitespace-nowrap">Attestations</TabsTrigger>
-                  <TabsTrigger value="paiements"      className="text-xs sm:text-sm whitespace-nowrap">Paiements</TabsTrigger>
-                </TabsList>
-              </div>
-              <TabsContent value="infos">
-                <ProviderProfileForm />
-              </TabsContent>
-              <TabsContent value="services">
-                <ProviderServices />
-              </TabsContent>
-              <TabsContent value="zones">
-                <MyZones />
-              </TabsContent>
-              <TabsContent value="disponibilites">
-                <ProviderAvailabilityManager />
-              </TabsContent>
-              <TabsContent value="documents">
-                <ProviderDocuments />
-              </TabsContent>
-              <TabsContent value="attestations">
-                <ProviderAttestationsTab />
-              </TabsContent>
-              <TabsContent value="paiements">
-                <StripeConnectCard />
-              </TabsContent>
-            </Tabs>
-          </TabsContent>
-        </Tabs>
+        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="Espace prestataire" className="flex flex-wrap gap-2 lg:flex-col lg:sticky lg:top-28 lg:self-start">
+            {[
+              ['accueil','Accueil'],['missions','Mes missions'],['agenda','Mon agenda'],['services','Mes compétences'],
+              ['zones','Mes zones'],['communaute','Messages'],['activite','Mes revenus'],['profil','Mon profil']
+            ].map(([id,label]) => <Button key={id} variant={activeTab===id?'default':'outline'} aria-current={activeTab===id?'page':undefined} className="justify-start" onClick={()=>setActiveTab(id)}>{label}</Button>)}
+          </nav>
+          <main className="min-w-0 space-y-6">
+            {activeTab==='accueil' && <ProviderDashboardTab stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
+            {activeTab==='missions' && <>
+              {packagesEnabled && <FamilyPackageOffers/>}
+              <h2 className="text-xl font-semibold">Missions à l’unité</h2>
+              <ProviderMissionManager missions={missions ?? []} onUpdateStatus={updateMissionStatus} loading={missionsLoading || updateStatusMutation.isPending}/>
+            </>}
+            {activeTab==='agenda' && <>
+              <h2 className="text-xl font-semibold">Mon agenda</h2>
+              <ProviderAppointments/>
+              {packagesEnabled && <FamilyPackageOffers mode="calendar"/>}
+              {providerId && <ProviderWeeklyAvailability providerId={providerId}/>}
+              <ProviderAvailabilityManager/>
+            </>}
+            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><ProviderServices/></>}
+            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><MyZones/></>}
+            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<ProviderReferralProgram/><ProviderFavoriteRequests/></>}
+            {activeTab==='activite' && <><h2 className="text-xl font-semibold">Rémunération et virements</h2>
+              <p className="text-sm text-muted-foreground">La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.</p>
+              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<EarningsSimulator/><StripeConnectCard/>
+            </>}
+            {activeTab==='profil' && <><ProviderProfileForm/><ProviderDocuments/><ProviderAttestationsTab/><ProviderEvaluationsTab reviews={reviews ?? []}/><ProviderPerformanceRewards/></>}
+          </main>
+        </div>
       </div>
     </div>
   );

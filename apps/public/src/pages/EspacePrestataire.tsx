@@ -1,4 +1,3 @@
-import FamilyPackageOffers from "@/components/FamilyPackageOffers";
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate } from 'react-router-dom';
@@ -68,7 +67,6 @@ const EspacePrestataire = () => {
         <title>Espace prestataire | Bikawo</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      {(import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === "true") && <FamilyPackageOffers />}
       <EnhancedProviderDashboard />
     </div>
   );
