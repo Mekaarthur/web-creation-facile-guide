@@ -45,7 +45,7 @@ const ServiceSubgrid = ({ categoryKey, reserveLabel, onReserveOverride }: Servic
             {cards.map((s) => {
               const effectivePrice = getPrice(s.slug, s.price);
               const displayPrice = typeof effectivePrice === "number"
-                ? `${effectivePrice}€/h`
+                ? `${effectivePrice}€${s.isForfait ? "" : "/h"}`
                 : (s.priceDisplay ?? `${s.price}€/h`);
 
               return (
@@ -84,6 +84,7 @@ const ServiceSubgrid = ({ categoryKey, reserveLabel, onReserveOverride }: Servic
             name: selected.title,
             description: selected.description,
             price: selectedEffectivePrice,
+            isForfait: selected.isForfait,
             category: category.key,
             options: selected.options,
             financialCategory: selected.financialCategory,

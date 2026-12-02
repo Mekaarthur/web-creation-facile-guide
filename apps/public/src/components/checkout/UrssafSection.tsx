@@ -1,54 +1,21 @@
 import { BadgePercent } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-interface Props {
-  cartTotal: number;
-  enabled: boolean;
-  onToggle: (v: boolean) => void;
-  dialogOpen: boolean;
-  onDialogOpen: () => void;
-  onDialogClose: () => void;
-}
-
-export function UrssafSection({ cartTotal }: Props) {
-  const eligibleAmount = cartTotal;
-
+export function UrssafSection() {
   return (
-    <div className="bg-green-50 border border-green-200 rounded-lg p-4 my-4">
-      <div className="flex items-start gap-3">
-        <span className="text-2xl">💰</span>
-        <div className="flex-1">
-          <h3 className="font-semibold text-green-800 text-base flex items-center gap-2">
-            <BadgePercent className="w-4 h-4" />
-            Crédit d'impôt 50% sur ce service
-          </h3>
-          <p className="text-green-700 text-sm mt-1">
-            Ce service est éligible au crédit d'impôt pour l'emploi à domicile.
-            Vous récupérez{' '}
-            <strong>50% de vos dépenses</strong>
-            {' '}lors de votre déclaration annuelle de revenus.
-          </p>
-          <div className="mt-3 bg-white rounded-lg p-3 text-sm border border-green-100 space-y-1">
-            <div className="flex justify-between text-gray-600">
-              <span>Vous payez aujourd'hui :</span>
-              <span className="font-semibold text-gray-900">{eligibleAmount.toFixed(2)}€</span>
-            </div>
-            <div className="flex justify-between text-green-700">
-              <span>Récupéré en fin d'année :</span>
-              <span className="font-semibold">-{(eligibleAmount * 0.5).toFixed(2)}€</span>
-            </div>
-            <div className="flex justify-between font-bold border-t pt-2 mt-2">
-              <span>Votre coût réel :</span>
-              <span className="text-green-700">{(eligibleAmount * 0.5).toFixed(2)}€</span>
-            </div>
-          </div>
-          <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-            <span>📄</span>
-            <span>
-              Attestation fiscale disponible dans votre espace personnel chaque janvier.
-            </span>
-          </p>
-        </div>
-      </div>
+    <div className="rounded-xl border bg-muted/30 p-4 text-sm">
+      <h3 className="flex items-center gap-2 font-semibold">
+        <BadgePercent className="h-4 w-4 text-primary" aria-hidden="true" />
+        Crédit d’impôt annuel
+      </h3>
+      <p className="mt-2 text-muted-foreground">
+        Vous réglez le montant total aujourd’hui. Les dépenses éligibles peuvent
+        ouvrir droit à un crédit d’impôt lors de votre déclaration annuelle,
+        selon votre situation et les plafonds applicables.
+      </p>
+      <Link to="/credit-impot" className="mt-2 inline-block text-primary underline">
+        Comprendre le crédit d’impôt
+      </Link>
     </div>
   );
 }

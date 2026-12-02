@@ -1,10 +1,11 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { servicesData, ServiceCategoryKey } from "@/utils/servicesData";
 import { useTranslation } from "react-i18next";
 import { serviceTranslations } from "@/utils/serviceTranslations";
 import { ServiceCardSkeleton } from "@/components/ui/skeleton";
+import { useServicePrices } from "@/hooks/useServicePrices";
 
 // Import existing service images
 import serviceKids from "@/assets/service-kids.jpg";
@@ -37,13 +38,12 @@ interface ServiceCardProps {
     image: string;
     path: string;
   };
-  pricing: { original: string; afterCredit?: string };
+  pricing: { original: string };
 }
 
 // Composant ServiceCard optimisé avec lazy loading d'image
 const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const hasCredit = pricing?.afterCredit;
 
   return (
     <Link to={service.path} className="group">
@@ -64,16 +64,7 @@ const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
           />
           {/* Badge prix — R-SEL-01 */}
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-primary text-primary-foreground px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold shadow-lg">
-            {hasCredit ? (
-              <>
-                <span className="hidden sm:inline opacity-90">À partir de </span>
-                <span className="line-through opacity-70">{pricing.original}</span>
-                <span className="mx-0.5 sm:mx-1">→</span>
-                <span className="text-white font-bold">{pricing.afterCredit} réel*</span>
-              </>
-            ) : (
-              <span className="text-white font-bold"><span className="hidden sm:inline">À partir de </span>{pricing?.original}</span>
-            )}
+            <span className="text-white font-bold"><span className="hidden sm:inline">À partir de </span>{pricing?.original}</span>
           </div>
         </div>
         <CardContent className="p-3 sm:p-4">
@@ -89,16 +80,11 @@ const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
 
 const ServicesGrid = () => {
   const { i18n } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
   const isEn = i18n.language?.startsWith("en");
 
-  // Simuler un temps de chargement initial pour montrer le skeleton
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const servicesList = Object.values(servicesData).map((service) => {
+  const servicesList = Object.values(servicesData)
+    .filter(service=>!service.key.startsWith("pro"))
+    .map((service) => {
     const localizedCategoryTitle = isEn
       ? serviceTranslations[service.key]?.title ?? service.title
       : service.title;
@@ -109,23 +95,7 @@ const ServicesGrid = () => {
         .trim()
         .split(" - ")[1] || (isEn ? "Specialized services" : "Services spécialisés");
 
-    const path = `/${
-      service.key === "kids"
-        ? "bika-kids"
-        : service.key === "maison"
-        ? "bika-maison"
-        : service.key === "vie"
-        ? "bika-vie"
-        : service.key === "travel"
-        ? "bika-travel"
-        : service.key === "animals"
-        ? "bika-animals"
-        : service.key === "seniors"
-        ? "bika-seniors"
-        : service.key === "pro"
-        ? "bika-pro"
-        : "bika-plus"
-    }`;
+    const path = `/bika-${service.key}`;
 
     return {
       id: service.key,
@@ -137,29 +107,24 @@ const ServicesGrid = () => {
   });
 
   // R-SEL-01: prix dérivés de servicesData.ts — source unique de vérité
-  const startingPrices = useMemo(() => {
-    return Object.fromEntries(
+  const { getPrice,isLoading } = useServicePrices();
+  const startingPrices = Object.fromEntries(
       Object.entries(servicesData).map(([key, cat]) => {
-        const hourly = cat.subservices.filter(s => s.price >= 10 && s.price <= 500);
+        const hourly = cat.subservices
+          .filter(service => !service.isForfait && service.price >= 10 && service.price <= 500)
+          .map(service => Number(getPrice(service.slug, service.price)))
+          .filter(price => Number.isFinite(price) && price > 0);
         if (hourly.length === 0) return [key, { original: "Sur devis" }];
-        const minPrice = Math.min(...hourly.map(s => s.price));
-        const eligible = hourly.filter(s => s.urssaf_eligible);
-        if (eligible.length === 0) return [key, { original: `${minPrice}€/h` }];
-        const minEligible = Math.min(...eligible.map(s => s.price));
-        const half = minEligible * 0.5;
-        const afterCredit = Number.isInteger(half)
-          ? `${half}€/h`
-          : `${half.toFixed(2).replace(".", ",")}€/h`;
-        return [key, { original: `${minPrice}€/h`, afterCredit }];
+        const minPrice = Math.min(...hourly);
+        return [key, { original: `${minPrice}€/h` }];
       })
-    ) as Record<string, { original: string; afterCredit?: string }>;
-  }, []);
+    ) as Record<string, { original: string }>;
 
   // Afficher les skeletons pendant le chargement
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        {Array.from({ length: 8 }).map((_, i) => (
+        {Array.from({ length: servicesList.length }).map((_, i) => (
           <ServiceCardSkeleton key={i} />
         ))}
       </div>
@@ -177,13 +142,8 @@ const ServicesGrid = () => {
           />
         ))}
       </div>
-      <p className="text-xs text-muted-foreground mt-2 text-center">
-        *après crédit d'impôt annuel 50% (art. 199 sexdecies CGI)
-      </p>
-      <p className="text-xs text-gray-400 text-center mt-4 px-4">
-        * Crédit d'impôt 50% récupérable lors de votre déclaration annuelle de revenus
-        (art. 199 sexdecies du CGI). Bikawo vous fournit l'attestation fiscale
-        en janvier de chaque année.
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        Tarifs avant avantage fiscal. Crédit d’impôt annuel possible pour les prestations éligibles.
       </p>
     </>
   );

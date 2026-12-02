@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import BikaServiceBooking from "@/components/BikaServiceBooking";
 import { servicesData, ServiceCategoryKey } from "@/utils/servicesData";
 import { useTranslation } from "react-i18next";
+import { useServicePrices } from "@/hooks/useServicePrices";
 import { serviceTranslations } from "@/utils/serviceTranslations";
 
 const SubServicePage = () => {
@@ -24,6 +25,7 @@ const SubServicePage = () => {
   }, [category, slug]);
 
   const { i18n, t } = useTranslation();
+  const { getPrice } = useServicePrices();
 
   if (!currentCategory || !sub) {
     return (
@@ -49,8 +51,11 @@ const SubServicePage = () => {
   const displayOptions = subTrans?.options ?? sub.options;
 
   const title = `${displayTitle} | ${currentCategory.packageTitle} | Bikawo`;
+  const effectivePrice = Number(getPrice(sub.slug, sub.price));
+  const displayPrice = effectivePrice === sub.price && sub.priceDisplay
+    ? sub.priceDisplay : `${effectivePrice}€${sub.isForfait ? "" : "/h"}`;
   const priceLabel = isEn ? 'Price' : 'Prix';
-  const description = `${displayDescription} ${priceLabel}: ${sub.priceDisplay ?? sub.price + "€/h"}. Options: ${(displayOptions || []).join(", ")}`.slice(0, 155);
+  const description = `${displayDescription} ${priceLabel}: ${displayPrice}. Options: ${(displayOptions || []).join(", ")}`.slice(0, 155);
 
   return (
     <div className="min-h-screen">
@@ -64,7 +69,7 @@ const SubServicePage = () => {
           name: displayTitle,
           provider: { "@type": "Organization", name: "Bikawo", url: "https://bikawo.com" },
           areaServed: { "@type": "Place", name: "Île-de-France" },
-          offers: { "@type": "Offer", price: sub.price, priceCurrency: "EUR", description: displayDescription }
+          offers: { "@type": "Offer", price: effectivePrice, priceCurrency: "EUR", description: displayDescription }
         })}</script>
       </Helmet>
 
@@ -81,7 +86,7 @@ const SubServicePage = () => {
               <div className="flex items-start justify-between gap-3">
                 <h1 className="text-2xl md:text-3xl font-bold leading-tight">{displayTitle}</h1>
                 <Badge variant="outline" className="text-lg font-bold">
-                  {sub.priceDisplay ?? `${sub.price}€/h`}
+                  {displayPrice}
                 </Badge>
               </div>
               <p className="text-muted-foreground">{displayDescription}</p>
@@ -121,7 +126,8 @@ const SubServicePage = () => {
         service={{
           name: displayTitle,
           description: displayDescription,
-          price: sub.price,
+          price: effectivePrice,
+          isForfait: sub.isForfait,
           category: currentCategory.key,
           options: displayOptions,
           financialCategory: sub.financialCategory,

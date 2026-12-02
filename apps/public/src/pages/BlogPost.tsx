@@ -201,16 +201,16 @@ const blogContent = {
       <ul>
         <li><strong>Aide ménagère indépendante :</strong> 12-18€/heure</li>
         <li><strong>Société de services :</strong> 20-25€/heure</li>
-        <li><strong>Avec crédit d'impôt (50%) :</strong> 6-12,50€/heure</li>
+        <li><strong>Coût indicatif après avantage fiscal annuel, sous conditions :</strong> 6-12,50€/heure</li>
       </ul>
       
       <h3>Exemple concret</h3>
       <p>Pour 4 heures de ménage par semaine :</p>
       <ul>
         <li>Coût brut : 80€/semaine (20€/h)</li>
-        <li>Coût après crédit d'impôt : 40€/semaine</li>
-        <li>Coût mensuel réel : 160€</li>
-        <li>Coût annuel : 1 920€</li>
+        <li>Équivalent après avantage fiscal annuel éventuel : 40€/semaine (80€ à régler)</li>
+        <li>Équivalent mensuel après avantage fiscal : 160€ sur quatre semaines</li>
+        <li>Exemple sur douze périodes de quatre semaines : 1 920€ après avantage fiscal éventuel</li>
       </ul>
       
       <h2>Calcul de la valeur de votre temps</h2>

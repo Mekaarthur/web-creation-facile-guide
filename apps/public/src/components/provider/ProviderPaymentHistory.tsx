@@ -17,7 +17,7 @@ interface Transaction {
   provider_paid_at: string | null;
   created_at: string;
   paid_via: string | null;
-  bookings: { scheduled_date: string | null; status: string } | null;
+  bookings: { booking_date: string | null; status: string } | null;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
@@ -46,7 +46,7 @@ interface Props {
 async function fetchTransactions(providerId: string): Promise<Transaction[]> {
   const { data, error } = await supabase
     .from('financial_transactions')
-    .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, created_at, paid_via, bookings(scheduled_date, status)')
+    .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, created_at, paid_via, bookings(booking_date, status)')
     .eq('provider_id', providerId)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -155,7 +155,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
               {transactions.map((tx) => {
                 const status = STATUS_CONFIG[tx.payment_status] ?? STATUS_CONFIG.pending;
                 const date   = tx.provider_paid_at || tx.created_at;
-                const missionDate = tx.bookings?.scheduled_date;
+                const missionDate = tx.bookings?.booking_date;
                 return (
                   <div key={tx.id} className="flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
                     <div className="space-y-0.5 min-w-0 flex-1">

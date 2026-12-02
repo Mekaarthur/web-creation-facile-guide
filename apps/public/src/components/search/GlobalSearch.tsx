@@ -3,19 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowRight, Clock, TrendingUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { familyPackages } from "@/utils/familyPackages";
 import { cn } from '@/lib/utils';
 
 interface SearchResult {
   id: string;
   title: string;
   description: string;
-  category: 'service' | 'page' | 'article' | 'help';
+  category: 'package' | 'service' | 'page' | 'article' | 'help';
   url: string;
   icon?: React.ReactNode;
 }
 
 const SEARCH_DATA: SearchResult[] = [
+  { id:"packages", title:"Nos packages", description:"Huit formules de services à domicile personnalisables", category:"page", url:"/packages" },
+  ...familyPackages.map(offer=>({
+    id:offer.slug,title:offer.name,description:offer.description,category:"package" as const,url:`/packages/${offer.slug}`,
+  })),
   // Services
   { id: 'bika-kids', title: 'Bika Kids', description: 'Garde d\'enfants et babysitting', category: 'service', url: '/bika-kids' },
   { id: 'bika-maison', title: 'Bika Maison', description: 'Ménage, repassage, organisation', category: 'service', url: '/bika-maison' },
@@ -38,9 +43,9 @@ const SEARCH_DATA: SearchResult[] = [
   { id: 'devenir-prestataire', title: 'Devenir prestataire', description: 'Rejoindre l\'équipe Bikawo', category: 'page', url: '/nous-recrutons' },
 ];
 
-const POPULAR_SEARCHES = ['Garde d\'enfants', 'Ménage', 'Babysitting', 'Aide administrative'];
+const POPULAR_SEARCHES = ['Parent Solo', 'Famille Sérénité', 'Ménage', 'Garde d’enfants'];
 
-export const GlobalSearch = () => {
+export const GlobalSearch = ({compact=false}:{compact?:boolean}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -78,10 +83,11 @@ export const GlobalSearch = () => {
       return;
     }
 
-    const searchTerm = query.toLowerCase();
+    const normalize = (value:string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[’']/g," ");
+    const searchTerm = normalize(query.trim());
     const filtered = SEARCH_DATA.filter(item => 
-      item.title.toLowerCase().includes(searchTerm) ||
-      item.description.toLowerCase().includes(searchTerm)
+      normalize(item.title).includes(searchTerm) ||
+      normalize(item.description).includes(searchTerm)
     ).slice(0, 8);
 
     setResults(filtered);
@@ -126,6 +132,7 @@ export const GlobalSearch = () => {
 
   const getCategoryLabel = (category: SearchResult['category']) => {
     const labels = {
+      package: 'Package',
       service: 'Service',
       page: 'Page',
       article: 'Article',
@@ -136,6 +143,7 @@ export const GlobalSearch = () => {
 
   const getCategoryColor = (category: SearchResult['category']) => {
     const colors = {
+      package: 'bg-primary/10 text-primary',
       service: 'bg-primary/10 text-primary',
       page: 'bg-secondary text-secondary-foreground',
       article: 'bg-accent text-accent-foreground',
@@ -147,10 +155,10 @@ export const GlobalSearch = () => {
   return (
     <>
       {/* Search trigger button */}
-      <Button
+      {!compact && <Button
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className="hidden md:flex items-center gap-2 px-3 text-muted-foreground hover:text-foreground w-64"
+        className="hidden items-center gap-2 px-3 text-muted-foreground hover:text-foreground w-64 md:flex"
         data-tutorial="search"
       >
         <Search className="w-4 h-4" />
@@ -158,14 +166,16 @@ export const GlobalSearch = () => {
         <kbd className="pointer-events-none hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
           <span className="text-xs">⌘</span>K
         </kbd>
-      </Button>
+      </Button>}
 
       {/* Mobile search icon */}
       <Button
         variant="ghost"
         size="icon"
         onClick={() => setIsOpen(true)}
-        className="md:hidden"
+        className={cn("h-10 w-10 rounded-xl",!compact&&"md:hidden")}
+        aria-label="Rechercher sur Bikawô"
+        data-tutorial="search"
       >
         <Search className="w-5 h-5" />
       </Button>
@@ -173,6 +183,8 @@ export const GlobalSearch = () => {
       {/* Search dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-xl p-0 gap-0 overflow-hidden bg-background border-border">
+          <DialogTitle className="sr-only">Rechercher sur Bikawô</DialogTitle>
+          <DialogDescription className="sr-only">Recherchez un package, une prestation ou une page.</DialogDescription>
           {/* Search input */}
           <div className="flex items-center gap-3 px-4 border-b">
             <Search className="w-5 h-5 text-muted-foreground flex-shrink-0" />

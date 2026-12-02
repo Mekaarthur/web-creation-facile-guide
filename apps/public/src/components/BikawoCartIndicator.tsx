@@ -33,6 +33,7 @@ const BikawoCartIndicator = ({
       size="sm" 
       className={`relative ${className} border-primary/30 hover:bg-primary/10 transition-all duration-300`}
       onClick={onOpenCart}
+      aria-label={itemCount > 0 ? `Panier, ${itemCount} prestation(s)` : "Panier"}
       data-cart-indicator
       data-tutorial="cart"
     >
@@ -47,6 +48,7 @@ const BikawoCartIndicator = ({
       size="sm" 
       className={`relative ${className} border-primary/30 hover:bg-primary/10 transition-all duration-300`}
       onClick={onOpenCart}
+      aria-label={itemCount > 0 ? `Panier, ${itemCount} prestation(s)` : "Panier"}
       data-cart-indicator
       data-tutorial="cart"
     >

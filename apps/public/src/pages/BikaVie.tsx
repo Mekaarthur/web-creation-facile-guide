@@ -37,7 +37,7 @@ const BikaVie = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Assistant personnel à domicile Paris | Bikawo"
-        description="Gestion d'agenda, démarches administratives, organisation personnelle. Bikawo prend en charge votre quotidien en Île-de-France. Crédit d'impôt 50%."
+        description="Gestion d'agenda, démarches administratives, organisation personnelle. Bikawo prend en charge votre quotidien en Île-de-France. Avantage fiscal annuel sous conditions."
         keywords="assistant personnel Paris, gestion agenda, démarches administratives, organisation quotidien, Île-de-France"
         url="/bika-vie"
         structuredData={generateServiceStructuredData({

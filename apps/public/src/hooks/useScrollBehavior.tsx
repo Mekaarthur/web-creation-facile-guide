@@ -3,11 +3,18 @@ import { useLocation } from 'react-router-dom';
 
 // Scroll to top on route change
 export const useScrollToTopOnNavigate = () => {
-  const { pathname } = useLocation();
+  const { pathname,hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top:0,behavior:"instant" });
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname,hash]);
 };
 
 // Smooth scroll to element

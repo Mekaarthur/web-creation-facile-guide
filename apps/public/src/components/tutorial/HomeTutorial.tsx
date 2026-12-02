@@ -32,7 +32,7 @@ const HOME_TUTORIAL_STEPS: TutorialStep[] = [
     id: 'cart',
     target: '[data-tutorial="cart"]',
     title: 'Votre panier',
-    content: 'Ajoutez des services à votre panier et finalisez votre réservation en quelques clics. Profitez du crédit d\'impôt 50% sur vos services à domicile !',
+    content: 'Ajoutez des services à votre panier et finalisez votre réservation en quelques clics. Les prestations éligibles peuvent ouvrir droit au crédit d’impôt annuel.',
     position: 'left',
   },
 ];

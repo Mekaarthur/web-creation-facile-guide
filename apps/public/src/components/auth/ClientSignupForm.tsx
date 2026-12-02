@@ -1,3 +1,4 @@
+import { packageReturnPath,savePackageSignupReturn } from "@/utils/packageDraft";
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -92,7 +93,10 @@ export const ClientSignupForm = () => {
       // Normaliser l'email
       const normalizedEmail = data.email.trim().toLowerCase();
 
-      const redirectUrl = `${window.location.origin}/auth/complete`;
+      const returnPath=packageReturnPath(new URLSearchParams(window.location.search).get("redirect"));
+      const completionUrl=new URL("/auth/complete",window.location.origin);
+      if(returnPath)completionUrl.searchParams.set("redirect",returnPath);
+      const redirectUrl=`${window.location.origin}/auth/complete`;
       
       const { data: authData, error } = await supabase.auth.signUp({
         email: normalizedEmail,
@@ -147,8 +151,9 @@ export const ClientSignupForm = () => {
         description: "Un email de confirmation a été envoyé. Vérifiez votre boîte mail.",
       });
 
+      savePackageSignupReturn(returnPath);
       form.reset();
-      navigate('/auth/complete');
+      navigate(completionUrl.pathname+completionUrl.search);
 
     } catch (error: any) {
       console.error('Form submission error:', error);

@@ -237,6 +237,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
       serviceCategory: service.category as any,
       packageTitle: packageTitle,
       price: service.price,
+      isForfait: service.isForfait,
       quantity: getBillableHours(), // R-SEL-07: heures facturables (−0.5h si > 4h)
       timeSlot: {
         date: date!,
@@ -350,17 +351,12 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                     <Badge variant="outline" className="text-primary border-primary">
                       {service.price}€/h
                     </Badge>
-                    {service.urssaf_eligible && (
-                      <p className="text-xs text-green-600 mt-1 font-medium">
-                        → {(service.price * 0.5).toFixed(2)}€/h réel*
-                      </p>
-                    )}
                   </div>
                 </div>
                 {service.urssaf_eligible && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <Info className="w-3 h-3 text-green-600 shrink-0" />
-                    *Prix après crédit d'impôt de 50% (art. 199 sexdecies CGI)
+                    Crédit d’impôt annuel possible, sous conditions.
                   </p>
                 )}
                 {/* R-SEL-17: sous-services spéciaux */}
@@ -511,25 +507,10 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                         Pause obligatoire de 30 min incluse — {getBillableHours()}h facturables ({calculateDuration()}h réservées)
                       </p>
                     )}
-                    {/* R-SEL-03: décomposition crédit d'impôt */}
                     {service.urssaf_eligible && (
-                      <div className="border-t border-primary/10 pt-2 text-xs space-y-1 text-muted-foreground">
-                        <div className="flex justify-between">
-                          <span>Prix total</span>
-                          <span className="font-medium text-foreground">{getTotalPrice().toFixed(2)}€</span>
-                        </div>
-                        <div className="flex justify-between text-green-700">
-                          <span className="flex items-center gap-1">
-                            <Info className="w-3 h-3" />
-                            Crédit d'impôt (50%)
-                          </span>
-                          <span className="font-medium">−{(getTotalPrice() * 0.5).toFixed(2)}€</span>
-                        </div>
-                        <div className="flex justify-between font-semibold text-green-800 text-sm">
-                          <span>Votre coût réel</span>
-                          <span>{(getTotalPrice() * 0.5).toFixed(2)}€</span>
-                        </div>
-                      </div>
+                      <p className="border-t pt-2 text-xs text-muted-foreground">
+                        Le montant total est payable à la réservation. Crédit d’impôt annuel possible, sous conditions.
+                      </p>
                     )}
                   </div>
                 )}

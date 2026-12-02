@@ -88,7 +88,7 @@ const BikaPlus = () => {
         <title>Bika Plus - Service premium 7j/7 Île-de-France | Bikawo</title>
         <meta
           name="description"
-          content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%."
+          content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. "
         />
         <meta
           name="keywords"
@@ -96,7 +96,7 @@ const BikaPlus = () => {
         />
         <link rel="canonical" href="https://bikawo.com/bika-plus" />
         <meta property="og:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
-        <meta property="og:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%." />
+        <meta property="og:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. " />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://bikawo.com/bika-plus" />
         <meta property="og:image" content="https://bikawo.com/images/bikawo-hero.png" />
@@ -104,7 +104,7 @@ const BikaPlus = () => {
         <meta property="og:locale" content="fr_FR" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
-        <meta name="twitter:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. Crédit d'impôt 50%." />
+        <meta name="twitter:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. " />
         <meta name="twitter:image" content="https://bikawo.com/images/bikawo-hero.png" />
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}

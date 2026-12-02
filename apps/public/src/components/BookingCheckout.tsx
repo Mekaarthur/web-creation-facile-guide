@@ -26,8 +26,6 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [showUrssafDialog, setShowUrssafDialog] = useState(false);
-  const [urssafEnabled, setUrssafEnabled] = useState(false);
   const [clientInfo, setClientInfo] = useState<ClientInfo>({ firstName: '', lastName: '', email: '', phone: '', address: '' });
   // R-SEL-10: choix auth pour utilisateurs non-connectés ('pending' → choix affiché, 'guest' → continue sans compte)
   const [authChoice, setAuthChoice] = useState<'pending' | 'guest' | null>(null);
@@ -181,35 +179,37 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       });
 
       const totalAmount = getCartTotal();
-      // R-SEL-15: la réduction de 50% ne s'applique qu'aux services éligibles URSSAF
-      const eligibleAmount = cartItems.filter(i => i.urssaf_eligible).reduce((sum, i) => sum + i.price * i.quantity, 0);
-      const amountAfterUrssaf = urssafEnabled ? totalAmount - eligibleAmount * 0.5 : totalAmount;
-      const clientAmount = amountAfterUrssaf;
-      const stateAmount = urssafEnabled ? eligibleAmount * 0.5 : 0;
+      const clientAmount = totalAmount;
       const cap = (v: string) => v.length > 490 ? v.substring(0, 490) : v;
 
       const { data: paymentData, error: paymentError } = await supabase.functions.invoke('create-payment', {
         body: {
           amount: clientAmount,
-          description: `Réservation Bikawo - ${services.length} service(s)${urssafEnabled ? ' (Avance immédiate 50%)' : ''}`,
+          description: `Réservation Bikawo - ${services.length} service(s)`,
           serviceName: cap(services.map(s => s.serviceName).join(', ')),
           guestEmail: clientInfo.email,
           metadata: {
-            services: cap(JSON.stringify(services.map(s => ({ n: s.serviceName, c: s.category, p: s.price, q: s.quantity, d: s.customBooking?.date, t: s.customBooking?.startTime, et: s.customBooking?.endTime, h: s.customBooking?.hours, fc: s.financialCategory, ue: s.urssaf_eligible ? 1 : 0, sl: s.slug })))),
+            services: JSON.stringify(services.map(s => ({ n: s.serviceName, c: s.category, p: s.price, q: s.quantity, d: s.customBooking?.date, t: s.customBooking?.startTime, et: s.customBooking?.endTime, h: s.customBooking?.hours, fc: s.financialCategory, ue: s.urssaf_eligible ? 1 : 0, sl: s.slug }))),
             client_name: cap(`${clientInfo.firstName} ${clientInfo.lastName}`),
             client_email: cap(clientInfo.email), client_phone: cap(clientInfo.phone || ''),
             address: cap(clientInfo.address || ''),
             preferredDate: cartItems[0]?.timeSlot?.date ? new Date(cartItems[0].timeSlot.date).toISOString().split('T')[0] : '',
             preferredTime: cartItems[0]?.timeSlot?.startTime || '',
             notes: cap(cartItems.map(item => item.notes).filter(Boolean).join('; ')),
-            urssafEnabled: urssafEnabled.toString(), totalAmount: totalAmount.toString(),
-            clientAmount: clientAmount.toString(), stateAmount: stateAmount.toString(),
+            urssafEnabled: 'false', totalAmount: totalAmount.toString(),
+            clientAmount: clientAmount.toString(), stateAmount: '0',
             is_urgent: isUrgent ? '1' : '0',
           },
         },
       });
 
-      if (paymentError) throw paymentError;
+      if (paymentError) {
+        if ("context" in paymentError && paymentError.context instanceof Response) {
+          const response = await paymentError.context.json().catch(() => null);
+          if (typeof response?.error === "string") throw new Error(response.error);
+        }
+        throw paymentError;
+      }
       if (!paymentData?.url) throw new Error('URL de paiement non reçue');
 
       localStorage.setItem('bikawo-pending-booking', JSON.stringify({ clientInfo, services, totalAmount, notes: cartItems.map(item => item.notes).filter(Boolean).join('; ') }));
@@ -226,14 +226,10 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
     hasIncompatibleServices: hasIncompatibleServices(),
     separatedBookingsCount: getSeparatedBookingsCount(),
     cartTotal: getCartTotal(),
-    urssafEnabled,
   };
 
-  // R-SEL-15: l'option avance immédiate n'est proposée que si le panier contient des services éligibles
   const hasEligibleItems = cartItems.some(i => i.urssaf_eligible);
-  const eligibleTotal = cartItems.filter(i => i.urssaf_eligible).reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const amountAfterUrssafDisplay = urssafEnabled ? getCartTotal() - eligibleTotal * 0.5 : getCartTotal();
-  const payableNow = amountAfterUrssafDisplay;
+  const payableNow = getCartTotal();
 
   return (
     <div className={cn('max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 pb-40 sm:pb-32 space-y-4 sm:space-y-6 transition-opacity duration-500 min-h-[100svh]', isVisible ? 'opacity-100' : 'opacity-0')}>
@@ -303,17 +299,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <div className="lg:col-span-2 space-y-4 sm:space-y-6 animate-fade-in" style={{ animationDelay: '100ms' }}>
           <CheckoutClientInfoCard clientInfo={clientInfo} onChange={setClientInfo} isProcessing={isProcessing} />
-          {/* R-SEL-15: avance immédiate proposée uniquement si le panier contient des services éligibles */}
-          {hasEligibleItems && (
-            <UrssafSection
-              cartTotal={eligibleTotal}
-              enabled={urssafEnabled}
-              onToggle={setUrssafEnabled}
-              dialogOpen={showUrssafDialog}
-              onDialogOpen={() => setShowUrssafDialog(true)}
-              onDialogClose={() => setShowUrssafDialog(false)}
-            />
-          )}
+          {hasEligibleItems && <UrssafSection />}
         </div>
 
         {/* Desktop summary */}
@@ -358,9 +344,8 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       <div className="lg:hidden sticky bottom-0 left-0 right-0 p-3 bg-background/98 backdrop-blur-md border-t shadow-elegant z-50 safe-area-bottom">
         <div className="max-w-lg mx-auto space-y-2">
           <div className="flex justify-between items-center text-sm">
-            <span className="font-medium">{urssafEnabled ? 'Votre part' : 'Total à payer'}</span>
+            <span className="font-medium">Total à payer</span>
             <div className="text-right">
-              {urssafEnabled && eligibleTotal > 0 && <div className="text-xs text-green-600 line-through">{getCartTotal()}€</div>}
               <div className="font-bold text-primary text-lg">{payableNow.toFixed(2)}€</div>
             </div>
           </div>

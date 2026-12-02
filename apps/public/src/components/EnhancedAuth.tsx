@@ -24,8 +24,8 @@ type UserType = 'client' | 'prestataire' | 'admin' | null;
 type AuthStep = 'userType' | 'login' | 'signup';
 
 const EnhancedAuth = () => {
-  const [step, setStep] = useState<AuthStep>('userType');
-  const [userType, setUserType] = useState<UserType>(null);
+  const [step, setStep] = useState<AuthStep>(()=>new URLSearchParams(location.search).get('type')==='client'?'login':'userType');
+  const [userType, setUserType] = useState<UserType>(()=>new URLSearchParams(location.search).get('type')==='client'?'client':null);
   const navigate = useNavigate();
   const { user, session, loading: authLoading } = useAuth();
   const [redirecting, setRedirecting] = useState(false);
@@ -168,7 +168,7 @@ const EnhancedAuth = () => {
             {/* Benefits list */}
             <div className="space-y-3">
               {[
-                '50% de crédit d\'impôts sur vos services',
+                'Avantage fiscal annuel sur les prestations éligibles',
                 'Prestataires vérifiés et assurés',
                 'Paiement 100% sécurisé',
                 'Support client 7j/7'

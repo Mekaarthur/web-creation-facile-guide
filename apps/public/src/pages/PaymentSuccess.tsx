@@ -219,7 +219,7 @@ const PaymentSuccess = () => {
               )}
               {urssafEnabled && (
                 <p className="text-sm text-green-700 mt-3">
-                  ✅ Avance immédiate URSSAF activée (-50%)
+                  Paiement enregistré selon les conditions de cette réservation.
                 </p>
               )}
             </CardContent>

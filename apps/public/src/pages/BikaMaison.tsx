@@ -37,7 +37,7 @@ const BikaMaison = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Batch cooking & ménage à domicile Paris | Bikawo"
-        description="Préparation culinaire, batch cooking, repassage et entretien maison. Prestataires vérifiés, organisme SAP déclaré. Crédit d'impôt 50% dès la 1ère heure."
+        description="Préparation culinaire, batch cooking, repassage et entretien maison. Prestataires vérifiés, organisme SAP déclaré. Avantage fiscal annuel sous conditions."
         keywords="batch cooking Paris, ménage à domicile, préparation culinaire, repassage, Île-de-France"
         url="/bika-maison"
         structuredData={generateServiceStructuredData({

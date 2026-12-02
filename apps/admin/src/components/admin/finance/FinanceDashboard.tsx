@@ -213,11 +213,12 @@ export const FinanceDashboard = () => {
                     <div className="text-right space-y-1">
                       <div className="font-bold">{transaction.client_price}€</div>
                       <div className="text-sm text-green-600">
-                        Commission: {transaction.company_commission}€
+                        Commission: {transaction.company_commission}€ {transaction.stripe_fee_verified ? "" : "(frais à rapprocher)"}
                       </div>
                       <Badge variant={transaction.payment_status === 'completed' ? 'default' : 'secondary'}>
                         {transaction.payment_status}
                       </Badge>
+                      {transaction.pricing_review_required && <Badge variant="outline">À rapprocher</Badge>}
                     </div>
                   </div>
                 ))}

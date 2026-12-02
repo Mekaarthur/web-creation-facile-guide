@@ -40,7 +40,7 @@ const BikaKids = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Garde d'enfants à domicile Paris | Bikawo"
-        description="Baby-sitter qualifiée, aide aux devoirs, activités créatives. Bikawo sélectionne vos intervenants en Île-de-France. Crédit d'impôt 50% — réservez en ligne."
+        description="Baby-sitter qualifiée, aide aux devoirs, activités créatives. Bikawo sélectionne vos intervenants en Île-de-France. Avantage fiscal annuel sous conditions."
         keywords="garde d'enfants à domicile Paris, baby-sitter, aide aux devoirs, Île-de-France, crédit d'impôt"
         url="/bika-kids"
         structuredData={generateServiceStructuredData({

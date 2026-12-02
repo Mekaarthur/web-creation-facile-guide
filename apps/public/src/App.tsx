@@ -58,10 +58,8 @@ const ServicePageRouter = lazy(() => import("./pages/ServicePageRouter"));
 
 // Booking & Payment - lazy loaded
 const CartPage = lazy(() => import("./pages/Cart"));
-const Payment = lazy(() => import("./pages/Payment"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
-const Reservation = lazy(() => import("./pages/Reservation"));
 const ReservationConfirmee = lazy(() => import("./pages/ReservationConfirmee"));
 const CustomRequest = lazy(() => import("./pages/CustomRequest"));
 const DevisConfirme = lazy(() => import("./pages/DevisConfirme"));
@@ -170,9 +168,9 @@ const App = () => (
                 {/* Booking & Payment */}
                 <Route path="/panier" element={<CartPage />} />
                 <Route path="/cart" element={<CartPage />} />
-                <Route path="/reservation" element={<Reservation />} />
+                <Route path="/reservation" element={<Navigate to="/services" replace />} />
                 <Route path="/reservation-confirmee" element={<ReservationConfirmee />} />
-                <Route path="/payment" element={<Payment />} />
+                <Route path="/payment" element={<Navigate to="/panier" replace />} />
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/payment-canceled" element={<PaymentCanceled />} />
                 <Route path="/devis-confirme" element={<DevisConfirme />} />
@@ -191,7 +189,8 @@ const App = () => (
                 <Route path="/information-consommateurs" element={<InformationConsommateurs />} />
                 <Route path="/mentions-legales" element={<MentionsLegales />} />
                 <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
-                <Route path="/avance-immediate" element={<AvanceImmediate />} />
+                <Route path="/credit-impot" element={<AvanceImmediate />} />
+                <Route path="/avance-immediate" element={<Navigate to="/credit-impot" replace />} />
                 <Route path="/analytics-seo" element={<RoleBasedRoute allowedRoles={['admin']}><AnalyticsSEO /></RoleBasedRoute>} />
                 <Route path="/config-messages" element={<RoleBasedRoute allowedRoles={['admin']}><ConfigMessages /></RoleBasedRoute>} />
                 <Route path="/modern-admin/*" element={<Navigate to="/auth" replace />} />

@@ -84,10 +84,16 @@ export const universeServices: UniverseCategory[] = [
         providerPrice: 22
       },
       {
+        id: 'menage-domicile',
+        name: 'Ménage à domicile',
+        clientPrice: 25,
+        providerPrice: 18
+      },
+      {
         id: 'repassage-vetements',
         name: 'Repassage des vêtements',
         clientPrice: 28,
-        providerPrice: 20
+        providerPrice: 18
       },
       {
         id: 'batch-cooking',

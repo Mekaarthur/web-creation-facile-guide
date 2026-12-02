@@ -16,6 +16,8 @@ import {
   AlertTriangle, ChevronLeft, ChevronRight, Search, Loader2, Heart,
   RotateCcw, Scale,
 } from 'lucide-react';
+import { useClientBookings, BOOKINGS_KEY, type Booking } from '@/hooks/useClientBookings';
+export type { Booking } from '@/hooks/useClientBookings';
 import { format, subDays, subMonths, subYears, isAfter, parseISO, differenceInHours } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { BookingCancellation } from '@/components/BookingCancellation';
@@ -28,44 +30,8 @@ type StatusGroup = 'upcoming' | 'in_progress' | 'past' | 'cancelled';
 type PeriodFilter = 'all' | '7d' | '30d' | '6m' | '1y';
 type SortBy = 'date_desc' | 'date_asc' | 'amount_desc' | 'amount_asc';
 
-export interface Booking {
-  id: string;
-  order_number: string | null;
-  booking_date: string;
-  start_time: string;
-  end_time: string;
-  status: string;
-  total_price: number;
-  address: string | null;
-  service_id: string;
-  provider_id: string;
-  completed_at: string | null;
-  cancelled_at: string | null;
-  services?: { name: string; category: string } | null;
-  providers?: { business_name: string | null; user_id: string } | null;
-  invoices?: { id: string; invoice_number: string; status: string }[];
-}
-
 const PAGE_SIZE = 10;
-const BOOKINGS_KEY = ['client-prestations'] as const;
-const FAVORITES_KEY = (userId: string) => ['client-favorites', userId] as const;
-
-async function fetchBookings(userId: string): Promise<Booking[]> {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(`
-      id, order_number, booking_date, start_time, end_time, status, total_price, address,
-      service_id, provider_id, completed_at, cancelled_at,
-      services:service_id ( name, category, urssaf_eligible ),
-      providers:provider_id ( business_name, user_id ),
-      invoices ( id, invoice_number, status )
-    `)
-    .eq('client_id', userId)
-    .order('booking_date', { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data || []) as any;
-}
+const FAVORITES_KEY = (userId:string) => ['client-favorites',userId] as const;
 
 async function fetchFavorites(userId: string): Promise<{ provider_id: string }[]> {
   const { data } = await (supabase as any)
@@ -78,6 +44,9 @@ async function fetchFavorites(userId: string): Promise<{ provider_id: string }[]
 
 const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   pending: { label: 'En attente', variant: 'outline' },
+  pending_provider: {label:'Intervenant à confirmer',variant:'outline'},
+  refunded: {label:'Remboursée',variant:'secondary'},
+  paid: {label:'Terminée',variant:'secondary'},
   confirmed: { label: 'Confirmée', variant: 'secondary' },
   in_progress: { label: 'En cours', variant: 'default' },
   completed: { label: 'Terminée', variant: 'secondary' },
@@ -100,11 +69,7 @@ export const ClientPrestationsHistory = () => {
   const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
   const [addingFavorite, setAddingFavorite] = useState<string | null>(null);
 
-  const { data: bookings = [], isLoading } = useQuery<Booking[]>({
-    queryKey: BOOKINGS_KEY,
-    queryFn: () => fetchBookings(user!.id),
-    enabled: !!user,
-  });
+  const { data: bookings = [],isLoading,isError,refetch } = useClientBookings(user?.id ?? "");
 
   const { data: favoritesData = [] } = useQuery<{ provider_id: string }[]>({
     queryKey: FAVORITES_KEY(user?.id ?? ''),
@@ -139,10 +104,10 @@ export const ClientPrestationsHistory = () => {
   }, [tab, period, sortBy]);
 
   const groupOf = (b: Booking): StatusGroup => {
-    if (b.status === 'cancelled') return 'cancelled';
+    if (['cancelled','refunded'].includes(b.status)) return 'cancelled';
     if (b.status === 'in_progress') return 'in_progress';
-    if (b.status === 'completed') return 'past';
-    const bookingDate = parseISO(b.booking_date);
+    if (['completed','paid'].includes(b.status)) return 'past';
+    const bookingDate = new Date(`${b.booking_date}T${b.end_time || "23:59"}`);
     return isAfter(bookingDate, new Date()) ? 'upcoming' : 'past';
   };
 
@@ -256,6 +221,8 @@ export const ClientPrestationsHistory = () => {
     );
   }
 
+  if(isError)return <Card><CardContent className="space-y-3 p-6"><p role="alert">Impossible de charger vos prestations.</p><Button variant="outline" onClick={()=>void refetch()}>Réessayer</Button></CardContent></Card>;
+
   if (bookings.length === 0) {
     return (
       <Card>
@@ -283,7 +250,7 @@ export const ClientPrestationsHistory = () => {
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-5 h-5 text-primary" />
-            Mes prestations
+            Mes prestations individuelles
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

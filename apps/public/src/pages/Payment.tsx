@@ -152,22 +152,10 @@ const Payment = () => {
                       {paymentType === 'subscription' && <span className="text-sm">/mois</span>}
                     </span>
                   </div>
-                  {/* R-SEL-03: décomposition tarifaire */}
                   {serviceData.urssafEligible && paymentType === 'one-time' && (
-                    <div className="text-xs space-y-1 text-muted-foreground bg-green-50 rounded p-2 border border-green-100">
-                      <div className="flex justify-between">
-                        <span>Prix total</span>
-                        <span>{serviceData.price.toFixed(2)}€</span>
-                      </div>
-                      <div className="flex justify-between text-green-700">
-                        <span>Crédit d'impôt (50%)</span>
-                        <span>−{(serviceData.price * 0.5).toFixed(2)}€</span>
-                      </div>
-                      <div className="flex justify-between font-semibold text-green-800">
-                        <span>Votre coût réel</span>
-                        <span>{(serviceData.price * 0.5).toFixed(2)}€</span>
-                      </div>
-                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Montant total à régler. Crédit d’impôt annuel possible, sous conditions.
+                    </p>
                   )}
                 </div>
               </CardContent>

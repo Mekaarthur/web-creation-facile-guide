@@ -21,7 +21,6 @@ interface Props {
   hasIncompatibleServices: boolean;
   separatedBookingsCount: number;
   cartTotal: number;
-  urssafEnabled: boolean;
   showAddress?: boolean;
   maxHeight?: string;
 }
@@ -31,11 +30,7 @@ const formatTimeSlot = (timeSlot: CartItem['timeSlot']) => {
   return date.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 };
 
-export function CartSummaryItems({ cartItems, hasIncompatibleServices, separatedBookingsCount, cartTotal, urssafEnabled, showAddress = false, maxHeight = 'max-h-60' }: Props) {
-  // R-SEL-15: la réduction de 50% ne s'applique qu'aux services éligibles
-  const eligibleTotal = cartItems.filter(i => i.urssaf_eligible).reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const discount = urssafEnabled ? eligibleTotal * 0.5 : 0;
-
+export function CartSummaryItems({ cartItems, hasIncompatibleServices, separatedBookingsCount, cartTotal, showAddress = false, maxHeight = 'max-h-60' }: Props) {
   return (
     <div className="space-y-3 sm:space-y-4">
       {hasIncompatibleServices && (
@@ -77,15 +72,9 @@ export function CartSummaryItems({ cartItems, hasIncompatibleServices, separated
           <span>Sous-total</span>
           <span className="font-medium">{cartTotal}€</span>
         </div>
-        {urssafEnabled && discount > 0 && (
-          <div className="flex justify-between items-center text-xs text-green-700 dark:text-green-400">
-            <span>Crédit d'impôt (-50% sur services éligibles)</span>
-            <span>-{discount.toFixed(2)}€</span>
-          </div>
-        )}
         <div className="flex justify-between items-center text-lg sm:text-xl font-bold border-t pt-2">
-          <span>{urssafEnabled ? 'Votre part' : 'Total'}</span>
-          <span className="text-primary">{(cartTotal - discount).toFixed(2)}€</span>
+          <span>Total à payer</span>
+          <span className="text-primary">{cartTotal.toFixed(2)}€</span>
         </div>
       </div>
     </div>

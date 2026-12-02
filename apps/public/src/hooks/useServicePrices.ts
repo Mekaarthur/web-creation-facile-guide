@@ -22,8 +22,7 @@ export const useServicePrices = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_pricing" as any)
-        .select("service_slug, client_price")
-        .eq("is_active", true);
+        .select("service_slug, client_price");
 
       if (error) throw error;
       const map: Record<string, number> = {};

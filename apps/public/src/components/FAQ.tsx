@@ -14,7 +14,7 @@ const FAQ = () => {
       questions: [
         {
           question: "Qu'est-ce que Bikawo ?",
-          answer: "Bikawo est une plateforme de services personnalisés pour simplifier votre quotidien avec tendresse et professionnalisme : garde d'enfants, gestion du foyer, conciergerie, assistance voyage, soins aux animaux et accompagnement des seniors."
+          answer: "Bikawô propose huit packages personnalisables pour organiser votre quotidien. Vous pouvez aussi réserver des prestations individuelles."
         },
         {
           question: "Où intervenez-vous ?",
@@ -31,23 +31,23 @@ const FAQ = () => {
       questions: [
         {
           question: "Comment réserver un service ?",
-          answer: "Via notre plateforme en ligne : choisissez le service, la date, l'heure et la durée. Une confirmation vous sera envoyée immédiatement pour vous rassurer."
+          answer: "Choisissez un package, adaptez les prestations et les horaires, vérifiez le montant total puis réglez en ligne lorsque la réservation est disponible. Bikawô organise ensuite les interventions et vous confirme le planning. Les prestations à l’unité restent accessibles."
         },
         {
           question: "Combien de temps à l'avance réserver ?",
-          answer: "Services réguliers : 48h minimum pour nous permettre de vous trouver le meilleur intervenant. Services urgents : intervention dans les meilleurs délais."
+          answer: "Anticipez votre réservation : les créneaux sont soumis aux disponibilités des intervenants. Le délai d’affectation est indiqué lors de la réservation du package."
         },
         {
           question: "Quels sont vos tarifs ?",
-          answer: "Services standards : 25 €/h • Services urgents, nuit et spécialisés : 30 à 40 €/h • Prestations spécifiques (Bika Pro, Bika Plus, etc.) : sur devis ou forfaits adaptés à vos besoins."
+          answer: "Le montant dépend des prestations, de la durée et des éventuels suppléments affichés avant paiement. Dans un package, la remise est de 1 € par tranche de 2 h de prestation."
         },
         {
           question: "Quels modes de paiement acceptez-vous ?",
-          answer: "Carte bancaire. Le montant est prélevé après la prestation pour votre tranquillité d'esprit. Vous bénéficiez du crédit d'impôt 50% (art. 199 sexdecies CGI) lors de votre déclaration fiscale annuelle."
+          answer: "Carte bancaire via Stripe. Le package est réglé intégralement avant l’affectation. Le prix affiché est le prix à payer, sans avance immédiate. Les dépenses éligibles peuvent ouvrir droit au crédit d’impôt annuel sous conditions."
         },
         {
           question: "Y a-t-il des frais cachés ?",
-          answer: "Non, jamais ! Nos tarifs sont transparents, sans frais supplémentaires. Nous croyons en la confiance mutuelle."
+          answer: "Le montant total et les éventuels suppléments sont affichés avant le paiement."
         }
       ]
     },
@@ -68,7 +68,7 @@ const FAQ = () => {
         },
         {
           question: "Puis-je demander toujours le même intervenant ?",
-          answer: "Absolument ! Nous favorisons la continuité pour créer un lien de confiance avec votre enfant."
+          answer: "Nous favorisons la continuité lorsque les compétences et disponibilités le permettent. Un package peut mobiliser plusieurs intervenants."
         },
         {
           question: "Quelles activités proposez-vous ?",

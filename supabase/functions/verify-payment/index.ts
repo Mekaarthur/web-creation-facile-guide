@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
+import { signPricedCheckout } from "../_shared/priced-checkout-signature.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
@@ -82,7 +83,7 @@ serve(async (req) => {
 
     // services : normalise les clés abrégées (n/c/p/q/d/t) vers noms complets
     const normalizeService = (s: any) => {
-      const isForfait = s.sl === 'produits-menage';
+      const isForfait = s.f === 1 || s.sl === 'produits-menage' || s.sl === 'materiel-entreprise';
       const quantity  = isForfait ? 1 : (s.quantity ?? s.q ?? 1);
       const price     = s.price ?? s.p ?? 0;
       return {
@@ -92,6 +93,7 @@ serve(async (req) => {
         price,
         quantity,
         isForfait,
+        providerRateCents: s.pr,
         financialCategory: s.financialCategory ?? s.fc ?? 'bika_maison',
         urssaf_eligible:   s.ue !== undefined ? (s.ue !== 0 && s.ue !== false) : (s.urssaf_eligible ?? true),
         customBooking: s.customBooking ?? {
@@ -140,32 +142,78 @@ serve(async (req) => {
       totalAmount,
     });
 
-    // Vérifier si une réservation existe déjà pour cette session (admin key — RLS bloque les lectures anon)
-    const { data: existingBookings } = await supabaseAdmin
-      .from('bookings')
-      .select('id, order_number')
-      .ilike('notes', `%stripe_session:${sessionId}%`);
+    const pricedCheckout = metadata.pricing_version === "2";
+    const lineAmounts = services.map(service => Math.round(service.price * service.quantity * 100));
+    const paidCents = session.amount_total;
+    let feeVerified = false;
+    let feeCents = 0;
+    const lineFees: number[] = [];
+    const existingLines = new Map<number, string>();
 
-    if (existingBookings && existingBookings.length > 0) {
-      logStep('Réservations déjà existantes', { ids: existingBookings.map((b: any) => b.id) });
-      return new Response(
-        JSON.stringify({
-          success: true,
-          bookingIds: existingBookings.map((b: any) => b.id),
-          orderNumbers: existingBookings.map((b: any) => b.order_number ?? null),
-          alreadyProcessed: true,
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 200,
+    if (pricedCheckout) {
+      const signature = await signPricedCheckout(metadata.services,metadata.user_id,paidCents ?? 0,metadata.client_email);
+      if (signature !== metadata.pricing_signature) throw new Error("Signature tarifaire invalide.");
+      if (!stripePaymentIntentId || session.currency !== "eur" || !Number.isSafeInteger(paidCents) ||
+          lineAmounts.some(amount => !Number.isSafeInteger(amount) || amount<=0) ||
+          lineAmounts.reduce((sum, amount) => sum+amount, 0) !== paidCents ||
+          services.some(service => !Number.isSafeInteger(service.providerRateCents) || service.providerRateCents<0 ||
+            Math.round(service.providerRateCents*service.quantity)>Math.round(service.price*service.quantity*100))) {
+        throw new Error("Montants Stripe incohérents");
+      }
+      try {
+        const intent = typeof session.payment_intent === "string"
+          ? await stripe.paymentIntents.retrieve(session.payment_intent) : session.payment_intent;
+        const chargeId = typeof intent?.latest_charge === "string" ? intent.latest_charge : intent?.latest_charge?.id;
+        if (chargeId) {
+          const charge = await stripe.charges.retrieve(chargeId, { expand:["balance_transaction"] });
+          const balance = charge.balance_transaction;
+          if (balance && typeof balance !== "string" && balance.currency === "eur" && Number.isSafeInteger(balance.fee)) {
+            feeCents = balance.fee;
+            feeVerified = true;
+          }
         }
-      );
+      } catch (error) {
+        console.warn("Frais Stripe à rapprocher", String(error));
+      }
+      if (!feeVerified) feeCents = Math.round(paidCents!*0.015)+25;
+      let cumulative = 0;
+      let allocated = 0;
+      for (const amount of lineAmounts) {
+        cumulative += amount;
+        const next = Math.round(feeCents*cumulative/paidCents!);
+        lineFees.push(next-allocated);
+        allocated = next;
+      }
+    }
+
+    // Reprendre les lignes déjà enregistrées lors d’une relance sans créer de doublon.
+    const existingQuery = supabaseAdmin.from('bookings').select('id,order_number,individual_checkout_line');
+    const { data: existingBookings, error: existingError } = await (pricedCheckout
+      ? existingQuery.eq('individual_checkout_session',sessionId)
+      : existingQuery.ilike('notes', `%stripe_session:${sessionId}%`));
+    if (existingError) throw existingError;
+    for (const booking of existingBookings ?? []) {
+      if (pricedCheckout && booking.individual_checkout_line != null) existingLines.set(booking.individual_checkout_line,booking.id);
+    }
+    if (pricedCheckout && feeVerified) {
+      for (const line of existingLines.keys()) {
+        const { error } = await supabaseAdmin.rpc("reconcile_priced_individual_fee",{
+          p_session:sessionId,p_line:line,p_intent:stripePaymentIntentId,p_fee:lineFees[line]/100,
+        });
+        if (error) throw error;
+      }
+    }
+    if ((!pricedCheckout && existingBookings?.length) || (pricedCheckout && existingLines.size === services.length)) {
+      return new Response(JSON.stringify({
+        success:true,bookingIds:existingBookings!.map(b=>b.id),
+        orderNumbers:existingBookings!.map(b=>b.order_number ?? null),alreadyProcessed:true,
+      }), {headers:{...corsHeaders,"Content-Type":"application/json"}});
     }
 
     // Récupérer l'utilisateur authentifié (optionnel pour guest checkout)
-    let userId = null;
+    let userId = pricedCheckout && metadata.user_id !== "guest" ? metadata.user_id : null;
     const authHeader = req.headers.get("Authorization");
-    if (authHeader) {
+    if (authHeader && !pricedCheckout) {
       const token = authHeader.replace("Bearer ", "");
       const { data: userData } = await supabaseClient.auth.getUser(token);
       userId = userData.user?.id || null;
@@ -279,14 +327,24 @@ serve(async (req) => {
     logStep('User ID pour la réservation', { userId });
 
     // Créer les réservations dans la table bookings
-    const bookingIds: string[] = [];
+    const bookingIds: string[] = [...existingLines.values()];
 
     // Extraire le code postal de l'adresse client (5 chiffres consécutifs)
     const postalCodeMatch = (clientInfo.address ?? '').match(/\b\d{5}\b/);
     const clientPostalCode = postalCodeMatch ? postalCodeMatch[0] : null;
     logStep('Code postal client', { clientPostalCode });
 
-    for (const service of services) {
+    for (const [serviceIndex, service] of services.entries()) {
+      if (existingLines.has(serviceIndex)) continue;
+      const persistBooking = async (bookingData: Record<string,unknown>) => {
+        if (!pricedCheckout) return await supabaseAdmin.from("bookings").insert(bookingData).select().single();
+        return await supabaseAdmin.rpc("record_priced_individual_booking", {
+          p_booking: bookingData,p_session:sessionId,p_line:serviceIndex,p_intent:stripePaymentIntentId,
+          p_category:service.financialCategory,p_rate:service.providerRateCents/100,
+          p_provider:Math.round(service.providerRateCents*service.quantity)/100,
+          p_fee:lineFees[serviceIndex]/100,p_fee_verified:feeVerified,
+        });
+      };
       const customBooking = service.customBooking || {};
       const bookingDate = customBooking.date;
       const startTime = customBooking.startTime || '09:00';
@@ -373,7 +431,7 @@ serve(async (req) => {
       const rawServiceTotal = service.isForfait ? service.price : service.price * service.quantity;
       const allServicesRaw = services.reduce((sum: number, s: any) =>
         sum + (s.isForfait ? s.price : s.price * s.quantity), 0);
-      const effectiveTotalPrice = clientAmount > 0 && allServicesRaw > 0
+      const effectiveTotalPrice = pricedCheckout ? lineAmounts[serviceIndex]/100 : clientAmount > 0 && allServicesRaw > 0
         ? Math.round(clientAmount * (rawServiceTotal / allServicesRaw) * 100) / 100
         : rawServiceTotal;
 
@@ -439,9 +497,7 @@ serve(async (req) => {
         logStep('Aucun prestataire vérifié disponible — booking pending_provider');
 
         // Attempt to create booking without provider for manual admin assignment
-        const { data: pendingBooking, error: pendingErr } = await supabaseAdmin
-          .from('bookings')
-          .insert({
+        const { data: pendingBooking, error: pendingErr } = await persistBooking({
             client_id: userId,
             provider_id: null,
             service_id: serviceId,
@@ -454,14 +510,13 @@ serve(async (req) => {
             notes: `stripe_session:${sessionId}\nEmail: ${clientInfo.email}\nTel: ${clientInfo.phone}\nNom: ${clientInfo.firstName} ${clientInfo.lastName}\n⚠️ AUCUN PRESTATAIRE DISPONIBLE — assignation manuelle requise${serviceUnmapped ? `\n⚠️ SERVICE NON IDENTIFIÉ: "${service.serviceName}" — assignation service requise` : ''}`,
             custom_duration: hours,
             hourly_rate: service.price,
-          } as any)
-          .select()
-          .single();
+          });
 
         if (!pendingErr && pendingBooking) {
           bookingIds.push(pendingBooking.id);
+          if (pricedCheckout && pendingBooking._already_recorded) continue;
           logStep('Booking pending_provider créé', { id: pendingBooking.id });
-          if (serviceUnmapped) {
+          if (serviceUnmapped && !pricedCheckout) {
             await supabaseAdmin
               .from('financial_transactions')
               .update({ service_category: service.financialCategory })
@@ -469,6 +524,7 @@ serve(async (req) => {
             logStep('service_category corrigé (pending_provider)', { bookingId: pendingBooking.id, financialCategory: service.financialCategory });
           }
         } else {
+          if (pricedCheckout) throw new Error("Enregistrement de la réservation à reprendre");
           // DB rejected insert (e.g. NOT NULL constraint) — refund client immediately
           logStep('Insert pending_provider refusé — remboursement Stripe', { error: pendingErr?.message });
           if (stripePaymentIntentId) {
@@ -518,9 +574,7 @@ serve(async (req) => {
       const initialStatus = urssafEnabled ? 'pending_urssaf' : 'confirmed';
       const unmappedNote = serviceUnmapped ? `\n⚠️ SERVICE NON IDENTIFIÉ: "${service.serviceName}" — assignation service requise` : '';
 
-      const { data: booking, error: bookingError } = await supabaseAdmin
-        .from('bookings')
-        .insert({
+      const { data: booking, error: bookingError } = await persistBooking({
           client_id: userId,
           provider_id: availableProvider.id,
           service_id: serviceId,
@@ -534,9 +588,7 @@ serve(async (req) => {
           notes: `stripe_session:${sessionId}\nEmail: ${clientInfo.email}\nTel: ${clientInfo.phone}\nNom: ${clientInfo.firstName} ${clientInfo.lastName}${unmappedNote}${urssafEnabled ? '\nURSSAF: en attente de déclaration' : ''}${customBooking.notes ? '\n' + customBooking.notes : ''}`,
           custom_duration: hours,
           hourly_rate: service.price,
-        })
-        .select()
-        .single();
+        });
 
       if (bookingError) {
         logStep('Erreur création réservation', { error: bookingError.message });
@@ -545,8 +597,9 @@ serve(async (req) => {
 
       logStep('Réservation créée', { id: booking.id, status: initialStatus });
       bookingIds.push(booking.id);
+      if (pricedCheckout && booking._already_recorded) continue;
 
-      if (serviceUnmapped) {
+      if (serviceUnmapped && !pricedCheckout) {
         await supabaseAdmin
           .from('financial_transactions')
           .update({ service_category: service.financialCategory })
@@ -657,7 +710,7 @@ serve(async (req) => {
 
     const now = new Date().toISOString();
 
-    for (const bookingId of bookingIds) {
+    for (const bookingId of pricedCheckout ? [] : bookingIds) {
       let existingTransaction: any = null;
       let checkError: any = null;
       for (let attempt = 1; attempt <= 5; attempt++) {

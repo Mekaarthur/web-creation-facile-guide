@@ -7,6 +7,11 @@ const resources = {
       // Navigation
       "nav.home": "Accueil",
       "nav.services": "Services",
+      "nav.packages": "Nos packages",
+      "nav.unitServices": "Services à l’unité",
+      "nav.howItWorks": "Comment ça marche",
+      "nav.becomeProvider": "Devenir intervenant",
+      "nav.myAccount": "Mon espace",
       "nav.about": "À propos",
       "nav.contact": "Contact",
       "nav.help": "Aide",
@@ -177,8 +182,8 @@ const resources = {
       "servicePage.topService": "Top Service",
       "servicePage.benefitsTitle": "Vous allez nous aimer",
       "servicePage.benefitsSubtitle": "Découvrez les avantages qui font de Bikawo votre partenaire de confiance",
-      "servicePage.taxCredit": "soit {{discountPrice}} avec le crédit d'impôt",
-      "servicePage.notEligibleTaxCredit": "Non éligible à l'avance immédiate du crédit d'impôt",
+      "servicePage.taxCredit": "Crédit d’impôt annuel possible, sous conditions",
+      "servicePage.notEligibleTaxCredit": "Tarif avant avantage fiscal",
       
       // Service Subgrid
       "serviceSubgrid.title": "Nos sous-services {{packageTitle}}",
@@ -419,6 +424,11 @@ const resources = {
       // Navigation
       "nav.home": "Home",
       "nav.services": "Services",
+      "nav.packages": "Our packages",
+      "nav.unitServices": "Individual services",
+      "nav.howItWorks": "How it works",
+      "nav.becomeProvider": "Become a provider",
+      "nav.myAccount": "My account",
       "nav.about": "About",
       "nav.contact": "Contact",
       "nav.help": "Help",
@@ -589,8 +599,8 @@ const resources = {
       "servicePage.topService": "Top Service",
       "servicePage.benefitsTitle": "You'll love us",
       "servicePage.benefitsSubtitle": "Discover the advantages that make Bikawo your trusted partner",
-      "servicePage.taxCredit": "or {{discountPrice}} with tax credit",
-      "servicePage.notEligibleTaxCredit": "Not eligible for immediate tax credit advance",
+      "servicePage.taxCredit": "Annual tax credit may apply, subject to eligibility",
+      "servicePage.notEligibleTaxCredit": "Price before tax benefits",
       
       // Service Subgrid
       "serviceSubgrid.title": "Our {{packageTitle}} sub-services",

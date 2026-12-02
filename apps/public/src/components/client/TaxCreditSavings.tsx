@@ -48,7 +48,7 @@ async function fetchSavingsData(userId: string, year: number): Promise<SavingsDa
       )
     `)
     .eq('client_id', userId)
-    .in('status', ['completed', 'confirmed'])
+    .eq('status', 'completed')
     .gte('booking_date', startOfYear)
     .lte('booking_date', endOfYear);
 
@@ -68,7 +68,7 @@ async function fetchSavingsData(userId: string, year: number): Promise<SavingsDa
     totalSpent += amount;
 
     // R-CLI-05: utiliser urssaf_eligible du service (défaut: true si null)
-    const isEligible = (booking.services as any)?.urssaf_eligible !== false;
+    const isEligible = (booking.services as any)?.urssaf_eligible === true;
 
     if (isEligible) {
       eligibleAmount += amount;
@@ -156,10 +156,10 @@ export const TaxCreditSavings = () => {
             <div>
               <CardTitle className="flex items-center gap-2 text-2xl">
                 <PiggyBank className="h-6 w-6 text-green-600" />
-                Mes économies {year}
+                Estimation annuelle {year}
               </CardTitle>
               <CardDescription>
-                Crédit d'impôt de 50% sur les services à la personne
+                Prestations terminées identifiées comme éligibles
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -184,7 +184,7 @@ export const TaxCreditSavings = () => {
                 <span className="text-sm font-medium opacity-90">Crédit d'impôt</span>
               </div>
               <p className="text-3xl font-bold">{formatCurrency(data.taxCreditAmount)}</p>
-              <p className="text-sm opacity-75 mt-1">économisés cette année</p>
+              <p className="text-sm opacity-75 mt-1">estimation avant plafonds et aides</p>
             </div>
 
             <div className="rounded-xl bg-card border p-6">
@@ -201,7 +201,7 @@ export const TaxCreditSavings = () => {
             <div className="rounded-xl bg-card border p-6">
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp className="h-5 w-5 text-muted-foreground" />
-                <span className="text-sm font-medium text-muted-foreground">Plafond annuel</span>
+                <span className="text-sm font-medium text-muted-foreground">Plafond de base indicatif</span>
               </div>
               <p className="text-xs text-muted-foreground mb-1">Dépenses éligibles</p>
               <Progress value={spendProgressPct} className="h-2 mb-1" />
@@ -233,7 +233,7 @@ export const TaxCreditSavings = () => {
         <TabsContent value="category" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Économies par catégorie de service</CardTitle>
+              <CardTitle className="text-lg">Estimation par catégorie de service</CardTitle>
             </CardHeader>
             <CardContent>
               {data.byCategory.length === 0 ? (
@@ -253,7 +253,7 @@ export const TaxCreditSavings = () => {
                       </div>
                       <div className="text-right">
                         <Badge variant="secondary" className="bg-green-100 text-green-700">
-                          -{formatCurrency(item.savings)}
+                          {formatCurrency(item.savings)}
                         </Badge>
                       </div>
                     </div>
@@ -267,7 +267,7 @@ export const TaxCreditSavings = () => {
         <TabsContent value="month" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Économies par mois</CardTitle>
+              <CardTitle className="text-lg">Estimation par mois</CardTitle>
             </CardHeader>
             <CardContent>
               {data.byMonth.length === 0 ? (
@@ -289,7 +289,7 @@ export const TaxCreditSavings = () => {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-green-600">-{formatCurrency(item.savings)}</p>
+                        <p className="font-bold text-green-600">{formatCurrency(item.savings)}</p>
                       </div>
                     </div>
                   ))}
@@ -307,8 +307,8 @@ export const TaxCreditSavings = () => {
             <p className="font-medium mb-1">À propos du crédit d'impôt</p>
             <p className="text-blue-700">
               Les services à la personne (ménage, garde d'enfants, aide aux seniors...)
-              bénéficient d'un crédit d'impôt de 50%, dans la limite de 12 000€ par an.
-              Les services Bika Travel, Bika Pro et Bika Plus ne sont pas éligibles.
+              peuvent ouvrir droit au crédit d’impôt annuel, sous conditions. Les montants affichés sont indicatifs ; utilisez votre attestation fiscale pour la déclaration.
+              L’éligibilité dépend du service et de votre situation.
             </p>
           </div>
         </CardContent>

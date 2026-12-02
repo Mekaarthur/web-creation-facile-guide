@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { universeServices } from '@/utils/universeServices';
+import { servicesData } from '@/utils/servicesData';
+import { useFinancialRates } from '@/hooks/useFinancialRates';
 
 interface ProviderSubService {
   id?: string;
@@ -102,6 +104,7 @@ const serviceCategories = [
 const ProviderServices = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { data: rates } = useFinancialRates();
   const [providerSubServices, setProviderSubServices] = useState<ProviderSubService[]>([]);
   const [provider, setProvider] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -324,6 +327,9 @@ const ProviderServices = () => {
                   <div className="grid gap-3">
                     {universe.subServices.map(subService => {
                       const isActive = isSubServiceActive(universe.id, subService.id);
+                      const catalogue = servicesData[universe.id.replace("bika_", "") as keyof typeof servicesData];
+                      const service = catalogue?.subservices.find(item => item.slug === subService.id);
+                      const rate = service ? rates?.[service.financialCategory] : undefined;
                       
                       return (
                         <Card 
@@ -342,18 +348,9 @@ const ProviderServices = () => {
                                 </h4>
                                 <div className="flex items-center gap-4 text-sm">
                                   <span className="text-muted-foreground">
-                                    Client : <span className="font-semibold text-foreground">
-                                      {typeof subService.clientPrice === 'number' 
-                                        ? `${subService.clientPrice}€/h` 
-                                        : subService.clientPrice}
-                                    </span>
-                                  </span>
-                                  <span className="text-green-600">
-                                    → Vous gagnez : <span className="font-bold">
-                                      {typeof subService.providerPrice === 'number'
-                                        ? `${subService.providerPrice}€/h`
-                                        : subService.providerPrice}
-                                    </span>
+                                    Grille Bikawô : <strong className="text-foreground">
+                                      {rate !== undefined ? `${rate.toFixed(2)} €/h` : "À confirmer"}
+                                    </strong>
                                   </span>
                                 </div>
                               </div>

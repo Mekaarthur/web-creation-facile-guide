@@ -23,7 +23,7 @@ const DOC_FIELDS: DocField[] = [
   { name: 'siret_document', label: 'Justificatif auto-entrepreneur (SIREN/SIRET)', required: true, hint: "Attestation URSSAF, extrait KBIS ou certificat d'inscription auto-entrepreneur" },
   { name: 'rib_iban', label: 'RIB / IBAN', required: true },
   { name: 'criminal_record', label: 'Casier judiciaire (facultatif)', required: false },
-  { name: 'certification_nova', label: 'Agrément NOVA (optionnel)', required: false, hint: "Requis uniquement si vous souhaitez bénéficier de l'avance immédiate URSSAF" },
+  { name: 'certification_nova', label: 'Agrément NOVA (optionnel)', required: false, hint: "Document professionnel complémentaire, si applicable" },
   { name: 'rc_pro', label: 'Assurance RC Pro (optionnel)', required: false },
   { name: 'certifications', label: 'Certifications (optionnel)', required: false, hint: 'Diplômes, formations, certificats professionnels...' },
 ];

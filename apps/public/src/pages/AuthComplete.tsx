@@ -1,3 +1,4 @@
+import { packageReturnPath,getPackageSignupReturn,savePackageSignupReturn } from "@/utils/packageDraft";
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +10,7 @@ import { CheckCircle, XCircle, Loader, Mail, ArrowRight } from 'lucide-react';
 
 const AuthComplete = () => {
   const [searchParams] = useSearchParams();
+  const clientDestination=packageReturnPath(searchParams.get("redirect"))??getPackageSignupReturn()??"/dashboard-client";
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const [resendEmail, setResendEmail] = useState('');
@@ -86,7 +88,8 @@ const AuthComplete = () => {
 
           // Redirection automatique vers l'espace personnel
           setTimeout(() => {
-            navigate('/dashboard-client');
+            savePackageSignupReturn(null);
+            navigate(clientDestination);
           }, 2500);
           return;
         }
@@ -190,7 +193,7 @@ const AuthComplete = () => {
                   </div>
                   
                   <Button 
-                    onClick={() => navigate('/dashboard-client')}
+                    onClick={() => {savePackageSignupReturn(null);navigate(clientDestination);}}
                     className="w-full"
                   >
                     Accéder à mon espace personnel

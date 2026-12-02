@@ -1,11 +1,9 @@
-﻿import { useState } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
+﻿import { useParams, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { MapPin, Star, Shield, Clock, ChevronRight, Phone, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Navbar from '@/components/Navbar';
-import BikaServiceBooking from '@/components/BikaServiceBooking';
 import Footer from '@/components/Footer';
 import {
   getServiceBySlug,
@@ -21,7 +19,6 @@ import {
 
 const LocalServicePage = () => {
   const { category: serviceSlug, slug: citySlug } = useParams<{ category: string; slug: string }>();
-  const [bookingOpen, setBookingOpen] = useState(false);
 
   const service = serviceSlug ? getServiceBySlug(serviceSlug) : undefined;
   const city = citySlug ? getCityBySlug(citySlug) : undefined;
@@ -31,6 +28,12 @@ const LocalServicePage = () => {
     return <Navigate to="/services" replace />;
   }
 
+  const bookingPath = ({
+    menage: "/bika-maison", "garde-enfants": "/services/kids/garde-enfants-babysitting",
+    "aide-seniors": "/bika-seniors", "soutien-scolaire": "/services/kids/soutien-scolaire",
+    "pet-sitting": "/bika-animals", bricolage: "/services/maison/maintenance",
+    jardinage: "/services/maison/entretien-jardins-espaces-verts",
+  } as Record<string, string>)[service.id] ?? "/services";
   const title = generateLocalSEOTitle(service, city);
   const description = generateLocalSEODescription(service, city);
   const keywords = generateLocalKeywords(service, city);
@@ -127,9 +130,11 @@ const LocalServicePage = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" className="gap-2" onClick={() => setBookingOpen(true)}>
+                <Button size="lg" className="gap-2" asChild>
+                  <Link to={bookingPath}>
                   Réserver maintenant
                   <ChevronRight className="h-4 w-4" />
+                  </Link>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="gap-2">
                   <a href="tel:+33609085390">
@@ -182,11 +187,11 @@ const LocalServicePage = () => {
                 {service.taxCreditEligible && (
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-6 my-6">
                     <h3 className="text-lg font-semibold text-primary mb-2">
-                      💰 Économisez 50% grâce au crédit d'impôt
+                      💰 Crédit d’impôt annuel sous conditions
                     </h3>
                     <p className="text-sm text-muted-foreground mb-0">
-                      Nos services de {service.shortName.toLowerCase()} sont éligibles au crédit d'impôt de 50%. 
-                      Profitez de l'avance immédiate URSSAF et ne payez que la moitié du prix !
+                      Les prestations éligibles de {service.shortName.toLowerCase()} peuvent ouvrir droit au crédit d'impôt.
+                      Vous réglez le prix total. Le crédit d’impôt est déclaré annuellement, sous conditions.
                     </p>
                   </div>
                 )}
@@ -257,9 +262,11 @@ const LocalServicePage = () => {
               Réservez votre prestation de {service.shortName.toLowerCase()} en quelques clics. 
               C'est simple, rapide et sans engagement.
             </p>
-            <Button size="lg" variant="secondary" className="gap-2" onClick={() => setBookingOpen(true)}>
+            <Button size="lg" variant="secondary" className="gap-2" asChild>
+                  <Link to={bookingPath}>
               Commencer maintenant
               <ChevronRight className="h-4 w-4" />
+                  </Link>
             </Button>
           </div>
         </section>
@@ -283,19 +290,6 @@ const LocalServicePage = () => {
 
       <Footer />
 
-      <BikaServiceBooking
-        isOpen={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        service={{
-          name: service.name,
-          description: service.description,
-          price: 25,
-          category: service.id,
-          financialCategory: 'bika_maison',
-          urssaf_eligible: true,
-        }}
-        packageTitle={service.shortName}
-      />
     </>
   );
 };
