@@ -11,7 +11,7 @@ const AvanceImmediate = () => {
       <SEOOptimization
         title="Crédit d'impôt 50% pour vos services à domicile | Bikawo"
         description="Bénéficiez du crédit d'impôt de 50% sur vos services à domicile avec Bikawo. Économisez sur le ménage, garde d'enfants, aide aux seniors en Île-de-France."
-        url="/avance-immediate"
+        url="/credit-impot"
         keywords="crédit impôt services domicile, 50% remboursement, aide domicile moins cher, avantage fiscal SAP"
       />
       <Navbar />
@@ -50,8 +50,8 @@ const AvanceImmediate = () => {
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
                   Contrairement à une réduction d'impôt, le crédit d'impôt est <strong className="text-foreground">remboursé
-                  intégralement</strong> même si vous êtes non imposable. Vous payez 100% au moment de la prestation
-                  et récupérez 50% lors de votre déclaration annuelle.
+                  intégralement</strong> même si vous êtes non imposable. Vous réglez le prix total à la réservation
+                  et pouvez bénéficier du crédit d’impôt lors du traitement de votre déclaration annuelle, sous conditions.
                 </p>
                 <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
                   <p className="text-sm text-muted-foreground">
@@ -169,40 +169,14 @@ const AvanceImmediate = () => {
           </div>
         </section>
 
-        {/* Avance immédiate — bientôt disponible */}
-        <section className="py-12 bg-muted/30">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-            <div className="bg-card border border-border rounded-2xl p-8 flex items-start gap-6">
-              <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center shrink-0">
-                <Clock className="w-7 h-7 text-accent-foreground" />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-foreground">Avance immédiate — bientôt disponible</h2>
-                  <span className="text-xs font-semibold bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full">À venir</span>
-                </div>
-                <p className="text-muted-foreground leading-relaxed">
-                  L'avance immédiate URSSAF permet de ne payer que 50% de la prestation directement au moment
-                  du règlement, sans attendre la déclaration annuelle. Ce dispositif nécessite que le prestataire
-                  de services soit enregistré comme mandataire URSSAF.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Bikawo travaille à l'intégration de l'avance immédiate URSSAF</strong> pour
-                  vous permettre de bénéficier du crédit d'impôt directement au moment du paiement, sans démarche
-                  supplémentaire de votre part.
-                </p>
-                <div className="flex items-start gap-2 bg-muted rounded-lg p-3 mt-2">
-                  <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
-                  <p className="text-xs text-muted-foreground">
-                    En attendant cette fonctionnalité, vous bénéficiez du crédit d'impôt classique via votre
-                    déclaration de revenus annuelle. Le montant récupéré est identique (50%).
-                  </p>
-                </div>
-              </div>
+        <section className="py-10 bg-muted/30">
+          <div className="container mx-auto px-4 max-w-5xl">
+            <div className="rounded-xl border bg-card p-6 space-y-3">
+              <h2 className="text-xl font-bold">Paiement intégral, crédit d’impôt annuel</h2>
+              <p>Vous réglez le prix total affiché. Bikawô ne propose pas actuellement l’avance immédiate. Les prestations éligibles figurent dans votre attestation fiscale annuelle, sous réserve des conditions applicables à votre situation.</p>
             </div>
           </div>
         </section>
-
         {/* Lien impots.gouv.fr */}
         <section className="py-12">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
@@ -233,7 +207,7 @@ const AvanceImmediate = () => {
               Prêt à profiter du crédit d'impôt ?
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Réservez vos services Bikawo et récupérez 50% de vos dépenses sur votre déclaration de revenus.
+              Découvrez nos packages et prestations. Les dépenses éligibles peuvent ouvrir droit au crédit d’impôt annuel.
             </p>
             <Link to="/services">
               <Button size="lg" className="gap-2 mt-2">

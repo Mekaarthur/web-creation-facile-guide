@@ -187,10 +187,10 @@ const LocalServicePage = () => {
                 {service.taxCreditEligible && (
                   <div className="bg-primary/5 border border-primary/20 rounded-lg p-6 my-6">
                     <h3 className="text-lg font-semibold text-primary mb-2">
-                      💰 Économisez 50% grâce au crédit d'impôt
+                      💰 Crédit d’impôt annuel sous conditions
                     </h3>
                     <p className="text-sm text-muted-foreground mb-0">
-                      Nos services de {service.shortName.toLowerCase()} sont éligibles au crédit d'impôt de 50%. 
+                      Les prestations éligibles de {service.shortName.toLowerCase()} peuvent ouvrir droit au crédit d'impôt.
                       Vous réglez le prix total. Le crédit d’impôt est déclaré annuellement, sous conditions.
                     </p>
                   </div>

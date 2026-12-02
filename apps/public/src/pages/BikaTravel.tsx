@@ -37,7 +37,7 @@ const BikaTravel = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Organisation & assistance voyage Paris | Bikawo"
-        description="Planification, réservations, formalités et conseils voyage personnalisés. Bikawo organise chaque détail de vos déplacements en Île-de-France. Crédit d'impôt 50%."
+        description="Planification, réservations, formalités et conseils voyage personnalisés. Bikawo organise chaque détail de vos déplacements en Île-de-France. "
         keywords="assistance voyage Paris, organisation voyage, réservations, formalités, Île-de-France"
         url="/bika-travel"
         structuredData={generateServiceStructuredData({

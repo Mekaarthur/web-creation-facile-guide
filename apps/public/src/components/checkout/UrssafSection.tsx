@@ -13,7 +13,7 @@ export function UrssafSection() {
         ouvrir droit à un crédit d’impôt lors de votre déclaration annuelle,
         selon votre situation et les plafonds applicables.
       </p>
-      <Link to="/avance-immediate" className="mt-2 inline-block text-primary underline">
+      <Link to="/credit-impot" className="mt-2 inline-block text-primary underline">
         Comprendre le crédit d’impôt
       </Link>
     </div>

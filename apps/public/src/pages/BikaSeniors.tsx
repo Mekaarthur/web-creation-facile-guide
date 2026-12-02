@@ -37,7 +37,7 @@ const BikaSeniors = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Aide à domicile seniors Paris & Île-de-France | Bikawo"
-        description="Accompagnement, courses, compagnie et démarches admin pour vos aînés. Intervenants qualifiés, organisme SAP déclaré. Crédit d'impôt 50% immédiat."
+        description="Accompagnement, courses, compagnie et démarches admin pour vos aînés. Intervenants qualifiés, organisme SAP déclaré. Avantage fiscal annuel sous conditions."
         keywords="aide à domicile seniors Paris, accompagnement personnes âgées, maintien à domicile, Île-de-France"
         url="/bika-seniors"
         structuredData={generateServiceStructuredData({

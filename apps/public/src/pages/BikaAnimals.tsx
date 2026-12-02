@@ -37,7 +37,7 @@ const BikaAnimals = () => {
     <div className="min-h-screen bg-background">
       <SEOOptimization
         title="Garde d'animaux & pet-sitting Paris | Bikawo"
-        description="Dog-sitting, promenades, visites à domicile pour vos animaux. Pet-sitters passionnés et assurés en Île-de-France. Réservation en ligne, crédit d'impôt 50%."
+        description="Dog-sitting, promenades, visites à domicile pour vos animaux. Pet-sitters passionnés et assurés en Île-de-France. Réservation en ligne, "
         keywords="garde animaux Paris, pet-sitting, dog-sitting, promenade chien, Île-de-France"
         url="/bika-animals"
         structuredData={generateServiceStructuredData({

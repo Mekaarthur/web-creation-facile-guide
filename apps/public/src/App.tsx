@@ -189,7 +189,8 @@ const App = () => (
                 <Route path="/information-consommateurs" element={<InformationConsommateurs />} />
                 <Route path="/mentions-legales" element={<MentionsLegales />} />
                 <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
-                <Route path="/avance-immediate" element={<AvanceImmediate />} />
+                <Route path="/credit-impot" element={<AvanceImmediate />} />
+                <Route path="/avance-immediate" element={<Navigate to="/credit-impot" replace />} />
                 <Route path="/analytics-seo" element={<RoleBasedRoute allowedRoles={['admin']}><AnalyticsSEO /></RoleBasedRoute>} />
                 <Route path="/config-messages" element={<RoleBasedRoute allowedRoles={['admin']}><ConfigMessages /></RoleBasedRoute>} />
                 <Route path="/modern-admin/*" element={<Navigate to="/auth" replace />} />

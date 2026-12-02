@@ -53,7 +53,7 @@ export function MobileNavigation() {
               {label:t("nav.about"),href:"/a-propos-de-nous"},
               {label:t("nav.blog"),href:"/blog"},
               {label:"Bikawô Pro",href:"/bika-pro"},
-              {label:"Crédit d’impôt",href:"/avance-immediate"},
+              {label:"Crédit d’impôt",href:"/credit-impot"},
               {label:"Centre d’aide",href:"/aide"},
             ].map(({label,href})=>(
               <Link key={href} to={href} onClick={close} className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">{label}</Link>

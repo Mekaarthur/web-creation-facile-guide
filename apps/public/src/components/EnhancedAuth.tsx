@@ -168,7 +168,7 @@ const EnhancedAuth = () => {
             {/* Benefits list */}
             <div className="space-y-3">
               {[
-                '50% de crédit d\'impôts sur vos services',
+                'Avantage fiscal annuel sur les prestations éligibles',
                 'Prestataires vérifiés et assurés',
                 'Paiement 100% sécurisé',
                 'Support client 7j/7'

@@ -32,7 +32,7 @@ const GoogleSuggestOptimizer = () => {
               "name": "Combien coûte un assistant personnel à domicile ?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Nos services d'assistant personnel débutent à 22€/h avec un crédit d'impôt de 50%. Les tarifs varient selon le type de service : garde d'enfants, préparation culinaire / batch cooking, aide administrative."
+                "text": "Les tarifs dépendent des prestations et du volume choisi. Le montant total est affiché avant paiement, hors avantage fiscal annuel éventuel."
               }
             },
             {
@@ -40,7 +40,7 @@ const GoogleSuggestOptimizer = () => {
               "name": "Quels services propose Bikawo ?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Bikawo propose 6 services principaux : Bika Kids (garde d'enfants), Bika Maison (préparation culinaire / batch cooking et courses), Bika Seniors (aide aux personnes âgées), Bika Animals (soins animaux), Bika Travel (assistance voyage), et Bika Plus (service premium)."
+                "text": "Bikawô propose huit packages personnalisables et des prestations à l’unité."
               }
             },
             {
@@ -48,7 +48,7 @@ const GoogleSuggestOptimizer = () => {
               "name": "Comment réserver un service d'assistant personnel ?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Vous pouvez réserver en 3 étapes : 1) Choisissez votre service sur notre site, 2) Sélectionnez vos créneaux, 3) Confirmez votre réservation. Un prestataire vérifié intervient chez vous."
+                "text": "Choisissez et personnalisez votre package, validez les créneaux et le montant, puis réglez en ligne lorsque la réservation est disponible. Bikawô organise et confirme ensuite les interventions."
               }
             },
             {
@@ -56,7 +56,7 @@ const GoogleSuggestOptimizer = () => {
               "name": "Bikawo intervient-il sur Paris et l'Île-de-France ?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Oui, Bikawo couvre toute l'Île-de-France : Paris et la petite couronne (92, 93, 94). Nos prestataires sont disponibles 7j/7 avec une intervention possible en moins de 2h pour les urgences."
+                "text": "Bikawô intervient en Île-de-France selon les secteurs et les disponibilités des intervenants."
               }
             }
           ]
@@ -69,18 +69,13 @@ const GoogleSuggestOptimizer = () => {
           "@context": "https://schema.org",
           "@type": "HowTo",
           "name": "Comment réserver un assistant personnel avec Bikawo",
-          "description": "Guide complet pour réserver votre assistant personnel à domicile en 3 étapes simples",
+          "description": "Choisir et personnaliser ses prestations à domicile",
           "totalTime": "PT5M",
-          "estimatedCost": {
-            "@type": "MonetaryAmount",
-            "currency": "EUR",
-            "value": "24"
-          },
           "step": [
             {
               "@type": "HowToStep",
               "name": "Choisir votre service",
-              "text": "Sélectionnez le service souhaité parmi nos 6 offres : garde d'enfants, préparation culinaire / batch cooking, aide seniors, etc."
+              "text": "Découvrez les huit packages ou choisissez une prestation à l’unité."
             },
             {
               "@type": "HowToStep",
@@ -90,7 +85,7 @@ const GoogleSuggestOptimizer = () => {
             {
               "@type": "HowToStep",
               "name": "Confirmer et payer",
-              "text": "Validez votre réservation et bénéficiez immédiatement du crédit d'impôt de 50%"
+              "text": "Vérifiez le prix total et les conditions. Lorsque la réservation est disponible, payez en ligne puis suivez la confirmation du planning."
             }
           ]
         })}

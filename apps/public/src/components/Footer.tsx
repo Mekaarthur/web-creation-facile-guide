@@ -11,14 +11,15 @@ import {
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import traceurSap from "@/assets/traceur-sap.jpg";
-import LogoUrssaf from "@/components/LogoUrssaf";
 
 const Footer = () => {
   const { t } = useTranslation();
   const footerSections = [
     {
-      title: t("footer.services"),
+      title: "Nos offres",
       links: [
+        { name: "Découvrir nos huit packages", href: "/packages" },
+        { name: "Services à l’unité", href: "/services" },
         { name: "Bika Kids", href: "/bika-kids" },
         { name: "Bika Maison", href: "/bika-maison" },
         { name: "Bika Seniors", href: "/bika-seniors" },
@@ -43,8 +44,7 @@ const Footer = () => {
       links: [
         { name: t("footer.helpCenter"), href: "/aide" },
         { name: t("nav.contact"), href: "/contact" },
-        { name: t("footer.faq"), href: "/aide" },
-        { name: t("footer.status"), href: "/aide" },
+
       ],
     },
   ];
@@ -134,18 +134,7 @@ const Footer = () => {
                     style={{ minWidth: "60px" }}
                   />
                 </a>
-                <a
-                  href="https://www.urssaf.fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block"
-                  aria-label="URSSAF"
-                >
-                  <LogoUrssaf
-                    width={80}
-                    className="hover:opacity-80 transition-opacity duration-300"
-                  />
-                </a>
+
               </div>
 
               {/* Social Links */}
@@ -220,7 +209,7 @@ const Footer = () => {
                   <Link to="/mentions-legales" className="hover:text-white transition-colors">
                     {t("footer.legal")}
                   </Link>
-                  <Link to="/avance-immediate" className="hover:text-white transition-colors">
+                  <Link to="/credit-impot" className="hover:text-white transition-colors">
                     Crédit d'impôt
                   </Link>
                   <Link to="/politique-cookies" className="hover:text-white transition-colors">

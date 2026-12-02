@@ -44,7 +44,7 @@ const FinalCTABiface = () => {
           </p>
           
           <p className="text-lg mb-8 opacity-80 animate-fade-in">
-            💰 <strong>50% de crédit d'impôt</strong> sur vos services à domicile
+            💰 <strong>Crédit d'impôt annuel</strong> sur les prestations éligibles, sous conditions
           </p>
 
           {/* CTA Button */}
