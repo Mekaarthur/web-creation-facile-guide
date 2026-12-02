@@ -1,3 +1,4 @@
+import BillingRefundRegister from "./BillingRefundRegister";
 import MandatedBillingPreparation from "./MandatedBillingPreparation";
 import SapDocumentPreparation from "./SapDocumentPreparation";
 import { useState } from "react";
@@ -49,6 +50,7 @@ const AdminInvoices = () => {
   return (
     <div className="space-y-6">
       <MandatedBillingPreparation />
+      <BillingRefundRegister />
       <SapDocumentPreparation />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
