@@ -1,4 +1,6 @@
 import FamilyPackageFiscalForms from "./FamilyPackageFiscalForms";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,6 +13,9 @@ type Program = { id: string; offer: string; postal_code: string; address: string
 type Candidate = { provider_id: string; name: string | null };
 
 export default function FamilyPrograms() {
+  const {hasRole}=useAuth();
+  const admin=hasRole("admin");
+  const [filter,setFilter]=useState("all");
   const [programs,setPrograms] = useState<Program[]>([]);
   const [selection,setSelection] = useState<{visit: string; profiles: Candidate[]} | null>(null);
   const [replacements,setReplacements] = useState<Record<string,{id:string;name:string|null}[]>>({});
@@ -20,14 +25,18 @@ export default function FamilyPrograms() {
   const [busy,setBusy] = useState(false);
 
   async function refresh() {
-    const { data,error,count } = await database.from("family_programs")
+    if(!admin) return;
+    let query = database.from("family_programs")
       .select("id,offer,postal_code,address,status,pay_before_assignment,full_refund_status,assignment_due_at,family_program_visits(id,service_code,starts_at,status),family_package_changes(id,kind,status,body,decision,family_package_visit_changes(status,previous_start,proposed_start))", {count:"exact"})
-      .order("assignment_due_at").order("id").range(page*50,page*50+49);
+;
+    if(filter==="refunded") query=query.eq("full_refund_status","succeeded");
+    else if(filter!=="all") query=query.eq("status",filter);
+    const { data,error,count } = await query.order("assignment_due_at").order("id").range(page*50,page*50+49);
     if (error) setMessage(error.message);
     else { setPrograms(data as Program[]); setTotal(count ?? 0); }
   }
 
-  useEffect(() => { void refresh(); }, [page]);
+  useEffect(() => { void refresh(); }, [page,filter,admin]);
 
   async function manage(visit: string, search: boolean, provider?: string) {
     setBusy(true);
@@ -137,8 +146,12 @@ export default function FamilyPrograms() {
     finally { setBusy(false); }
   }
 
+  if(!admin) return <p>Accès réservé aux administrateurs.</p>;
   return <main className="space-y-4 p-4">
-    <h1 className="text-2xl font-semibold">Programmes Bikawô</h1>
+    <h1 className="text-2xl font-semibold">Réservations packages</h1>
+    <div className="flex flex-wrap gap-3"><Link className="underline" to="/modern-admin/reservations">Réservations à l’unité</Link><Link className="underline" to="/modern-admin/package-prestataires">Compétences et planning prestataires</Link></div>
+    <label>Statut <select className="border rounded p-2" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>{Object.entries({all:"Tous",awaiting_payment:"Paiement attendu",assigning:"À affecter",covered:"Couvert",confirmed:"Confirmé",completed:"Terminé",refund_required:"Remboursement requis",cancelled:"Annulé",refunded:"Remboursé"}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+    {!programs.length && <p>Aucun programme dans cette sélection.</p>}
     <button className="underline" onClick={() => void refresh()}>Actualiser</button>
     {message && <p role="status">{message}</p>}
     <nav aria-label="Pagination des programmes" className="flex items-center gap-3">
@@ -158,6 +171,7 @@ export default function FamilyPrograms() {
         </button>
       </div>}
       {program.full_refund_status === "succeeded" && <p>Remboursement intégral confirmé</p>}
+      {program.status==="assigning" && Date.parse(program.assignment_due_at)<=Date.now()+2*3600000 && <p role="status" className="text-destructive font-semibold">{Date.parse(program.assignment_due_at)<=Date.now()?"Échéance dépassée":"Échéance dans moins de deux heures"}</p>}
       <p>Échéance d’affectation le {date.format(new Date(program.assignment_due_at))}</p>
       {program.family_program_visits.map((visit) => <article key={visit.id} className="space-y-2 border-t pt-2">
         <p>{visit.service_code} · {date.format(new Date(visit.starts_at))} · {visit.status === "assigned" ? "Affectée" : "À couvrir"}</p>

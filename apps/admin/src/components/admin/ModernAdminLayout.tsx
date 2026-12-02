@@ -61,7 +61,7 @@ const navigationGroups = [
   {
     label: "Vue d'ensemble",
     items: [
-      { title: "Dashboard",    href: "/modern-admin",            icon: BarChart3, scBlocked: true, moBlocked: true },
+      { title: "Tableau de bord",    href: "/modern-admin",            icon: BarChart3, scBlocked: true, moBlocked: true },
       { title: "Analytics",    href: "/modern-admin/analytics",  icon: PieChart,  scBlocked: true, moBlocked: true },
       { title: "Temps Réel",   href: "/modern-admin/realtime",   icon: Activity,  scBlocked: true, moBlocked: true },
     ]
@@ -77,7 +77,7 @@ const navigationGroups = [
     ]
   },
   {
-    label: "Gestion Business",
+    label: "Clients et prestataires",
     items: [
       { title: "Utilisateurs",  href: "/modern-admin/utilisateurs",  icon: UserCog,   countKey: null, cpBlocked: true, scBlocked: true },
       { title: "Clients",       href: "/modern-admin/clients",       icon: Users,     countKey: null, cpBlocked: true },
@@ -91,18 +91,20 @@ const navigationGroups = [
     label: "Automatisation",
     items: [
       { title: "Onboarding",   href: "/modern-admin/onboarding", icon: CheckSquare },
-      { title: "Matching IA",  href: "/modern-admin/matching",   icon: Zap },
+      { title: "Affectation des missions",  href: "/modern-admin/matching",   icon: Zap },
     ]
   },
   {
     label: "Opérations",
     items: [
       { title: "Missions",          href: "/modern-admin/missions",            icon: Target,       countKey: "missionsPending" as const },
-      { title: "Réservations",      href: "/modern-admin/reservations",        icon: Calendar,     countKey: null },
+      { title: "Réservations à l’unité",      href: "/modern-admin/reservations",        icon: Calendar,     countKey: null },
+      { title: "Packages", href: "/modern-admin/programmes", icon: Calendar, adminOnly: true },
+      { title: "Compétences et planning", href: "/modern-admin/package-prestataires", icon: UserCheck, adminOnly: true },
       { title: "Demandes",          href: "/modern-admin/demandes",            icon: MessageSquare, countKey: "demandesPersonnalisees" as const },
       { title: "Paiements",         href: "/modern-admin/payments",            icon: CreditCard,   countKey: null,               scBlocked: true, moBlocked: true },
       { title: "Factures",          href: "/modern-admin/invoices",            icon: FileText,     countKey: null,               scBlocked: true, moBlocked: true },
-      { title: "Avance Immédiate",  href: "/modern-admin/urssaf-declarations", icon: Landmark,     countKey: null },
+
     ]
   },
   {
@@ -206,6 +208,7 @@ function AdminSidebar() {
         {/* Navigation */}
         {navigationGroups.map((group, groupIndex) => {
           const visibleItems = group.items.filter(item => {
+            if ((item as any).adminOnly && !hasRole("admin")) return false;
             if (isAOOnly && (item as any).aoBlocked) return false;
             if (isCPOnly && (item as any).cpBlocked) return false;
             if (isSCOnly && (item as any).scBlocked) return false;
