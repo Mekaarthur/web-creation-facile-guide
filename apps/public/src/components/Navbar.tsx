@@ -16,16 +16,16 @@ import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { publicNavigation } from "@/utils/publicNavigation";
 
 export default function Navbar() {
-  const { t } = useTranslation();
+  const { t,i18n } = useTranslation();const en=i18n.language.startsWith("en");
   const [isCartOpen,setIsCartOpen] = useState(false);
   const { user,primaryRole } = useAuth();
   return (
     <>
-      <nav aria-label="Navigation principale" className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/95 backdrop-blur">
+      <nav aria-label={en?"Main navigation":"Navigation principale"} className="fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 lg:h-20 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Bikawô, accueil">
+          <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={en?"Bikawô, home":"Bikawô, accueil"}>
             <img src="/images/bikawo-logo.png" alt="" className="h-10 w-auto lg:h-12" width={48} height={48} />
-            <span className="text-xl font-bold tracking-tight text-foreground">Bikawô</span>
+            <span className="hidden sm:inline text-xl font-bold tracking-tight text-foreground">Bikawô</span>
           </Link>
           <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex">
             {publicNavigation.map(({label,href}) => (
@@ -46,8 +46,8 @@ export default function Navbar() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <GlobalSearch compact />
             <BikawoCartIndicator onOpenCart={()=>setIsCartOpen(true)} />
+            <LanguageSwitcher />
             <div className="hidden items-center gap-2 xl:flex">
-              <LanguageSwitcher />
               {user && <NotificationBell />}
               <Button asChild size="sm" variant="outline" className="h-10 rounded-xl border-primary/30 text-primary">
                 <Link to={user ? primaryRole === "provider" ? "/espace-prestataire" : "/espace-personnel" : "/auth"}>

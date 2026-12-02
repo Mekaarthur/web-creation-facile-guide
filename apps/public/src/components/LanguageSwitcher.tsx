@@ -24,17 +24,17 @@ const LanguageSwitcher = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button variant="ghost" size="sm" className="gap-1 px-2" aria-label="Français / English">
           <Globe className="w-4 h-4" />
-          {i18n.language === 'fr' ? 'FR' : 'EN'}
+          {!i18n.language?.startsWith('en') ? 'FR' : 'EN'}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => changeLanguage('fr')}>
-          🇫🇷 Français
+          Français (FR)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => changeLanguage('en')}>
-          🇺🇸 English
+          English (EN)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

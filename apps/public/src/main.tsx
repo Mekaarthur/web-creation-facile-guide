@@ -6,7 +6,7 @@ import './index.css'
 // Restore language preference and sync <html lang>
 try {
   const savedLang = localStorage.getItem('i18n_lang');
-  if (savedLang && i18n.language !== savedLang) {
+  if ((savedLang === "fr" || savedLang === "en") && i18n.language !== savedLang) {
     i18n.changeLanguage(savedLang);
   }
   document.documentElement.lang = i18n.language;
