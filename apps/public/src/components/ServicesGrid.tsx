@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { servicesData, ServiceCategoryKey } from "@/utils/servicesData";
@@ -80,16 +80,11 @@ const ServiceCard = ({ service, pricing }: ServiceCardProps) => {
 
 const ServicesGrid = () => {
   const { i18n } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
   const isEn = i18n.language?.startsWith("en");
 
-  // Simuler un temps de chargement initial pour montrer le skeleton
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const servicesList = Object.values(servicesData).map((service) => {
+  const servicesList = Object.values(servicesData)
+    .filter(service=>!service.key.startsWith("pro"))
+    .map((service) => {
     const localizedCategoryTitle = isEn
       ? serviceTranslations[service.key]?.title ?? service.title
       : service.title;
@@ -100,23 +95,7 @@ const ServicesGrid = () => {
         .trim()
         .split(" - ")[1] || (isEn ? "Specialized services" : "Services spécialisés");
 
-    const path = `/${
-      service.key === "kids"
-        ? "bika-kids"
-        : service.key === "maison"
-        ? "bika-maison"
-        : service.key === "vie"
-        ? "bika-vie"
-        : service.key === "travel"
-        ? "bika-travel"
-        : service.key === "animals"
-        ? "bika-animals"
-        : service.key === "seniors"
-        ? "bika-seniors"
-        : service.key === "pro"
-        ? "bika-pro"
-        : "bika-plus"
-    }`;
+    const path = `/bika-${service.key}`;
 
     return {
       id: service.key,
@@ -128,7 +107,7 @@ const ServicesGrid = () => {
   });
 
   // R-SEL-01: prix dérivés de servicesData.ts — source unique de vérité
-  const { getPrice } = useServicePrices();
+  const { getPrice,isLoading } = useServicePrices();
   const startingPrices = Object.fromEntries(
       Object.entries(servicesData).map(([key, cat]) => {
         const hourly = cat.subservices
@@ -145,7 +124,7 @@ const ServicesGrid = () => {
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        {Array.from({ length: 8 }).map((_, i) => (
+        {Array.from({ length: servicesList.length }).map((_, i) => (
           <ServiceCardSkeleton key={i} />
         ))}
       </div>

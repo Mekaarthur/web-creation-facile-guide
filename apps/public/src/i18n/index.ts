@@ -7,6 +7,11 @@ const resources = {
       // Navigation
       "nav.home": "Accueil",
       "nav.services": "Services",
+      "nav.packages": "Nos packages",
+      "nav.unitServices": "Services à l’unité",
+      "nav.howItWorks": "Comment ça marche",
+      "nav.becomeProvider": "Devenir intervenant",
+      "nav.myAccount": "Mon espace",
       "nav.about": "À propos",
       "nav.contact": "Contact",
       "nav.help": "Aide",
@@ -419,6 +424,11 @@ const resources = {
       // Navigation
       "nav.home": "Home",
       "nav.services": "Services",
+      "nav.packages": "Our packages",
+      "nav.unitServices": "Individual services",
+      "nav.howItWorks": "How it works",
+      "nav.becomeProvider": "Become a provider",
+      "nav.myAccount": "My account",
       "nav.about": "About",
       "nav.contact": "Contact",
       "nav.help": "Help",

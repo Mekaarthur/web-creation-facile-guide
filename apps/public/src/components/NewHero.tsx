@@ -1,99 +1,56 @@
-import { Button } from "@/components/ui/button";
+import { ArrowRight, CalendarCheck, ShieldCheck, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Clock, Phone } from "lucide-react";
+import heroPhoto from "@/assets/hero-family-support.jpg";
 
-const NewHero = () => {
+export default function NewHero() {
   return (
-    <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden pt-16 pb-12 sm:pt-20 sm:pb-16">
-      {/* Background */}
-      <div className="absolute inset-0">
-        {/* Responsive Hero Image - Mobile first for LCP */}
-        <picture>
-          <source media="(min-width: 768px)" srcSet="/hero-desktop.webp" type="image/webp" />
-          <img 
-            src="/hero-mobile.webp"
-            alt="Bikawo - Votre assistant personnel au quotidien"
-            className="absolute inset-0 w-full h-full object-cover"
+    <section className="bg-[#fbf8f3] dark:bg-card">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.02fr] lg:gap-12 lg:px-8 lg:py-16">
+        <div className="max-w-xl">
+          <p className="mb-4 text-sm font-semibold text-primary">Services à domicile en Île-de-France</p>
+          <h1 className="text-[2.65rem] font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            Votre quotidien,<br className="hidden sm:block" /> <span className="text-primary">plus léger.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Bikawô, votre assistant personnel au quotidien. Garde d’enfants, ménage, repas ou aide administrative :
+            composez un package selon votre rythme et votre budget.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link to="/packages" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              Découvrir les packages <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link to="/services" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-background px-6 py-3.5 font-semibold text-foreground transition-colors hover:border-primary hover:text-primary">
+              Réserver à l’unité
+            </Link>
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Besoin d’aide ? <Link to="/contact" className="font-semibold text-primary underline-offset-4 hover:underline">Contactez-nous.</Link>
+          </p>
+        </div>
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-muted shadow-sm">
+          <img
+            src={heroPhoto}
+            alt="Une mère et son enfant accompagnés à domicile"
+            className="aspect-[4/3] w-full object-cover object-center lg:aspect-[6/5]"
             fetchPriority="high"
-            decoding="sync"
             width={800}
             height={600}
           />
-        </picture>
-        
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
+        </div>
       </div>
-
-      {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Urgency Badge */}
-        <div className="inline-flex items-center gap-2 bg-accent/90 text-accent-foreground px-3 py-1.5 sm:px-4 sm:py-2 rounded-full mb-4 sm:mb-6 shadow-lg">
-          <span className="text-xs sm:text-sm font-semibold">Crédit d’impôt selon les prestations éligibles</span>
-        </div>
-
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight">
-          <span className="block text-white drop-shadow-lg">Bikawo, votre assistant</span>
-          <span className="block text-white drop-shadow-lg">personnel au quotidien</span>
-        </h1>
-        
-        <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 max-w-3xl mx-auto leading-relaxed text-white/90 drop-shadow-md px-2">
-          Choisissez un package et adaptez les prestations à votre quotidien.
-        </p>
-
-        {/* Double CTA */}
-        <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center">
-          <Link to="/packages" className="w-full sm:w-auto">
-            <Button 
-              size="lg" 
-              className="w-full sm:w-auto px-10 sm:px-12 py-5 sm:py-6 text-lg sm:text-xl font-bold bg-white text-primary hover:bg-white/95 shadow-2xl border-2 border-white"
-            >
-              Découvrir les packages
-            </Button>
-          </Link>
-          
-          <Link to="/services" className="w-full sm:w-auto">
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-semibold bg-transparent border-2 border-white text-white hover:bg-white hover:text-primary"
-            >
-              Réserver à l’unité
-            </Button>
-          </Link>
-        </div>
-
-        {/* Quick Contact */}
-        <div className="mt-6">
-          <a 
-            href="tel:+33609085390" 
-            className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            <span className="text-sm whitespace-nowrap">Besoin d'aide ? Appelez le 06 09 08 53 90</span>
-          </a>
-        </div>
-
-        {/* Trust Indicators */}
-        <div className="mt-8">
-          <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-2 sm:gap-4 text-white/90 text-xs sm:text-sm">
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-black/30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full">
-              <span className="text-warning">⭐⭐⭐⭐½</span>
-              <span className="font-medium">4,9/5</span>
+      <div className="border-t border-border/60 bg-background">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:grid-cols-3 sm:gap-6 sm:px-6 lg:px-8">
+          {[
+            { icon: ShieldCheck, text: "Intervenants vérifiés" },
+            { icon: CalendarCheck, text: "Un planning à votre rythme" },
+            { icon: Wallet, text: "Prix avant avantage fiscal" },
+          ].map(({icon: Icon,text}) => (
+            <div key={text} className="flex items-center gap-3 text-sm font-medium text-foreground sm:justify-center">
+              <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{text}
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-black/30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full">
-              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success" />
-              <span>7j/7</span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-black/30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full">
-              <span className="text-success">✓</span>
-              <span>Attestation fiscale annuelle</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default NewHero;
+}
