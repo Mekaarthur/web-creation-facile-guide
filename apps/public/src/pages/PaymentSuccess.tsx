@@ -1,3 +1,4 @@
+import { usePublicCopy } from "@/hooks/usePublicCopy";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -13,6 +14,7 @@ import { RecurringBookingOptions, defaultRecurringOptions, type RecurringOptions
 import { recurringBookingService } from "@/services/recurringBookingService";
 
 const PaymentSuccess = () => {
+  const { copy, locale } = usePublicCopy();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -134,9 +136,9 @@ const PaymentSuccess = () => {
           <Card className="max-w-md w-full text-center">
             <CardContent className="pt-8 pb-8">
               <Loader2 className="w-16 h-16 mx-auto mb-4 animate-spin text-primary" />
-              <h2 className="text-xl font-semibold mb-2">Vérification du paiement...</h2>
+              <h2 className="text-xl font-semibold mb-2">{copy('Vérification du paiement...','Verifying payment…')}</h2>
               <p className="text-muted-foreground">
-                Veuillez patienter pendant que nous confirmons votre réservation.
+                {copy("Veuillez patienter pendant que nous confirmons votre réservation.","Please wait while we check your booking.")}
               </p>
             </CardContent>
           </Card>
@@ -154,7 +156,7 @@ const PaymentSuccess = () => {
           <Card className="max-w-md w-full border-destructive">
             <CardContent className="pt-8 pb-8 text-center">
               <AlertCircle className="w-16 h-16 mx-auto mb-4 text-destructive" />
-              <h2 className="text-xl font-semibold mb-2">Erreur de vérification</h2>
+              <h2 className="text-xl font-semibold mb-2">{copy('Erreur de vérification','Verification error')}</h2>
               <p className="text-muted-foreground mb-6">
                 {error || "Impossible de vérifier votre paiement"}
               </p>
@@ -163,14 +165,14 @@ const PaymentSuccess = () => {
                   onClick={() => navigate("/")} 
                   className="w-full"
                 >
-                  Retour à l'accueil
+                  {copy("Retour à l'accueil","Return home")}
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={() => window.location.href = "mailto:support@bikawo.com"}
                   className="w-full"
                 >
-                  Contacter le support
+                  {copy("Contacter le support","Contact support")}
                 </Button>
               </div>
             </CardContent>
@@ -194,7 +196,7 @@ const PaymentSuccess = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Paiement confirmé | Bikawo</title>
+        <title>{copy('Paiement confirmé | Bikawo','Payment confirmed | Bikawô')}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Navbar />
@@ -205,16 +207,16 @@ const PaymentSuccess = () => {
             <CardContent className="pt-8 pb-8 text-center">
               <CheckCircle className="w-20 h-20 mx-auto mb-4 text-green-600 animate-fade-in" />
               <h1 className="text-3xl font-bold mb-2">
-                {alreadyProcessed ? "Réservation enregistrée" : "Paiement réussi !"}
+                {alreadyProcessed ? copy("Réservation enregistrée","Booking recorded") : copy("Paiement réussi !","Payment successful!")}
               </h1>
               <p className="text-lg text-muted-foreground mb-4">
                 {alreadyProcessed
-                  ? "Votre paiement a déjà été traité avec succès"
-                  : "Votre réservation a été confirmée"}
+                  ? copy("Votre paiement a déjà été traité avec succès","Your payment has already been processed")
+                  : copy("Votre réservation a été confirmée","Your booking has been confirmed")}
               </p>
               {clientAmount != null && (
                 <Badge className="bg-green-600 text-white text-base px-4 py-2">
-                  {clientAmount}€ payé
+                  {new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"}).format(Number(clientAmount))} · {copy("payé","paid")}
                 </Badge>
               )}
               {urssafEnabled && (
@@ -229,12 +231,12 @@ const PaymentSuccess = () => {
           {clientInfo && (
             <Card>
               <CardHeader>
-                <CardTitle>Vos informations</CardTitle>
+                <CardTitle>{copy('Vos informations','Your details')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 break-words">
                   <div>
-                    <p className="text-sm text-muted-foreground">Nom complet</p>
+                    <p className="text-sm text-muted-foreground">{copy('Nom complet','Full name')}</p>
                     <p className="font-medium">{clientInfo.firstName} {clientInfo.lastName}</p>
                   </div>
                   <div>
@@ -242,11 +244,11 @@ const PaymentSuccess = () => {
                     <p className="font-medium">{clientInfo.email}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Téléphone</p>
+                    <p className="text-sm text-muted-foreground">{copy('Téléphone','Phone')}</p>
                     <p className="font-medium">{clientInfo.phone}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Adresse</p>
+                    <p className="text-sm text-muted-foreground">{copy('Adresse','Address')}</p>
                     <p className="font-medium text-sm">{clientInfo.address}</p>
                   </div>
                 </div>
@@ -260,7 +262,7 @@ const PaymentSuccess = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="w-5 h-5" />
-                  Services réservés
+                  {copy("Services réservés","Booked services")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -268,7 +270,7 @@ const PaymentSuccess = () => {
                   const booking = service.customBooking || {};
                   const dateObj = booking.date ? new Date(booking.date) : null;
                   const dateLabel = dateObj && !isNaN(dateObj.getTime())
-                    ? dateObj.toLocaleDateString('fr-FR', {
+                    ? dateObj.toLocaleDateString(locale, {
                         weekday: 'long',
                         year: 'numeric',
                         month: 'long',
@@ -320,7 +322,7 @@ const PaymentSuccess = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <RepeatIcon className="w-5 h-5 text-primary" />
-                  Réserver ce service régulièrement ?
+                  {copy("Réserver ce service régulièrement ?","Book this service regularly?")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -341,14 +343,14 @@ const PaymentSuccess = () => {
           )}
 
           {/* Actions */}
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <Button
               onClick={() => navigate("/espace-personnel")}
               className="flex-1"
               size="lg"
             >
               <Calendar className="w-4 h-4 mr-2" />
-              Voir mes réservations
+              {copy("Voir mes réservations","View my bookings")}
             </Button>
             <Button
               variant="outline"
@@ -356,7 +358,7 @@ const PaymentSuccess = () => {
               size="lg"
             >
               <Home className="w-4 h-4 mr-2" />
-              Accueil
+              {copy("Accueil","Home")}
             </Button>
           </div>
         </div>

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { usePublicCopy } from "@/hooks/usePublicCopy";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,7 +23,6 @@ const ConnectionIndicator = lazy(() => import("@/components/feedback/ConnectionI
 import Index from "./pages/Index";
 
 // Lazy load non-critical components
-const LiveRequestNotifications = lazy(() => import("@/components/LiveRequestNotifications").then(m => ({ default: m.LiveRequestNotifications })));
 
 // Auth pages - lazy loaded
 const Auth = lazy(() => import("./components/EnhancedAuth"));
@@ -91,6 +91,12 @@ const PageLoader = () => (
   </div>
 );
 
+const AdminRedirect = () => {
+  const { copy } = usePublicCopy();
+  useEffect(() => { window.location.replace("https://admin.bikawo.com/"); }, []);
+  return <main className="min-h-screen grid place-items-center p-6"><a className="text-primary underline" href="https://admin.bikawo.com/">{copy("Accéder à l’administration","Open administration")}</a></main>;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <HelmetProvider>
@@ -108,9 +114,6 @@ const App = () => (
             <PageLoadingBar />
             <Suspense fallback={null}><NavigationBehaviors /></Suspense>
             <Suspense fallback={null}><KeyboardShortcuts /></Suspense>
-            <Suspense fallback={null}>
-              <LiveRequestNotifications />
-            </Suspense>
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* Critical - no lazy load */}
@@ -187,7 +190,8 @@ const App = () => (
                 <Route path="/avance-immediate" element={<Navigate to="/credit-impot" replace />} />
                 <Route path="/analytics-seo" element={<RoleBasedRoute allowedRoles={['admin']}><AnalyticsSEO /></RoleBasedRoute>} />
                 <Route path="/config-messages" element={<RoleBasedRoute allowedRoles={['admin']}><ConfigMessages /></RoleBasedRoute>} />
-                <Route path="/modern-admin/*" element={<Navigate to="/auth" replace />} />
+                <Route path="/admin/*" element={<AdminRedirect />} />
+                <Route path="/modern-admin/*" element={<AdminRedirect />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

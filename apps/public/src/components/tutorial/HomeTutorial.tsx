@@ -48,4 +48,3 @@ export const HomeTutorial = () => {
   if(isActive&&currentStep&&!isEnglish)return <TutorialOverlay step={currentStep} stepIndex={currentStepIndex} totalSteps={totalSteps} progress={progress} onNext={nextStep} onPrev={prevStep} onSkip={skipTutorial}/>;
   return <div className="fixed bottom-4 left-4 z-30 hidden sm:block"><Button asChild variant="outline" size="sm" className="rounded-full bg-background shadow-sm">{isEnglish?<a href="/#comment-ca-marche"><HelpCircle className="mr-2 h-4 w-4"/>{copy("Comment ça marche","How it works")}</a>:<button type="button" onClick={startTutorial}><HelpCircle className="mr-2 h-4 w-4"/>Guide de réservation</button>}</Button></div>;
 };
-export const TutorialHelpButton=()=>null;

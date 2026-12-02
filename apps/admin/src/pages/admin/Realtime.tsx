@@ -136,7 +136,7 @@ const AdminRealtime = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card
           className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => navigate('/admin/clients')}
+          onClick={() => navigate('/modern-admin/clients')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Utilisateurs actifs</CardTitle>
@@ -153,7 +153,7 @@ const AdminRealtime = () => {
 
         <Card
           className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => navigate('/admin/missions')}
+          onClick={() => navigate('/modern-admin/missions')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Réservations en attente</CardTitle>
@@ -170,7 +170,7 @@ const AdminRealtime = () => {
 
         <Card
           className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => navigate('/admin/messages')}
+          onClick={() => navigate('/modern-admin/messages')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Messages non lus</CardTitle>

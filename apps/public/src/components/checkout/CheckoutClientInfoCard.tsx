@@ -1,3 +1,4 @@
+import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -50,8 +51,8 @@ export function CheckoutClientInfoCard({ clientInfo, onChange, isProcessing }: P
 
         <div className="space-y-2">
           <Label htmlFor="address" className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" />{copy("Adresse de prestation *","Service address *")}</Label>
-          <Input
-            id="address" name="address" value={clientInfo.address} onChange={(e) => set('address', e.target.value)}
+          <AddressAutocomplete showIcon={false}
+            id="address" name="address" value={clientInfo.address} onChange={(value) => set('address', value)}
             placeholder={copy("Ex: 15 rue de la Paix, 75001 Paris","e.g. 15 rue de la Paix, 75001 Paris")} required disabled={isProcessing} autoComplete="street-address"
             className={cn('w-full transition-all', !clientInfo.address && 'border-orange-300 bg-orange-50/50 focus:border-primary')}
           />

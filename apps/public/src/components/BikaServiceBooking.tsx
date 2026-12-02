@@ -1,3 +1,4 @@
+import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -516,6 +517,23 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                 )}
               </div>
 
+              {/* Address */}
+              <div className="space-y-2">
+                <Label htmlFor="address" className="flex items-center gap-2">
+                  Adresse complète *
+                </Label>
+                <AddressAutocomplete showIcon={false}
+                  id="address"
+                  value={address}
+                  onChange={(value) => {setAddress(value);setPostalCode("");}}
+                  onSelect={selection=>setPostalCode(selection.postcode)}
+                  placeholder="Ex: 15 rue de la Paix, 75001 Paris"
+                />
+                {errors.address && (
+                  <p className="text-sm text-destructive">{errors.address}</p>
+                )}
+              </div>
+
               {/* Code postal + zone check */}
               <div className="space-y-2">
                 <Label htmlFor="postalCode" className="flex items-center gap-2">
@@ -534,21 +552,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                 </div>
               </div>
 
-              {/* Address */}
-              <div className="space-y-2">
-                <Label htmlFor="address" className="flex items-center gap-2">
-                  Adresse complète *
-                </Label>
-                <Input
-                  id="address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Ex: 15 rue de la Paix, 75001 Paris"
-                />
-                {errors.address && (
-                  <p className="text-sm text-destructive">{errors.address}</p>
-                )}
-              </div>
+
 
               {/* Notes */}
               <div className="space-y-2">
