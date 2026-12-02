@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -202,6 +203,7 @@ const AdminReservations = () => {
     <div className="space-y-6 p-4 sm:p-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold">Réservations</h1>
+        {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && <Link to="/modern-admin/programmes" className="text-primary underline">Gérer les programmes Bikawô</Link>}
         <p className="text-muted-foreground text-sm sm:text-base">Gestion complète des réservations de services</p>
       </div>
 

@@ -37,6 +37,10 @@ serve(async (req) => {
       avanceImmediateActive = false,
     } = await req.json();
 
+    if (metadata && Object.hasOwn(metadata, "family_program_id")) {
+      throw new Error("Utilisez le parcours de règlement des packages");
+    }
+
     const MIN_AMOUNT = 0.50;  // 50 centimes minimum Stripe
     const MAX_AMOUNT = 10000; // 10 000€ maximum raisonnable
 

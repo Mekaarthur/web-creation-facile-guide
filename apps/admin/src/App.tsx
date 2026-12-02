@@ -27,6 +27,7 @@ const AdminBinomes = lazy(() => import("@/pages/admin/Binomes"));
 const AdminOnboarding = lazy(() => import("@/pages/admin/Onboarding"));
 const AdminMatching = lazy(() => import("@/pages/admin/Matching"));
 const AdminMissions = lazy(() => import("@/pages/admin/Missions"));
+const FamilyPrograms = lazy(() => import("@/pages/admin/FamilyPrograms"));
 const AdminReservations = lazy(() => import("@/pages/admin/Reservations"));
 const AdminPayments = lazy(() => import("@/pages/admin/Payments"));
 const AdminInvoices = lazy(() => import("@/pages/admin/Invoices"));
@@ -110,6 +111,7 @@ export default function App() {
                   <Route path="matching" element={<AdminMatching />} />
                   <Route path="missions" element={<AdminMissions />} />
                   <Route path="reservations" element={<AdminReservations />} />
+                  {import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === "true" && <Route path="programmes" element={<FamilyPrograms />} />}
                   <Route path="payments" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminPayments /></AOBlockedRoute>} />
                   <Route path="paiements" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminPayments /></AOBlockedRoute>} />
                   <Route path="invoices" element={<AOBlockedRoute alsoBlockSC alsoBlockMO><AdminInvoices /></AOBlockedRoute>} />
