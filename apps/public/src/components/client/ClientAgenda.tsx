@@ -27,9 +27,9 @@ function useAgenda(clientId:string) {
   const packageItems:AgendaItem[]=programs.flatMap(program=>program.family_program_visits.map(visit=>{
     const start=new Date(visit.starts_at),end=new Date(visit.ends_at);
     return {id:visit.id,day:parisDay(start),time:timeFormat.format(start),end:timeFormat.format(end),
-      title:packageServices[visit.service_code],type:"Package",provider:contacts.find(c=>c.visit_id===visit.id)?.provider_name??"Intervenant à confirmer",
+      title:packageServices[visit.service_code]??"Intervention package",type:"Package",provider:contacts.find(c=>c.visit_id===visit.id)?.provider_name??"Intervenant à confirmer",
       status:visit.status==="cancelled"?"Annulée":visit.status==="completed"?"Terminée":familyProgramStatus(program),
-      cancelled:visit.status==="cancelled"||program.status==="cancelled",completed:visit.status==="completed"};
+      cancelled:visit.status==="cancelled"||["cancelled","refund_required"].includes(program.status)||!!program.full_refund_status,completed:visit.status==="completed"};
   }));
   return {items:[...unitItems,...packageItems].sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)),programs,
     loading:bookings.isLoading||(familyProgramsEnabled&&family.isLoading),
@@ -49,25 +49,21 @@ export function ClientOverview({clientId}:{clientId:string}) {
   const today=parisDay(new Date());
   const now=timeFormat.format(new Date());
   const future=items.filter(item=>!item.cancelled&&!item.completed&&item.status!=="Paiement attendu"&&(item.day>today||(item.day===today&&item.end>=now)));
-  const active=programs.filter(p=>["assigning","covered","confirmed"].includes(p.status)).length;
-  const pending=programs.filter(p=>["awaiting_payment","covered"].includes(p.status)).length;
+  const active=programs.filter(p=>!!p.paid_at&&!p.full_refund_status&&["assigning","covered","confirmed"].includes(p.status)).length;
+  const pending=programs.filter(p=>!p.paid_at&&["awaiting_payment","covered"].includes(p.status)).length;
   const next=future.slice(0,4);
   return <div className="space-y-5">
+    <section className={card}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Prochains créneaux prévus</h2><Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" to="/espace-personnel?tab=calendrier">Voir le calendrier <ArrowRight className="h-4 w-4"/></Link></div>
+      {loading?<p role="status" className="text-sm text-muted-foreground">Chargement du planning…</p>:error?<p role="alert" className="text-sm">Planning momentanément indisponible. <button className="text-primary underline" onClick={refresh}>Réessayer</button></p>:next.length?<ul>{next.map(item=><AgendaRow key={item.id} item={item}/>)}</ul>:<p className="text-sm text-muted-foreground">Aucune intervention à venir. Vos créneaux apparaîtront ici après réservation.</p>}
+    </section>
     <div className="grid gap-3 sm:grid-cols-3">
       {[
-        {icon:CalendarDays,label:"Interventions à venir",value:future.length,href:"calendrier"},
+        {icon:CalendarDays,label:"Créneaux à venir",value:future.length,href:"calendrier"},
         {icon:Package,label:"Packages actifs",value:active,href:"reservations"},
         {icon:CreditCard,label:"Packages à régler",value:pending,href:"paiements"},
       ].filter(item=>familyProgramsEnabled||item.href==="calendrier").map(({icon:Icon,label,value,href})=><Link key={label} className={card+" hover:border-primary/40"} to={`/espace-personnel?tab=${href}`}><Icon className="mb-3 h-5 w-5 text-primary"/><p className="text-3xl font-bold">{loading||error?"—":value}</p><p className="mt-2 text-sm text-muted-foreground">{label}</p></Link>)}
     </div>
-    <section className={card}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Prochaines interventions</h2><Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" to="/espace-personnel?tab=calendrier">Voir le calendrier <ArrowRight className="h-4 w-4"/></Link></div>
-      {loading?<p role="status" className="text-sm text-muted-foreground">Chargement du planning…</p>:error?<p role="alert" className="text-sm">Planning momentanément indisponible. <button className="text-primary underline" onClick={refresh}>Réessayer</button></p>:next.length?<ul>{next.map(item=><AgendaRow key={item.id} item={item}/>)}</ul>:<p className="text-sm text-muted-foreground">Aucune intervention à venir.</p>}
-    </section>
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary/5 p-5 sm:p-6">
-      <div><h2 className="text-lg font-bold">Besoin d’aide au quotidien ?</h2><p className="mt-1 text-sm text-muted-foreground">Composez votre prochain programme ou réservez une prestation ponctuelle.</p></div>
-      <div className="flex flex-wrap gap-2"><Link to="/packages" className={action}>Découvrir les packages</Link><Link to="/services" className="inline-flex min-h-11 items-center rounded-xl border bg-background px-5 py-3 text-sm font-semibold hover:border-primary">Réserver à l’unité</Link></div>
-    </section>
   </div>;
 }
 export function ClientCalendar({clientId}:{clientId:string}) {

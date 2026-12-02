@@ -97,7 +97,7 @@ export default function FamilyProgramList({clientId,view="programs"}:{clientId:s
           <div><h3 className="text-lg font-bold">{offerName(program)}</h3><span className="mt-1 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{familyProgramStatus(program)}</span></div>
           {(view==="programs"||view==="payments")&&<p className="text-lg font-bold">{euros.format(program.total_cents/100)}</p>}
         </div>
-        {(view==="programs"||view==="payments")&&(program.status==="covered"||program.status==="awaiting_payment")&&
+        {(view==="programs"||view==="payments")&&!program.paid_at&&(program.status==="covered"||program.status==="awaiting_payment")&&
           <button className={button+" mt-4"} disabled={busy} onClick={()=>void pay(program.id)}><CreditCard className="h-4 w-4"/>{program.pay_before_assignment?"Payer en ligne":"Régler en mode test"}</button>}
         {view==="payments"&&<p className="mt-3 text-sm text-muted-foreground">{program.full_refund_status==="succeeded"?"Le remboursement intégral a été confirmé par Stripe.":program.paid_at?"Encaissement enregistré.": "Aucun encaissement confirmé."}</p>}
         {view==="programs"&&<>
