@@ -49,7 +49,7 @@ const ModernInvoiceManagement = () => {
   const [yearFilter, setYearFilter] = useState('all');
 
   // Charger les factures avec React Query
-  const { data: invoices = [], isLoading, refetch } = useQuery({
+  const { data: invoices = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['invoices', user?.id],
     queryFn: async (): Promise<Invoice[]> => {
       if (!user) return [];
@@ -133,21 +133,7 @@ const ModernInvoiceManagement = () => {
     return configs[status as keyof typeof configs] || configs.pending;
   };
 
-  const downloadInvoice = async (invoice: Invoice) => {
-    try {
-      // Simuler le téléchargement (à implémenter avec la génération PDF réelle)
-      toast({
-        title: "Téléchargement commencé",
-        description: `Facture ${invoice.invoice_number} en cours de téléchargement`,
-      });
-    } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de télécharger la facture",
-        variant: "destructive",
-      });
-    }
-  };
+  if(isError) return <div role="alert" className="rounded-xl border bg-card p-4">Factures temporairement indisponibles. <button className="text-primary underline" onClick={()=>void refetch()}>Réessayer</button></div>;
 
   if (isLoading) {
     return (
@@ -344,31 +330,7 @@ const ModernInvoiceManagement = () => {
                         {invoice.amount.toFixed(2)}€
                       </div>
                       
-                      <div className="text-xs text-muted-foreground">
-                        Économie crédit impôt: {(invoice.amount * 0.5).toFixed(2)}€
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="hover:bg-primary/5">
-                          <Eye className="w-4 h-4 mr-1" />
-                          Voir
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => downloadInvoice(invoice)}
-                          className="hover:bg-primary/5"
-                        >
-                          <Download className="w-4 h-4 mr-1" />
-                          PDF
-                        </Button>
-                        {invoice.status === 'pending' && (
-                          <Button size="sm" className="bg-green-600 hover:bg-green-700">
-                            <CreditCard className="w-4 h-4 mr-1" />
-                            Payer
-                          </Button>
-                        )}
-                      </div>
+                      <p className="text-xs text-muted-foreground">PDF officiel non disponible depuis cette rubrique. Pour toute demande de facture, contactez Bikawô.</p>
                     </div>
                   </div>
                 </CardContent>
@@ -379,7 +341,7 @@ const ModernInvoiceManagement = () => {
       )}
 
       {/* Section crédit d'impôt */}
-      <p className="text-sm text-muted-foreground">Retrouvez vos attestations et les informations relatives au crédit d’impôt annuel dans la rubrique Mes attestations.</p>
+      <p className="text-sm text-muted-foreground">Retrouvez vos attestations et les informations relatives au crédit d’impôt annuel dans la rubrique Paiements et documents → Attestations.</p>
     </div>
   );
 };
