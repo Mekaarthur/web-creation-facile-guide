@@ -29,16 +29,20 @@ async function fetchPayouts(): Promise<ProviderPayout[]> {
     .from("financial_transactions")
     .select(`
       *,
-      provider:providers(id, business_name, stripe_account_id, stripe_onboarding_complete, payout_frequency, profiles(first_name, last_name))
+      provider:providers(id, business_name, stripe_account_id, stripe_onboarding_complete, payout_frequency, profiles(first_name, last_name)),
+      booking:bookings!inner(status,provider_id)
     `)
     .in("payment_status", ["client_paid", "paid", "completed", "ready_for_payout", "needs_stripe_setup"])
-    .is("provider_paid_at", null);
+    .is("provider_paid_at", null)
+    .not("client_paid_at", "is", null)
+    .eq("booking.status", "completed");
 
   if (error) throw error;
 
   const grouped: Record<string, ProviderPayout> = {};
   data?.forEach((t: any) => {
     const pid = t.provider_id;
+    if (!pid || pid !== t.booking?.provider_id) return;
     if (!grouped[pid]) {
       const provider = t.provider;
       grouped[pid] = {
@@ -84,7 +88,8 @@ export const ProviderPayoutsTab = () => {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      toast.success(`${data.successCount} paiement(s) envoyé(s) via Stripe - ${data.totalAmount?.toFixed(2)}€`);
+      if (data.failCount > 0) toast.error(`${data.successCount} virement(s) envoyé(s), ${data.failCount} à vérifier.`);
+      else toast.success(`${data.successCount} paiement(s) envoyé(s) via Stripe - ${data.totalAmount?.toFixed(2)}€`);
       invalidate();
     } catch (error: any) {
       toast.error(error.message || "Erreur lors du transfert");
@@ -94,14 +99,18 @@ export const ProviderPayoutsTab = () => {
   };
 
   const handleMarkAllManualPaid = async (payout: ProviderPayout) => {
+    if (!window.confirm("Confirmez que les virements ont déjà été effectués hors Stripe.")) return;
     setProcessing(payout.provider_id);
     try {
+      let success = 0;
       for (const t of payout.transactions) {
-        await supabase.functions.invoke("transfer-provider-payment", {
+        const { data, error } = await supabase.functions.invoke("transfer-provider-payment", {
           body: { action: "mark_manual_paid", transactionId: t.id },
         });
+        if (!error && data?.success) success++;
       }
-      toast.success(`${payout.transaction_count} transaction(s) marquée(s) payées manuellement`);
+      if (success === payout.transaction_count) toast.success(`${success} transaction(s) marquée(s) payées manuellement`);
+      else toast.error(`${success} transaction(s) enregistrée(s), ${payout.transaction_count-success} à vérifier.`);
       invalidate();
     } catch (error: any) {
       toast.error(error.message || "Erreur");

@@ -58,7 +58,6 @@ const ServicePageRouter = lazy(() => import("./pages/ServicePageRouter"));
 
 // Booking & Payment - lazy loaded
 const CartPage = lazy(() => import("./pages/Cart"));
-const Payment = lazy(() => import("./pages/Payment"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
 const Reservation = lazy(() => import("./pages/Reservation"));
@@ -172,7 +171,7 @@ const App = () => (
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/reservation" element={<Reservation />} />
                 <Route path="/reservation-confirmee" element={<ReservationConfirmee />} />
-                <Route path="/payment" element={<Payment />} />
+                <Route path="/payment" element={<Navigate to="/panier" replace />} />
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/payment-canceled" element={<PaymentCanceled />} />
                 <Route path="/devis-confirme" element={<DevisConfirme />} />

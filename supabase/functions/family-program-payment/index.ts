@@ -40,7 +40,11 @@ serve(async (req) => {
       prepaid ? "request_prepaid_family_checkout" : "request_family_package_checkout",
       {p_program:program.id,p_client:user.id},
     );
-    if (checkoutError) return reply({error:"Le programme n’est plus disponible pour le règlement"},409);
+    if (checkoutError) {
+      const message = checkoutError.message.startsWith("Aucune disponibilité compatible")
+        ? checkoutError.message : "Le programme n’est plus disponible pour le règlement";
+      return reply({error:message},409);
+    }
     const expiresAt = prepaid ? Math.floor(Date.parse(prepaidExpiry)/1000) : Math.floor(coveredAt/1000)+7200;
     if (!Number.isFinite(expiresAt)) return reply({error:"Échéance de règlement indisponible"},503);
     const returnUrl = new URL("/espace-personnel",baseUrl).toString();

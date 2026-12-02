@@ -62,7 +62,12 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
           body: { programId },
         });
         if (paymentError || !data?.url) {
-          setError("Impossible d’ouvrir Stripe. Réessayez ou retrouvez votre réservation dans votre espace client.");
+          let message = "Impossible d’ouvrir Stripe. Réessayez ou retrouvez votre réservation dans votre espace client.";
+          if (paymentError && "context" in paymentError && paymentError.context instanceof Response) {
+            const response = await paymentError.context.json().catch(() => null);
+            if (typeof response?.error === "string") message = response.error;
+          }
+          setError(message);
           return;
         }
         window.location.assign(data.url);
@@ -82,7 +87,7 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
 
   return <form className="space-y-4 rounded-xl border p-4" onSubmit={(event) => void submit(event)}>
     <h2 className="text-xl font-semibold">Choisir mes créneaux</h2>
-    <p className="text-sm text-muted-foreground">Indiquez vos créneaux souhaités, en heure de Paris. Bikawô vérifie leur faisabilité {prepaid ? "après paiement" : "après votre validation"}.</p>
+    <p className="text-sm text-muted-foreground">Indiquez vos créneaux souhaités, en heure de Paris. {prepaid ? "Bikawô vérifie la couverture avant le paiement, puis confirme les intervenants après encaissement." : "Bikawô vérifie leur faisabilité après votre validation."}</p>
     <fieldset disabled={busy} className="grid gap-3">
       {visits.map((visit) => <label key={visit.key} className="flex flex-wrap items-center justify-between gap-2">
         {packageServices[visit.service_code]} · {visit.hours} h

@@ -122,15 +122,9 @@ serve(async (req) => {
     }
 
     if (action === "mark_manual_paid") {
-      // Mark as manually paid (bank transfer)
-      const { error } = await supabaseClient
-        .from("financial_transactions")
-        .update({
-          payment_status: "provider_paid",
-          provider_paid_at: new Date().toISOString(),
-          paid_via: "manual",
-        })
-        .eq("id", transactionId);
+      const { error } = await supabaseClient.rpc("claim_provider_payout", {
+        p_transaction: transactionId, p_manual: true,
+      });
 
       if (error) throw error;
 
@@ -162,8 +156,16 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
     return { success: false, error: "Transaction not found" };
   }
 
-  if (transaction.payment_status === "provider_paid") {
+  if (transaction.payment_status === "provider_paid" || transaction.provider_paid_at) {
     return { success: false, error: "Already paid" };
+  }
+
+  const { data: mission, error: missionError } = await supabase.from("bookings")
+    .select("status,provider_id").eq("id", transaction.booking_id).maybeSingle();
+  if (missionError || mission?.status !== "completed" || !mission.provider_id ||
+      mission.provider_id !== transaction.provider_id || !transaction.client_paid_at ||
+      !["client_paid","paid","completed","ready_for_payout","needs_stripe_setup"].includes(transaction.payment_status)) {
+    return { success: false, error: "Mission non payable" };
   }
 
   const provider = (transaction as any).provider;
@@ -191,6 +193,8 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
       .from('financial_transactions')
       .update({ payment_status: 'needs_stripe_setup' })
       .eq('id', transactionId)
+      .is('provider_paid_at', null)
+      .is('payout_started_at', null)
       .catch(() => {});
 
     return {
@@ -199,7 +203,14 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
     };
   }
 
-  const amountInCents = Math.round(transaction.provider_payment * 100);
+  const { data: claim, error: claimError } = await supabase.rpc("claim_provider_payout", {
+    p_transaction: transactionId, p_manual: false,
+  });
+  if (claimError) return { success: false, error: claimError.message };
+
+  if (claim?.provider_id !== provider.id) return { success: false, error: "Prestataire modifié, virement à vérifier" };
+  const amountInCents = Math.round(Number(claim.amount) * 100);
+  if (!Number.isSafeInteger(amountInCents) || amountInCents<=0) throw new Error("Montant invalide");
 
   // Create transfer to connected account
   const transfer = await stripe.transfers.create({
@@ -212,19 +223,14 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
       booking_id: transaction.booking_id,
       provider_id: provider.id,
     },
-  });
+  }, { idempotencyKey: `bikawo-provider-payout-${transactionId}` });
 
   console.log("Transfer created:", transfer.id);
 
-  // Update transaction
-  await supabase
-    .from("financial_transactions")
-    .update({
-      payment_status: "provider_paid",
-      provider_paid_at: new Date().toISOString(),
-      paid_via: "stripe_connect",
-    })
-    .eq("id", transactionId);
+  const { error: finishError } = await supabase.rpc("finish_provider_payout", {
+    p_transaction: transactionId, p_transfer: transfer.id,
+  });
+  if (finishError) throw finishError;
 
   // Email prestataire — best-effort, non-bloquant (R15)
   try {
@@ -261,8 +267,8 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
                 ?? (bookingDetails?.start_time && bookingDetails?.end_time
                     ? `${bookingDetails.start_time}–${bookingDetails.end_time}`
                     : 'N/A'),
-              grossAmount:  (transaction as any).total_amount ?? transaction.provider_payment,
-              netAmount:    transaction.provider_payment,
+              grossAmount:  amountInCents / 100,
+              netAmount:    amountInCents / 100,
               paymentDate:  new Date().toLocaleDateString('fr-FR'),
               invoiceLink:  null,
             },
@@ -278,7 +284,7 @@ async function processTransfer(stripe: any, supabase: any, transactionId: string
   return {
     success: true,
     transferId: transfer.id,
-    amount: transaction.provider_payment,
+    amount: amountInCents / 100,
     provider: provider.business_name,
   };
 }

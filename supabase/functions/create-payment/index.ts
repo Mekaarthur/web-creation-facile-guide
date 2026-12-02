@@ -1,12 +1,7 @@
 ﻿import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import {
-  PRICING,
-  calculateMissionSplit,
-  loadDynamicPricing,
-  type ServiceType,
-} from "../_shared/pricing.ts";
+import { individualCatalogue } from "../_shared/individual-catalogue.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { calculateWorkingHours, MIN_DELAY_HOURS, URGENT_THRESHOLD_HOURS, NIGHT_SERVICE_SLUGS } from "../_shared/workingHours.ts";
 
@@ -25,14 +20,8 @@ serve(async (req) => {
 
     const {
       amount,
-      bookingId,
-      description,
-      serviceName,
       metadata,
       guestEmail,
-      // Nouveaux paramètres pour le calcul du split
-      serviceType,
-      hours,
       avanceImmediateActive = false,
     } = await req.json();
 
@@ -55,71 +44,79 @@ serve(async (req) => {
     const MIN_AMOUNT = 0.50;  // 50 centimes minimum Stripe
     const MAX_AMOUNT = 10000; // 10 000€ maximum raisonnable
 
-    if (!amount || typeof amount !== "number") {
+    if (!Number.isFinite(amount) || typeof amount !== "number") {
       throw new Error("Valid amount is required");
     }
     if (amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
       throw new Error(`Amount must be between ${MIN_AMOUNT}€ and ${MAX_AMOUNT}€`);
     }
     // Reject more than 2 decimal places to avoid rounding issues
-    if (Math.round(amount * 100) !== amount * 100) {
+    if (Math.abs(Math.round(amount * 100) - amount * 100) > 1e-8) {
       throw new Error("Amount must have at most 2 decimal places");
     }
 
-    // R-SEL-06 final: validation serveur du délai minimum (couche de sécurité, miroir du frontend)
-    let isUrgent = false;
-    if (metadata?.services) {
-      let parsedServices: any[];
-      try {
-        parsedServices = JSON.parse(metadata.services);
-      } catch {
-        throw new Error("Format de service invalide");
-      }
-      const now = new Date();
-      for (const s of parsedServices) {
-        if (!s.d || !s.t) continue;
-        const serviceDateTime = new Date(`${s.d}T${s.t}`);
-        const isNightService = s.sl && NIGHT_SERVICE_SLUGS.includes(s.sl);
-        const workingHours = calculateWorkingHours(now, serviceDateTime);
-        if (!isNightService && workingHours < MIN_DELAY_HOURS) {
-          return new Response(
-            JSON.stringify({ error: "Ce créneau n'est plus disponible." }),
-            { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
-          );
-        }
-        if (isNightService || workingHours < URGENT_THRESHOLD_HOURS) {
-          isUrgent = true;
-        }
-      }
-    }
-
-    // Charger les prix dynamiques depuis financial_rules (fallback sur PRICING)
+    // Only a structured cart can create a new individual checkout.
     const serviceRoleClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-    const dynamicPricing = await loadDynamicPricing(serviceRoleClient);
-
-    // Calcul du split si serviceType + hours fournis
-    let splitData: Record<string, string> = {};
-    const knownType = serviceType && (serviceType in PRICING || (dynamicPricing && serviceType in dynamicPricing));
-    if (serviceType && hours && knownType) {
-      const override = dynamicPricing?.[serviceType];
-      const split = calculateMissionSplit(serviceType as ServiceType, hours, override?.client, override?.provider);
-
-      splitData = {
-        service_type:      serviceType,
-        hours:             String(hours),
-        total_amount:      String(split.totalAmount),
-        provider_amount:   String(split.providerAmount),
-        stripe_commission: String(split.stripeComm),
-        bikawo_net:        String(split.bikawoNet),
-        avance_immediate:  "false",
-        urssaf_amount:     "0",
-      };
-
-      logStep("Split calculé", splitData);
+    let parsedServices: any[];
+    try {
+      parsedServices = JSON.parse(metadata?.services ?? "null");
+    } catch {
+      throw new Error("Panier invalide. Recomposez votre réservation.");
     }
+    if (!Array.isArray(parsedServices) || !parsedServices.length || parsedServices.length > 32) {
+      throw new Error("Veuillez réserver depuis le catalogue Bikawô.");
+    }
+    const slugs = [...new Set(parsedServices.map(s => s?.sl).filter(s => typeof s === "string"))];
+    const { data: prices, error: priceError } = await serviceRoleClient
+      .from("service_pricing").select("service_slug,client_price,is_active").in("service_slug", slugs);
+    if (priceError) throw new Error("La grille tarifaire est momentanément indisponible.");
+
+    let totalCents = 0;
+    let isUrgent = false;
+    const now = new Date();
+    const lines = parsedServices.map(s => {
+      const key = `${s?.c}/${s?.sl}`;
+      if (!Object.hasOwn(individualCatalogue, key)) throw new Error("Prestation non reconnue.");
+      const service = individualCatalogue[key];
+      const override = prices?.find(row => row.service_slug === s.sl);
+      const rate = override ? Math.round(Number(override.client_price) * 100) : service.priceCents;
+      if (override?.is_active === false || service.priceCents <= 0 || !Number.isSafeInteger(rate) || rate <= 0) {
+        throw new Error("Cette prestation nécessite une confirmation de Bikawô.");
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s.d ?? "") ||
+          !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.t ?? "") ||
+          !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.et ?? "")) {
+        throw new Error("Créneau invalide.");
+      }
+      const minute = (time: string) => Number(time.slice(0,2)) * 60 + Number(time.slice(3,5));
+      let duration = minute(s.et) - minute(s.t);
+      if (s.sl === "gardes-de-nuit-urgence" && duration <= 0) duration += 1440;
+      if (duration <= 0 || duration > 1440) throw new Error("Durée invalide.");
+      const hours = service.forfait ? 1 : (duration > 240 ? duration - 30 : duration) / 60;
+      if (!Number.isFinite(Number(s.q)) || !Number.isFinite(Number(s.h)) ||
+          Math.abs(Number(s.q) - hours) > 1e-8 || Math.abs(Number(s.h) - hours) > 1e-8 ||
+          Math.round(Number(s.p) * 100) !== rate) {
+        throw new Error("Le tarif ou la durée a changé. Actualisez votre panier.");
+      }
+      const serviceDateTime = new Date(`${s.d}T${s.t}`);
+      if (!Number.isFinite(serviceDateTime.getTime()) || serviceDateTime<=now ||
+          serviceDateTime.getTime()-now.getTime()>366*86400_000) throw new Error("Date de réservation invalide.");
+      const isNight = NIGHT_SERVICE_SLUGS.includes(s.sl);
+      const workingHours = calculateWorkingHours(now, serviceDateTime);
+      if (!isNight && workingHours < MIN_DELAY_HOURS) throw new Error("Ce créneau n’est plus disponible.");
+      if (isNight || workingHours < URGENT_THRESHOLD_HOURS) isUrgent = true;
+      totalCents += Math.round(rate * hours);
+      return { n:service.name,c:s.c,p:rate/100,q:hours,d:s.d,t:s.t,et:s.et,h:hours,
+        fc:service.financialCategory,ue:service.eligible ? 1 : 0,sl:s.sl };
+    });
+    if (!Number.isSafeInteger(totalCents) || totalCents !== Math.round(amount*100)) {
+      throw new Error("Le prix du panier a changé. Vérifiez votre réservation.");
+    }
+    const serializedServices = JSON.stringify(lines);
+    if (serializedServices.length > 500) throw new Error("Ce panier est trop long. Réservez les prestations en plusieurs fois.");
 
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -183,19 +180,29 @@ serve(async (req) => {
       }
     }
 
-    // Montant intégral demandé par le parcours de paiement.
-    const chargedAmount = Math.round(amount * 100); // en centimes
-
+    const chargedAmount = totalCents;
+    const safeMeta = (key: string) => typeof metadata?.[key] === "string" ? metadata[key].slice(0,490) : "";
     const sessionMetadata: Record<string, string> = {
-      booking_id:   bookingId  || "",
-      user_id:      user?.id   || "guest",
-      service_name: serviceName || "Service Bikawo",
-      amount:       String(amount),
-      ...splitData,
-      ...(metadata || {}),
+      user_id: user?.id || "guest",
+      service_name: lines.map(line => line.n).join(", ").slice(0,490),
+      amount: String(chargedAmount/100),
+      services: serializedServices,
+      client_name: safeMeta("client_name"),
+      client_email: resolvedEmail,
+      client_phone: safeMeta("client_phone"),
+      address: safeMeta("address"),
+      preferredDate: lines[0].d,
+      preferredTime: lines[0].t,
+      notes: safeMeta("notes"),
+      urssafEnabled: "false",
+      totalAmount: String(chargedAmount/100),
+      clientAmount: String(chargedAmount/100),
+      stateAmount: "0",
       is_urgent: isUrgent ? "1" : "0",
     };
 
+    const origin = req.headers.get("origin");
+    const returnOrigin = origin === "https://www.bikawo.com" ? origin : "https://bikawo.com";
     const baseParams: any = {
       payment_method_types: ["card"],
       line_items: [
@@ -203,8 +210,8 @@ serve(async (req) => {
           price_data: {
             currency: "eur",
             product_data: {
-              name:        serviceName  || "Service Bikawo",
-              description: description || "Paiement pour service Bikawo",
+              name:        "Réservation Bikawô",
+              description: "Prestations sélectionnées",
             },
             unit_amount: chargedAmount,
           },
@@ -212,8 +219,8 @@ serve(async (req) => {
         },
       ],
       mode: "payment",
-      success_url: `${req.headers.get("origin") ?? "https://bikawo.com"}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url:  `${req.headers.get("origin") ?? "https://bikawo.com"}/payment-canceled`,
+      success_url: `${returnOrigin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url:  `${returnOrigin}/payment-canceled`,
       metadata: sessionMetadata,
       payment_intent_data: { metadata: sessionMetadata },
     };

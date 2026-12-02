@@ -237,6 +237,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
       serviceCategory: service.category as any,
       packageTitle: packageTitle,
       price: service.price,
+      isForfait: service.isForfait,
       quantity: getBillableHours(), // R-SEL-07: heures facturables (−0.5h si > 4h)
       timeSlot: {
         date: date!,
