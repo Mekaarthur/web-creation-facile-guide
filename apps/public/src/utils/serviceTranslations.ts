@@ -115,16 +115,15 @@ export const serviceTranslations: ServiceTranslations = {
           'Organization tips',
         ],
       },
+      'menage-domicile': {
+        title: 'Home cleaning',
+        description: 'Routine home cleaning and dishes.',
+        options: ['Floor and surface cleaning', 'Room upkeep', 'Dishes'],
+      },
       'repassage-vetements': {
-        title: 'Cleaning, dishes and ironing',
-        description: 'Complete home cleaning, dishes and careful ironing of your clothes.',
-        options: [
-          'Cleaning and housekeeping',
-          'Dishes',
-          'Ironing all types of clothes',
-          'Folding and storage',
-          'Delicate fabric care',
-        ],
+        title: 'Ironing',
+        description: 'Careful ironing, folding and putting away clothes.',
+        options: ['Ironing clothes (excluding delicate fabrics)', 'Folding and storage'],
       },
       'batch-cooking': {
         title: 'Batch cooking',
