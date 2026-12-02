@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { profileService } from "@/services/profileService";
 import { bookingService } from "@/services/bookingService";
-import { getBookingValidation, NIGHT_SERVICE_SLUGS } from "@/utils/workingHours";
+import { bookingCalendarDay, getBookingValidation, NIGHT_SERVICE_SLUGS } from "@/utils/workingHours";
 import { cn } from "@/lib/utils";
 import { CheckoutClientInfoCard, type ClientInfo } from "@/components/checkout/CheckoutClientInfoCard";
 import { UrssafSection } from "@/components/checkout/UrssafSection";
@@ -137,7 +137,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
         const conflict = await bookingService.hasConflictingBooking({
           userId: user?.id,
           email: !user?.id ? clientInfo.email : undefined,
-          bookingDate: new Date(item.timeSlot.date).toISOString().split('T')[0],
+          bookingDate: bookingCalendarDay(new Date(item.timeSlot.date)),
           startTime: item.timeSlot.startTime,
           endTime: item.timeSlot.endTime,
         });
@@ -170,7 +170,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
         financialCategory: item.financialCategory,
         urssaf_eligible: item.urssaf_eligible,
         slug: item.slug,
-        customBooking: { date: new Date(item.timeSlot.date).toISOString().split('T')[0], startTime: item.timeSlot.startTime, endTime: item.timeSlot.endTime, hours: item.quantity, notes: item.notes },
+        customBooking: { date: bookingCalendarDay(new Date(item.timeSlot.date)), startTime: item.timeSlot.startTime, endTime: item.timeSlot.endTime, hours: item.quantity, notes: item.notes },
       }));
 
       // R-SEL-06 final: créneau < 10h ouvrées (ou service nuit/urgence) → alerte admin priorité
@@ -195,7 +195,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
             client_name: cap(`${clientInfo.firstName} ${clientInfo.lastName}`),
             client_email: cap(clientInfo.email), client_phone: cap(clientInfo.phone || ''),
             address: cap(clientInfo.address || ''),
-            preferredDate: cartItems[0]?.timeSlot?.date ? new Date(cartItems[0].timeSlot.date).toISOString().split('T')[0] : '',
+            preferredDate: cartItems[0]?.timeSlot?.date ? bookingCalendarDay(new Date(cartItems[0].timeSlot.date)) : '',
             preferredTime: cartItems[0]?.timeSlot?.startTime || '',
             notes: cap(cartItems.map(item => item.notes).filter(Boolean).join('; ')),
             urssafEnabled: 'false', totalAmount: totalAmount.toString(),

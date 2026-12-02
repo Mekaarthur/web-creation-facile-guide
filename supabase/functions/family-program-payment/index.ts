@@ -41,7 +41,7 @@ serve(async (req) => {
       {p_program:program.id,p_client:user.id},
     );
     if (checkoutError) {
-      const message = checkoutError.message.startsWith("Aucune disponibilité compatible")
+      const message = ["Réservez au moins 12 heures ouvrées","Une prestation est expirée ou indisponible","Le règlement n’est plus disponible"].some(prefix=>checkoutError.message.startsWith(prefix))
         ? checkoutError.message : "Le programme n’est plus disponible pour le règlement";
       return reply({error:message},409);
     }
