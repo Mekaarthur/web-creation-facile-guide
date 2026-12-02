@@ -1,3 +1,4 @@
+import SapDocumentPreparation from "./SapDocumentPreparation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,6 +47,7 @@ const AdminInvoices = () => {
 
   return (
     <div className="space-y-6">
+      <SapDocumentPreparation />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <FileText className="h-6 w-6 text-primary" />
