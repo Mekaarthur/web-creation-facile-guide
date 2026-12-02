@@ -1,245 +1,36 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import {
-  CheckCircle, Clock, Send, Download, Loader2,
-  BanknoteIcon, CreditCard, AlertCircle, RefreshCw
-} from "lucide-react";
-import { toast } from "sonner";
-
-interface ProviderPayout {
-  provider_id: string;
-  provider_name: string;
-  stripe_connected: boolean;
-  payout_frequency: string;
-  total_due: number;
-  transaction_count: number;
-  ready_count: number;
-  blocked_count: number;
-  transactions: any[];
+import {useState} from "react";
+import {useQuery,useQueryClient} from "@tanstack/react-query";
+import {supabase} from "@/integrations/supabase/client";
+import {Button} from "@/components/ui/button";
+import {Card,CardContent,CardHeader,CardTitle} from "@/components/ui/card";
+const db=supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+type Candidate={provider_id:string;name:string;amount_cents:number;line_count:number;individual_count:number;package_count:number};
+type Batch={id:string;provider_id:string;amount_cents:number;status:string;cutoff_at:string;payment_reference:string|null;paid_at:string|null;providers:{business_name:string}|null;provider_weekly_payout_lines:{source:string;source_id:string;amount_cents:number;payment_intent:string}[]};
+const euros=(c:number)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(c/100);
+export function ProviderPayoutsTab(){
+ const qc=useQueryClient();const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [reference,setReference]=useState<Record<string,string>>({});const [amount,setAmount]=useState<Record<string,string>>({});const [verified,setVerified]=useState<Record<string,boolean>>({});
+ const preview=useQuery({queryKey:["weekly-payout-preview"],queryFn:async()=>{const {data,error}=await db.rpc("admin_weekly_payout_preview");if(error)throw error;return (data??[]) as Candidate[];}});
+ const batches=useQuery({queryKey:["weekly-payout-batches"],queryFn:async()=>{const {data,error}=await db.from("provider_weekly_payout_batches").select("id,provider_id,amount_cents,status,cutoff_at,payment_reference,paid_at,providers(business_name),provider_weekly_payout_lines(source,source_id,amount_cents,payment_intent)").order("prepared_at",{ascending:false});if(error)throw error;return (data??[]) as unknown as Batch[];}});
+ const refresh=()=>{void qc.invalidateQueries({queryKey:["weekly-payout-preview"]});void qc.invalidateQueries({queryKey:["weekly-payout-batches"]});void qc.invalidateQueries({queryKey:["admin-finance-dashboard"]});};
+ async function prepare(p:Candidate){
+  if(!window.confirm("Réserver ces lignes dans un lot ? Aucun argent ne sera envoyé."))return;
+  setBusy(true);setMessage("");
+  try{const {error}=await db.rpc("prepare_weekly_provider_payout",{p_provider:p.provider_id,p_expected_cents:p.amount_cents,p_expected_count:p.line_count});if(error)throw error;setMessage("Lot préparé. Vérifiez les paiements et litiges Stripe avant le virement externe.");refresh();}catch(e){setMessage((e as {message?:string}).message||"Impossible de préparer.");}finally{setBusy(false);}
+ }
+ async function confirm(b:Batch){
+  if(!verified[b.id]||!window.confirm("Confirmer uniquement un virement externe déjà effectué ?"))return;
+  setBusy(true);setMessage("");
+  try{const {error}=await db.rpc("confirm_manual_weekly_provider_payout",{p_batch:b.id,p_reference:reference[b.id],p_amount_cents:Math.round(Number(amount[b.id])*100)});if(error)throw error;setMessage("Versement externe enregistré.");refresh();}catch(e){setMessage((e as {message?:string}).message||"Impossible de rapprocher. Ne relancez pas le virement.");}finally{setBusy(false);}
+ }
+ return <section className="space-y-5"><header className="flex flex-wrap justify-between gap-2"><div><h2 className="text-xl font-bold">Versements hebdomadaires</h2><p className="text-sm text-muted-foreground">Missions individuelles et packages des semaines closes (heure de Paris). Aucun transfert automatique.</p></div><Button variant="outline" onClick={refresh}>Actualiser</Button></header>
+ <p className="rounded border bg-muted/30 p-3 text-sm">Préparez le lot, contrôlez les paiements et les éventuels litiges/remboursements dans Stripe, puis réalisez le virement externe. Enregistrez ensuite le montant et sa référence bancaire. Un lot préparé réserve ses lignes ; ne payez jamais deux fois.</p>
+ {message&&<p role="status">{message}</p>}
+ <Card><CardHeader><CardTitle>À préparer</CardTitle></CardHeader><CardContent className="space-y-3">{preview.isLoading?<p>Chargement…</p>:preview.isError?<p role="alert">Récapitulatif indisponible.</p>:!preview.data?.length?<p>Aucun montant éligible pour les semaines closes.</p>:preview.data.map(p=><div key={p.provider_id} className="border rounded p-3 flex flex-wrap items-center justify-between gap-3"><div><strong>{p.name||"Prestataire"}</strong><p>{p.individual_count} individuelle(s) · {p.package_count} package(s) · {euros(p.amount_cents)}</p></div><Button disabled={busy} onClick={()=>void prepare(p)}>Préparer le lot</Button></div>)}</CardContent></Card>
+ <Card><CardHeader><CardTitle>Lots et versements enregistrés</CardTitle></CardHeader><CardContent className="space-y-3">{batches.isLoading?<p>Chargement…</p>:batches.isError?<p role="alert">Lots indisponibles.</p>:!batches.data?.length?<p>Aucun lot enregistré.</p>:batches.data.map(b=><div key={b.id} className="border rounded p-3 space-y-2"><strong>{b.providers?.business_name||b.provider_id} · {euros(b.amount_cents)}</strong><p>{b.status==="paid"?"Versement enregistré":"Préparé — non versé"}</p><p className="text-xs break-all">Référence du lot : {b.id}</p><details><summary className="cursor-pointer">Détail des lignes et références Stripe</summary>{b.provider_weekly_payout_lines?.map(l=><p key={l.source_id} className="text-xs break-all">{l.source} · {euros(l.amount_cents)} · {l.payment_intent} · {l.source_id}</p>)}</details>{b.status==="paid"?<p>Référence bancaire : {b.payment_reference} · {b.paid_at&&new Date(b.paid_at).toLocaleString("fr-FR")}</p>:<>
+ <label className="block">Montant réellement viré (€)<input type="number" min="0" step="0.01" className="block border rounded p-2" value={amount[b.id]||""} onChange={e=>setAmount({...amount,[b.id]:e.target.value})}/></label>
+ <label className="block">Référence bancaire (justificatif à conserver)<input className="block border rounded p-2 w-full" value={reference[b.id]||""} maxLength={200} onChange={e=>setReference({...reference,[b.id]:e.target.value})}/></label>
+ <label className="flex gap-2"><input type="checkbox" checked={!!verified[b.id]} onChange={e=>setVerified({...verified,[b.id]:e.target.checked})}/> J’ai vérifié les encaissements, remboursements, litiges et le virement externe déjà effectué.</label>
+ <Button disabled={busy||!verified[b.id]||Math.round(Number(amount[b.id])*100)!==b.amount_cents||(reference[b.id]||"").trim().length<5} onClick={()=>void confirm(b)}>Enregistrer le versement</Button></>}</div>)}</CardContent></Card>
+ </section>;
 }
-
-const QUERY_KEY = ['admin-provider-payouts'] as const;
-
-async function fetchPayouts(): Promise<ProviderPayout[]> {
-  // Migration 17 is deployed; generated client types predate its new columns.
-  const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
-  const { data, error } = await database
-    .from("financial_transactions")
-    .select(`
-      *,
-      provider:providers(id, business_name, stripe_account_id, stripe_onboarding_complete, payout_frequency, profiles(first_name, last_name)),
-      booking:bookings!inner(status,provider_id)
-    `)
-    .in("payment_status", ["client_paid", "paid", "completed", "ready_for_payout", "needs_stripe_setup"])
-    .is("provider_paid_at", null)
-    .not("client_paid_at", "is", null)
-    .eq("booking.status", "completed")
-    .eq("pricing_review_required", false);
-
-  if (error) throw error;
-
-  const grouped: Record<string, ProviderPayout> = {};
-  data?.forEach((t: any) => {
-    const pid = t.provider_id;
-    if (!pid || pid !== t.booking?.provider_id) return;
-    if (!grouped[pid]) {
-      const provider = t.provider;
-      grouped[pid] = {
-        provider_id: pid,
-        provider_name: provider?.business_name ||
-          `${provider?.profiles?.first_name || ""} ${provider?.profiles?.last_name || ""}`.trim() || "Inconnu",
-        stripe_connected: !!provider?.stripe_account_id && !!provider?.stripe_onboarding_complete,
-        payout_frequency: provider?.payout_frequency || "weekly",
-        total_due: 0,
-        transaction_count: 0,
-        ready_count: 0,
-        blocked_count: 0,
-        transactions: [],
-      };
-    }
-    grouped[pid].total_due += Number(t.provider_payment);
-    grouped[pid].transaction_count++;
-    if (t.payment_status === "ready_for_payout") grouped[pid].ready_count++;
-    if (t.payment_status === "needs_stripe_setup") grouped[pid].blocked_count++;
-    grouped[pid].transactions.push(t);
-  });
-
-  return Object.values(grouped).sort((a, b) => b.total_due - a.total_due);
-}
-
-export const ProviderPayoutsTab = () => {
-  const qc = useQueryClient();
-  const [processing, setProcessing] = useState<string | null>(null);
-
-  const { data: payouts = [], isLoading: loading, refetch } = useQuery<ProviderPayout[]>({
-    queryKey: QUERY_KEY,
-    queryFn: fetchPayouts,
-  });
-
-  const invalidate = () => qc.invalidateQueries({ queryKey: QUERY_KEY });
-
-  const handleStripeTransfer = async (payout: ProviderPayout) => {
-    setProcessing(payout.provider_id);
-    try {
-      const transactionIds = payout.transactions.map((t: any) => t.id);
-      const { data, error } = await supabase.functions.invoke("transfer-provider-payment", {
-        body: { action: "transfer_bulk", transactionIds },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (data.failCount > 0) toast.error(`${data.successCount} virement(s) envoyé(s), ${data.failCount} à vérifier.`);
-      else toast.success(`${data.successCount} paiement(s) envoyé(s) via Stripe - ${data.totalAmount?.toFixed(2)}€`);
-      invalidate();
-    } catch (error: any) {
-      toast.error(error.message || "Erreur lors du transfert");
-    } finally {
-      setProcessing(null);
-    }
-  };
-
-  const handleMarkAllManualPaid = async (payout: ProviderPayout) => {
-    if (!window.confirm("Confirmez que les virements ont déjà été effectués hors Stripe.")) return;
-    setProcessing(payout.provider_id);
-    try {
-      let success = 0;
-      for (const t of payout.transactions) {
-        const { data, error } = await supabase.functions.invoke("transfer-provider-payment", {
-          body: { action: "mark_manual_paid", transactionId: t.id },
-        });
-        if (!error && data?.success) success++;
-      }
-      if (success === payout.transaction_count) toast.success(`${success} transaction(s) marquée(s) payées manuellement`);
-      else toast.error(`${success} transaction(s) enregistrée(s), ${payout.transaction_count-success} à vérifier.`);
-      invalidate();
-    } catch (error: any) {
-      toast.error(error.message || "Erreur");
-    } finally {
-      setProcessing(null);
-    }
-  };
-
-  const handleExportCSV = () => {
-    const BOM = "﻿";
-    const headers = ["Prestataire", "Montant dû (€)", "Nb missions", "Stripe Connect", "Transactions IDs"];
-    const rows = payouts.map((p) => [
-      p.provider_name,
-      p.total_due.toFixed(2),
-      p.transaction_count,
-      p.stripe_connected ? "Oui" : "Non",
-      p.transactions.map((t: any) => t.id).join(" | "),
-    ]);
-    const csv = BOM + [headers.join(";"), ...rows.map((r) => r.join(";"))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `paiements-prestataires-${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Récapitulatif exporté");
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-32">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold">Paiements Prestataires En Attente</h3>
-          <p className="text-sm text-muted-foreground">
-            {payouts.length} prestataire(s) · {payouts.reduce((s, p) => s + p.total_due, 0).toFixed(2)}€ à verser
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="w-4 h-4 mr-2" />Actualiser
-          </Button>
-          <Button variant="outline" onClick={handleExportCSV} disabled={payouts.length === 0}>
-            <Download className="w-4 h-4 mr-2" />Exporter récapitulatif
-          </Button>
-        </div>
-      </div>
-
-      <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
-        Les transactions historiques à rapprocher sont exclues des versements automatiques.
-        Consultez l’historique financier avant toute régularisation.
-      </p>
-
-      {payouts.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-muted-foreground">
-            <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
-            Aucun versement validé en attente
-          </CardContent>
-        </Card>
-      ) : (
-        payouts.map((payout) => (
-          <Card key={payout.provider_id} className={payout.ready_count > 0 ? "border-green-300" : ""}>
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="font-medium text-base">{payout.provider_name}</div>
-                  <div className="text-sm text-muted-foreground">{payout.transaction_count} mission(s)</div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {payout.stripe_connected ? (
-                      <Badge variant="default" className="text-xs flex items-center gap-1">
-                        <CreditCard className="w-3 h-3" />Stripe Connect
-                      </Badge>
-                    ) : (
-                      <Badge variant="secondary" className="text-xs flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />Virement manuel
-                      </Badge>
-                    )}
-                    <Badge variant="outline" className="text-xs flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {payout.payout_frequency === "monthly" ? "Mensuel" : "Hebdomadaire"}
-                    </Badge>
-                    {payout.ready_count > 0 && (
-                      <Badge className="text-xs bg-green-100 text-green-800 border-green-300 flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" />{payout.ready_count} prêt(s) au virement
-                      </Badge>
-                    )}
-                    {payout.blocked_count > 0 && (
-                      <Badge variant="destructive" className="text-xs flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />{payout.blocked_count} bloqué(s) — Stripe non configuré
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 shrink-0">
-                  <div className="text-right">
-                    <div className="text-xl font-bold">{payout.total_due.toFixed(2)}€</div>
-                    <div className="text-xs text-muted-foreground">à verser</div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {payout.stripe_connected && (
-                      <Button size="sm" onClick={() => handleStripeTransfer(payout)} disabled={processing === payout.provider_id}>
-                        {processing === payout.provider_id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
-                        Payer via Stripe
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => handleMarkAllManualPaid(payout)} disabled={processing === payout.provider_id}>
-                      {processing === payout.provider_id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <BanknoteIcon className="w-4 h-4 mr-1" />}
-                      Marquer payé manuellement
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))
-      )}
-    </div>
-  );
-};

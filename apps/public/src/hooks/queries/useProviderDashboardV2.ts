@@ -249,34 +249,8 @@ export const useUpdateMissionStatus = () => {
         }
       }
 
-      // R-PROV-03 / R13: trigger provider payment transfer on completion
-      if (params.status === "completed") {
-        try {
-          // transfer-provider-payment takes action:'transfer_single' + transactionId
-          const { data: ft } = await supabase
-            .from("financial_transactions")
-            .select("id")
-            .eq("booking_id", params.missionId)
-            .maybeSingle();
-          if (ft?.id) {
-            await supabase.functions.invoke("transfer-provider-payment", {
-              body: { action: "transfer_single", transactionId: ft.id },
-            });
-          }
-        } catch (e) {
-          console.warn("transfer-provider-payment non déclenché (non-bloquant)", e);
-          // Notify admin of failed transfer
-          try {
-            await supabase.from("notifications").insert({
-              type: "payment_transfer_failed",
-              title: "Virement prestataire échoué",
-              message: `Virement auto échoué pour le booking ${params.missionId}`,
-              user_id: params.providerId,
-              is_read: false,
-            });
-          } catch (_) { /* silent */ }
-        }
-      }
+      // Completed missions are reviewed in the weekly payout register, never paid from the provider UI.
+
 
       return result;
     },

@@ -27,10 +27,6 @@ interface StripeOnboardingData {
   accountId?: string;
 }
 
-interface ProviderPayoutData {
-  payout_frequency: string | null;
-}
-
 async function invokeStripeAction<T>(action: "check_status" | "create_account"): Promise<T> {
   const { data, error } = await supabase.functions.invoke("stripe-connect-onboarding", {
     body: { action },
@@ -46,37 +42,17 @@ async function fetchStripeStatus(): Promise<StripeStatus> {
   return invokeStripeAction<StripeStatus>("check_status");
 }
 
-async function fetchPayoutFrequency(): Promise<ProviderPayoutData | null> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase
-    .from("providers")
-    .select("payout_frequency")
-    .eq("user_id", user.id)
-    .single();
-  return data;
-}
-
 const STATUS_KEY = ["stripe-connect-status"] as const;
-const PAYOUT_KEY = ["provider-payout-frequency"] as const;
 
 export const StripeConnectCard = () => {
   const qc = useQueryClient();
   const [connecting, setConnecting] = useState(false);
-  const [savingFrequency, setSavingFrequency] = useState(false);
 
   const { data: status, isLoading } = useQuery<StripeStatus>({
     queryKey: STATUS_KEY,
     queryFn: fetchStripeStatus,
     retry: false,
   });
-
-  const { data: payoutData } = useQuery<ProviderPayoutData | null>({
-    queryKey: PAYOUT_KEY,
-    queryFn: fetchPayoutFrequency,
-  });
-
-  const payoutFrequency = payoutData?.payout_frequency ?? "weekly";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -96,31 +72,6 @@ export const StripeConnectCard = () => {
       toast.error(error.message || "Erreur lors de la connexion Stripe");
     } finally {
       setConnecting(false);
-    }
-  };
-
-  const handleFrequencyChange = async (value: string) => {
-    setSavingFrequency(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Non authentifié");
-
-      const { error } = await supabase
-        .from("providers")
-        .update({ payout_frequency: value })
-        .eq("user_id", user.id);
-
-      if (error) throw error;
-
-      qc.setQueryData<ProviderPayoutData>(PAYOUT_KEY, { payout_frequency: value });
-      toast.success(value === "weekly"
-        ? "Fréquence de paiement : hebdomadaire"
-        : "Fréquence de paiement : mensuelle"
-      );
-    } catch (error: any) {
-      toast.error("Erreur lors de la mise à jour");
-    } finally {
-      setSavingFrequency(false);
     }
   };
 
@@ -151,7 +102,7 @@ export const StripeConnectCard = () => {
                 <span className="font-medium">Compte connecté</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Vos paiements seront automatiquement versés sur votre compte bancaire.
+                Votre compte est connecté. Bikawô traite les versements après validation administrative.
               </p>
               <div className="flex gap-2 flex-wrap">
                 <Badge variant="default">
@@ -199,44 +150,8 @@ export const StripeConnectCard = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Choisissez la fréquence à laquelle vous souhaitez recevoir vos paiements.
-          </p>
-          <Select
-            value={payoutFrequency}
-            onValueChange={handleFrequencyChange}
-            disabled={savingFrequency}
-          >
-            <SelectTrigger className="w-full sm:w-64">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="weekly">
-                <div className="flex flex-col">
-                  <span>Hebdomadaire</span>
-                  <span className="text-xs text-muted-foreground">Versement chaque semaine</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="monthly">
-                <div className="flex flex-col">
-                  <span>Mensuel</span>
-                  <span className="text-xs text-muted-foreground">Versement en fin de mois</span>
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          {savingFrequency && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="w-3 h-3 animate-spin" />
-              Enregistrement...
-            </div>
-          )}
-          <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
-            {payoutFrequency === "weekly"
-              ? "📅 Vos gains sont versés chaque semaine (avec un délai de 2 à 5 jours pour la transmission)."
-              : "📅 Vos gains sont cumulés et versés en fin de mois (avec un délai de 2 à 5 jours pour la transmission)."
-            }
-          </div>
+          <p className="text-sm font-medium">Hebdomadaire — calendrier défini par Bikawô</p>
+          <p className="text-sm text-muted-foreground">Les prestations réalisées et validées des semaines closes sont regroupées pour contrôle administratif. Le versement n’est pas automatique et sa date dépend du contrôle et du mode de paiement.</p>
         </CardContent>
       </Card>
     </div>
