@@ -136,6 +136,7 @@ export const providerService = {
           services(name, category)
         `)
         .eq("provider_id", providerId)
+        .filter("is_verification_archive","eq",false)
         .gte("booking_date", new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0])
         .order("booking_date", { ascending: false })
         .limit(100);
