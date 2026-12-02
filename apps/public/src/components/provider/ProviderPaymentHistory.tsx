@@ -1,3 +1,5 @@
+import {revenueBucket,summarizeProviderRevenue,parisMonth,type RevenueBucket} from "@bikawo/shared/lib/providerRevenue";
+import {useState} from "react";
 import {providerFinancialStatus} from "@bikawo/shared/lib/financialStatus";
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Euro, TrendingUp, Calendar, RefreshCw, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 interface Transaction {
@@ -41,15 +43,17 @@ interface Props {
 
 async function fetchTransactions(providerId: string): Promise<Transaction[]> {
   const db = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
-  const { data, error } = await db
-    .from('financial_transactions')
-    .select('id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, client_paid_at, pricing_review_required, payout_started_at, created_at, paid_via, bookings(booking_date, status)')
-    .eq('provider_id', providerId)
-    .filter("is_verification_archive", "eq", false)
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (error) throw error;
-  return (data as unknown as Transaction[]) || [];
+  const rows:Transaction[]=[];
+  for(let offset=0;;offset+=500){
+    const {data,error}=await db.from("financial_transactions")
+      .select("id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, client_paid_at, pricing_review_required, payout_started_at, created_at, paid_via, bookings(booking_date, status)")
+      .eq("provider_id",providerId).eq("is_verification_archive",false)
+      .order("created_at",{ascending:false}).order("id").range(offset,offset+499);
+    if(error)throw error;
+    rows.push(...(data??[]) as unknown as Transaction[]);
+    if((data??[]).length<500)break;
+  }
+  return rows;
 }
 
 export const ProviderPaymentHistory = ({ providerId }: Props) => {
@@ -59,22 +63,19 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
     enabled: !!providerId,
   });
 
-  const now = new Date();
-  const monthStart = startOfMonth(now);
-  const monthEnd   = endOfMonth(now);
-
-  const { monthTotal, cumulTotal } = useMemo(() => {
-    const paid = transactions.filter(t => providerFinancialStatus(t).code === "paid");
-    const monthTotal = paid
-      .filter(t => {
-        const d = new Date(t.provider_paid_at!);
-        return d >= monthStart && d <= monthEnd;
-      })
-      .reduce((sum, t) => sum + (t.provider_payment || 0), 0);
-    const cumulTotal = paid.reduce((sum, t) => sum + (t.provider_payment || 0), 0);
-    return { monthTotal, cumulTotal };
-  }, [transactions]);
-
+  const [filter,setFilter]=useState<RevenueBucket|"all">("all");
+  const [page,setPage]=useState(0);
+  const totals=useMemo(()=>summarizeProviderRevenue(transactions),[transactions]);
+  const currentMonth=parisMonth(new Date());
+  const monthTotal=transactions.filter(t=>revenueBucket(t)==="paid"&&parisMonth(t.provider_paid_at!)===currentMonth).reduce((sum,t)=>sum+Number(t.provider_payment||0),0);
+  const visible=transactions.filter(t=>filter==="all"||revenueBucket(t)===filter);
+  const safePage=Math.min(page,Math.max(0,Math.ceil(visible.length/20)-1));
+  const cards:{key:RevenueBucket;label:string;description:string}[]=[
+    {key:"projected",label:"Rémunérations prévisionnelles",description:"Missions financées, à réaliser"},
+    {key:"review",label:"Sommes à contrôler",description:"Montants indicatifs, non validés"},
+    {key:"due",label:"Sommes à recevoir",description:"Sous réserve des contrôles de versement"},
+    {key:"paid",label:"Versements enregistrés",description:"Historique des versements datés"},
+  ];
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -96,41 +97,12 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Versé ce mois (enregistré)</p>
-              <p className="text-2xl font-bold text-blue-600">{monthTotal.toFixed(2)} €</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Versements enregistrés</p>
-              <p className="text-2xl font-bold text-green-600">{cumulTotal.toFixed(2)} €</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-purple-600" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Transactions</p>
-              <p className="text-2xl font-bold text-purple-600">{transactions.length}</p>
-            </div>
-          </CardContent>
-        </Card>
+      <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles · hors archives. Les rémunérations des packages seront intégrées après consolidation de leur suivi financier.</p></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {cards.map(card=><Card key={card.key}><CardContent className="p-4 space-y-2"><p className="text-sm font-semibold">{card.label}</p><p className="text-2xl font-bold">{totals[card.key].toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p><p className="text-xs text-muted-foreground">{card.description}</p><Button size="sm" variant={filter===card.key?"default":"outline"} onClick={()=>{setFilter(card.key);setPage(0);}}>Voir</Button></CardContent></Card>)}
       </div>
+      <p className="text-sm">Versements enregistrés ce mois : <strong>{monthTotal.toFixed(2)} €</strong></p>
+      <div className="flex flex-wrap gap-2"><Button variant={filter==="all"?"default":"outline"} onClick={()=>{setFilter("all");setPage(0);}}>Toutes les transactions</Button><Button variant={filter==="excluded"?"default":"outline"} onClick={()=>{setFilter("excluded");setPage(0);}}>Non exigibles / exclues des totaux</Button></div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
@@ -143,19 +115,19 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
           </Button>
         </CardHeader>
         <CardContent className="p-0">
-          {transactions.length === 0 ? (
+          {visible.length === 0 ? (
             <div className="text-center py-12 space-y-2">
               <Euro className="w-10 h-10 text-muted-foreground/30 mx-auto" />
               <p className="text-muted-foreground">Aucune transaction pour le moment.</p>
             </div>
           ) : (
             <div className="divide-y">
-              {transactions.map((tx) => {
+              {visible.slice(safePage*20,safePage*20+20).map((tx) => {
                 const status = providerFinancialStatus(tx);
                 const date   = tx.provider_paid_at || tx.created_at;
                 const missionDate = tx.bookings?.booking_date;
                 return (
-                  <div key={tx.id} className="flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
+                  <div key={tx.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-muted/30 transition-colors">
                     <div className="space-y-0.5 min-w-0 flex-1">
                       <p className="font-medium text-sm">
                         {tx.service_category ? (CATEGORY_LABEL[tx.service_category] ?? tx.service_category) : 'Service'}
@@ -170,7 +142,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 ml-4 shrink-0">
+                    <div className="flex flex-wrap items-center gap-3">
                       <Badge variant={status.code==="paid"?"default":"outline"}>{status.label}</Badge>
                       <span className={`font-bold text-base tabular-nums ${status.code==="paid"?"text-green-700":"text-muted-foreground"}`}>
                         {status.code==="paid"?"+":""}{(tx.provider_payment || 0).toFixed(2)} €
@@ -181,6 +153,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
               })}
             </div>
           )}
+          {visible.length>20&&<div className="flex items-center gap-3 p-4"><Button size="sm" disabled={safePage===0} onClick={()=>setPage(safePage-1)}>Précédent</Button><span>Page {safePage+1} / {Math.ceil(visible.length/20)}</span><Button size="sm" disabled={(safePage+1)*20>=visible.length} onClick={()=>setPage(safePage+1)}>Suivant</Button></div>}
         </CardContent>
       </Card>
     </div>

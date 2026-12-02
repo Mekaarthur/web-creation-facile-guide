@@ -6,6 +6,7 @@
  */
 
 import { supabase } from "../integrations/supabase/client";
+import { parisMonth } from "../lib/providerRevenue";
 import { sanitizeSearch } from "../lib/sanitizeSearch";
 import type { Database } from "../integrations/supabase/types";
 
@@ -275,38 +276,27 @@ export const providerService = {
     earningsGrowth: number;
   }> {
     return withRetry(async () => {
-      const now = new Date();
-      const cm = now.getMonth();
-      const cy = now.getFullYear();
-      const pm = cm === 0 ? 11 : cm - 1;
-      const py = cm === 0 ? cy - 1 : cy;
-
-      const startOfMonth = `${cy}-${String(cm + 1).padStart(2, "0")}-01`;
-      const startOfPrevMonth = `${py}-${String(pm + 1).padStart(2, "0")}-01`;
-      const endOfPrevMonth = startOfMonth;
-
-      const [currentRes, prevRes, totalRes] = await Promise.all([
-        supabase.from("financial_transactions")
-          .select("provider_payment")
-          .eq("provider_id", providerId)
-          .eq("payment_status", "completed")
-          .gte("created_at", startOfMonth),
-        supabase.from("financial_transactions")
-          .select("provider_payment")
-          .eq("provider_id", providerId)
-          .eq("payment_status", "completed")
-          .gte("created_at", startOfPrevMonth)
-          .lt("created_at", endOfPrevMonth),
-        supabase.from("financial_transactions")
-          .select("provider_payment")
-          .eq("provider_id", providerId)
-          .eq("payment_status", "completed"),
-      ]);
-
-      const sum = (rows: any[]) => (rows || []).reduce((s, t) => s + (t.provider_payment || 0), 0);
-      const monthlyEarnings = sum(currentRes.data || []);
-      const previousMonthEarnings = sum(prevRes.data || []);
-      const totalEarnings = sum(totalRes.data || []);
+      const now=new Date();
+      const currentMonth=parisMonth(now);
+      const [year,month]=currentMonth.split("-").map(Number);
+      const previousMonth=month===1?`${year-1}-12`:`${year}-${String(month-1).padStart(2,"0")}`;
+      const db=supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
+      let monthlyEarnings=0,previousMonthEarnings=0,totalEarnings=0;
+      for(let offset=0;;offset+=500){
+        const {data,error}=await db.from("financial_transactions").select("provider_payment,provider_paid_at")
+          .eq("provider_id",providerId).eq("is_verification_archive",false).not("provider_paid_at","is",null)
+          .order("id").range(offset,offset+499);
+        if(error)throw error;
+        for(const row of data??[]){
+          const key=parisMonth(row.provider_paid_at);
+          if(!key)continue;
+          const amount=Number(row.provider_payment||0);
+          totalEarnings+=amount;
+          if(key===currentMonth)monthlyEarnings+=amount;
+          if(key===previousMonth)previousMonthEarnings+=amount;
+        }
+        if((data??[]).length<500)break;
+      }
       const earningsGrowth = previousMonthEarnings > 0
         ? Math.round(((monthlyEarnings - previousMonthEarnings) / previousMonthEarnings) * 100)
         : monthlyEarnings > 0 ? 100 : 0;

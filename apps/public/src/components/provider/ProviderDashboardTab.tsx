@@ -64,7 +64,7 @@ const ProviderDashboardTab = ({ stats, opportunities, missions, applyToMission }
                 <DollarSign className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-white" />
               </div>
               <div className="sm:text-right">
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Ce mois</p>
+                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wide">Versements enregistrés ce mois</p>
                 <p className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground">{formatCurrency(stats.monthlyEarnings)}</p>
               </div>
             </div>
