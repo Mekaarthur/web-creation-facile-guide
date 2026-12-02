@@ -98,7 +98,7 @@ const ServicePageLayout = ({
                   </div>
                   {discountPrice ? (
                     <div className="text-lg text-primary-foreground/80">
-                      {t('servicePage.taxCredit', { discountPrice })}
+                      {t('servicePage.taxCredit')}
                     </div>
                   ) : (
                     <div className="text-sm text-primary-foreground/60 italic">

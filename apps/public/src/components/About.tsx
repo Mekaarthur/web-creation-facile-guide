@@ -36,7 +36,7 @@ const About = () => {
     {
       icon: Trophy,
       number: "50%",
-      label: "Avance immédiate URSSAF",
+      label: "Crédit d’impôt annuel sous conditions",
       color: "from-amber-500 to-orange-500"
     },
     {

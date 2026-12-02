@@ -221,8 +221,7 @@ const fetchPaymentMethods = async () => {
             <div className="mt-3 flex items-start gap-2 text-xs text-blue-700 bg-blue-100 rounded p-2">
               <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
               <p>
-                En attendant, vous pouvez utiliser l'<strong>Avance Immédiate URSSAF</strong> dans votre espace —
-                le crédit d'impôt de 50 % est déduit directement à la source, sans attendre votre déclaration.
+                Le paiement par carte porte sur le montant total. Les dépenses éligibles peuvent ouvrir droit à un crédit d’impôt annuel.
               </p>
             </div>
           </div>

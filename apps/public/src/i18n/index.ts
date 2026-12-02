@@ -177,8 +177,8 @@ const resources = {
       "servicePage.topService": "Top Service",
       "servicePage.benefitsTitle": "Vous allez nous aimer",
       "servicePage.benefitsSubtitle": "Découvrez les avantages qui font de Bikawo votre partenaire de confiance",
-      "servicePage.taxCredit": "soit {{discountPrice}} avec le crédit d'impôt",
-      "servicePage.notEligibleTaxCredit": "Non éligible à l'avance immédiate du crédit d'impôt",
+      "servicePage.taxCredit": "Crédit d’impôt annuel possible, sous conditions",
+      "servicePage.notEligibleTaxCredit": "Tarif avant avantage fiscal",
       
       // Service Subgrid
       "serviceSubgrid.title": "Nos sous-services {{packageTitle}}",
@@ -589,8 +589,8 @@ const resources = {
       "servicePage.topService": "Top Service",
       "servicePage.benefitsTitle": "You'll love us",
       "servicePage.benefitsSubtitle": "Discover the advantages that make Bikawo your trusted partner",
-      "servicePage.taxCredit": "or {{discountPrice}} with tax credit",
-      "servicePage.notEligibleTaxCredit": "Not eligible for immediate tax credit advance",
+      "servicePage.taxCredit": "Annual tax credit may apply, subject to eligibility",
+      "servicePage.notEligibleTaxCredit": "Price before tax benefits",
       
       // Service Subgrid
       "serviceSubgrid.title": "Our {{packageTitle}} sub-services",

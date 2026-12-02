@@ -4,7 +4,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import {
   PRICING,
   calculateMissionSplit,
-  calculateWithAvanceImmediate,
   loadDynamicPricing,
   type ServiceType,
 } from "../_shared/pricing.ts";
@@ -39,6 +38,18 @@ serve(async (req) => {
 
     if (metadata && Object.hasOwn(metadata, "family_program_id")) {
       throw new Error("Utilisez le parcours de règlement des packages");
+    }
+
+    if (
+      avanceImmediateActive !== false ||
+      [metadata?.urssafEnabled, metadata?.avance_immediate, metadata?.avanceImmediateActive]
+        .some(value => value != null && !['false', '0', ''].includes(String(value).toLowerCase())) ||
+      Number(metadata?.stateAmount ?? 0) !== 0 ||
+      Number(metadata?.urssaf_amount ?? 0) !== 0
+    ) {
+      return new Response(JSON.stringify({ error: "L’avance immédiate n’est pas disponible." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+      });
     }
 
     const MIN_AMOUNT = 0.50;  // 50 centimes minimum Stripe
@@ -94,9 +105,7 @@ serve(async (req) => {
     const knownType = serviceType && (serviceType in PRICING || (dynamicPricing && serviceType in dynamicPricing));
     if (serviceType && hours && knownType) {
       const override = dynamicPricing?.[serviceType];
-      const split = avanceImmediateActive
-        ? calculateWithAvanceImmediate(serviceType as ServiceType, hours, override?.client, override?.provider)
-        : calculateMissionSplit(serviceType as ServiceType, hours, override?.client, override?.provider);
+      const split = calculateMissionSplit(serviceType as ServiceType, hours, override?.client, override?.provider);
 
       splitData = {
         service_type:      serviceType,
@@ -105,10 +114,8 @@ serve(async (req) => {
         provider_amount:   String(split.providerAmount),
         stripe_commission: String(split.stripeComm),
         bikawo_net:        String(split.bikawoNet),
-        avance_immediate:  String(avanceImmediateActive),
-        urssaf_amount:     avanceImmediateActive
-          ? String((split as any).urssafPays ?? 0)
-          : "0",
+        avance_immediate:  "false",
+        urssaf_amount:     "0",
       };
 
       logStep("Split calculé", splitData);
@@ -176,8 +183,7 @@ serve(async (req) => {
       }
     }
 
-    // Montant facturé au client (déjà calculé côté frontend : 50 % si avance immédiate)
-    // Ne pas rediviser ici : BookingCheckout envoie déjà la bonne somme dans `amount`
+    // Montant intégral demandé par le parcours de paiement.
     const chargedAmount = Math.round(amount * 100); // en centimes
 
     const sessionMetadata: Record<string, string> = {

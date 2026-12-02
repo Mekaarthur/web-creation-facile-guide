@@ -218,7 +218,7 @@ export const seoStructuredData = {
         "name": "Quel est le crédit d'impôt pour les services à domicile Bikawo ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "En tant qu'organisme SAP déclaré, Bikawo ouvre droit à un crédit d'impôt de 50% sur toutes vos prestations. Concrètement, une heure facturée 25€ ne vous coûte que 12,50€. Vous pouvez aussi bénéficier de l'avance immédiate Urssaf pour ne pas avancer les frais."
+          "text": "Les dépenses éligibles peuvent ouvrir droit à un crédit d’impôt annuel, selon votre situation et les plafonds applicables. Le client règle le prix total à la réservation."
         }
       },
       {
@@ -234,7 +234,7 @@ export const seoStructuredData = {
         "name": "Quels sont les tarifs des services Bikawo ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Les tarifs démarrent à 25€/heure pour la garde d'enfants et le ménage, et à 30€/heure pour l'aide seniors. Après crédit d'impôt de 50%, votre reste à charge réel est dès 12,50€/heure. Des formules combinées sont disponibles pour optimiser le coût."
+          "text": "Consultez les tarifs des prestations et le prix de votre programme personnalisé avant de réserver. Les prix affichés sont les montants à régler avant avantage fiscal."
         }
       },
       {
@@ -250,7 +250,7 @@ export const seoStructuredData = {
         "name": "Puis-je bénéficier de l'avance immédiate du crédit d'impôt avec Bikawo ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Oui. Bikawo est compatible avec le dispositif d'avance immédiate mis en place par l'Urssaf. Vous ne payez que 50% du prix dès la facturation, sans attendre votre déclaration de revenus annuelle."
+          "text": "L’avance immédiate n’est pas disponible actuellement chez Bikawô. Vous réglez le prix total ; les dépenses éligibles peuvent ouvrir droit au crédit d’impôt annuel."
         }
       }
     ]
@@ -341,7 +341,7 @@ export const generateServiceStructuredData = (service: {
     "@type": "Offer",
     "price": service.priceFrom,
     "priceCurrency": "EUR",
-    "description": `À partir de ${service.priceFrom} (${service.priceAfterTax} après crédit d'impôt 50%)`,
+    "description": `À partir de ${service.priceFrom} avant avantage fiscal`,
     "eligibleRegion": { "@type": "AdministrativeArea", "name": "Île-de-France" }
   }
 });

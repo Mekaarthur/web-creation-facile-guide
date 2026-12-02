@@ -186,7 +186,7 @@ const LocalServicePage = () => {
                     </h3>
                     <p className="text-sm text-muted-foreground mb-0">
                       Nos services de {service.shortName.toLowerCase()} sont éligibles au crédit d'impôt de 50%. 
-                      Profitez de l'avance immédiate URSSAF et ne payez que la moitié du prix !
+                      Vous réglez le prix total. Le crédit d’impôt est déclaré annuellement, sous conditions.
                     </p>
                   </div>
                 )}

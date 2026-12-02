@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Calculator, Info, TrendingUp } from 'lucide-react';
 
@@ -32,7 +31,6 @@ export const EarningsSimulator = () => {
   const [serviceKey, setServiceKey] = useState('bika_maison');
   const [hours, setHours] = useState(3);
   const [freqKey, setFreqKey] = useState('1x_semaine');
-  const [avanceImmediate, setAvanceImmediate] = useState(false);
 
   const svc  = SERVICES[serviceKey];
   const freq = FREQUENCIES[freqKey];
@@ -47,8 +45,6 @@ export const EarningsSimulator = () => {
   const netPerMonth    = grossPerMonth - urssafPerMonth;
   const netPerYear     = grossPerYear  - urssafPerMonth * 12;
 
-  // Avec avance immédiate : le client ne paie que 50%, URSSAF comble,
-  // le revenu brut du prestataire reste le même
   const marginPct = Math.round(((svc.clientRate - svc.providerRate) / svc.clientRate) * 100);
 
   return (
@@ -95,19 +91,7 @@ export const EarningsSimulator = () => {
             </Select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Avance Immédiate URSSAF</Label>
-            <div className="flex items-center gap-3 h-10">
-              <Switch
-                checked={avanceImmediate}
-                onCheckedChange={setAvanceImmediate}
-                id="avance-sim"
-              />
-              <label htmlFor="avance-sim" className="text-sm text-muted-foreground cursor-pointer">
-                {avanceImmediate ? 'Activée (client paie 50%)' : 'Non activée'}
-              </label>
-            </div>
-          </div>
+
         </div>
 
         {/* Résultats */}
@@ -157,7 +141,7 @@ export const EarningsSimulator = () => {
           <Info className="h-4 w-4 text-amber-600" />
           <AlertDescription className="text-amber-800 text-xs">
             Tarif client : <strong>{svc.clientRate}€/h</strong> · Tarif prestataire : <strong>{svc.providerRate}€/h</strong> · Marge Bikawo : {marginPct}%.
-            Cotisations micro-entrepreneur SAP (13,3 %). L'avance immédiate n'affecte pas votre revenu brut.
+            Cotisations micro-entrepreneur SAP (13,3 %).
             Estimation indicative — consultez un expert-comptable pour votre situation personnelle.
           </AlertDescription>
         </Alert>
