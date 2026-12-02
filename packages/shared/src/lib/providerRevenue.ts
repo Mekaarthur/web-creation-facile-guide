@@ -1,6 +1,6 @@
 import {providerFinancialStatus,type FinancialStatusInput} from "./financialStatus";
 export type RevenueBucket = "projected" | "review" | "due" | "paid" | "excluded";
-export type RevenueRow = FinancialStatusInput & {provider_payment?: number | null; package_status?: "projected"|"review"|"due"};
+export type RevenueRow = FinancialStatusInput & {provider_payment?: number | null; package_status?: "projected"|"review"|"due"|"paid"};
 export function revenueBucket(row:RevenueRow):RevenueBucket {
   if(row.is_verification_archive)return "excluded";
   if(row.package_status)return row.package_status;

@@ -6,6 +6,7 @@ export type FinancialStatusInput = {
   pricing_review_required?: boolean | null;
   is_verification_archive?: boolean | null;
   payout_started_at?: string | null;
+  weekly_payout_batch_id?: string | null;
   bookings?: { status?: string | null } | null;
 };
 const recorded = (value?: string | null) => !!value && Number.isFinite(Date.parse(value));
@@ -22,6 +23,7 @@ export function clientFinancialStatus(t: FinancialStatusInput) {
 export function providerFinancialStatus(t: FinancialStatusInput) {
   if (t.is_verification_archive) return { code:"archived", label:"Archivée" };
   if (recorded(t.provider_paid_at)) return { code:"paid", label:"Versement enregistré" };
+  if(t.weekly_payout_batch_id) return {code:"payout_review",label:"Lot hebdomadaire préparé — non versé"};
   if (t.payout_started_at) return { code:"payout_review", label:"Versement à rapprocher" };
   if (t.payment_status === "provider_paid") return { code:"review", label:"Versement à vérifier" };
   if (t.bookings?.status === "cancelled" || ["refunded","refund_pending","refund_required","refunding","cancelled"].includes(t.payment_status ?? "")) return { code:"blocked", label:"À contrôler / annulée" };

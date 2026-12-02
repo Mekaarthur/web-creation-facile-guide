@@ -297,6 +297,20 @@ export const providerService = {
         }
         if((data??[]).length<500)break;
       }
+      for(let offset=0;;offset+=500){
+        const {data,error}=await db.from("family_package_provider_earnings").select("amount_cents,provider_paid_at")
+          .eq("provider_id",providerId).not("provider_paid_at","is",null).order("visit_id").range(offset,offset+499);
+        if(error)throw error;
+        for(const row of data??[]){
+          const key=parisMonth(row.provider_paid_at);
+          if(!key)continue;
+          const amount=Number(row.amount_cents||0)/100;
+          totalEarnings+=amount;
+          if(key===currentMonth)monthlyEarnings+=amount;
+          if(key===previousMonth)previousMonthEarnings+=amount;
+        }
+        if((data??[]).length<500)break;
+      }
       const earningsGrowth = previousMonthEarnings > 0
         ? Math.round(((monthlyEarnings - previousMonthEarnings) / previousMonthEarnings) * 100)
         : monthlyEarnings > 0 ? 100 : 0;

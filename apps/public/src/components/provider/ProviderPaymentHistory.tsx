@@ -14,7 +14,7 @@ import { fr } from 'date-fns/locale';
 interface Transaction {
   id: string;
   booking_id: string | null;
-  package_status?: "projected"|"review"|"due";
+  package_status?: "projected"|"review"|"due"|"paid";
   package_amount_unknown?: boolean;
   service_category: string | null;
   provider_payment: number;
@@ -23,6 +23,7 @@ interface Transaction {
   client_paid_at: string | null;
   pricing_review_required: boolean;
   payout_started_at: string | null;
+  weekly_payout_batch_id?:string|null;
   created_at: string;
   paid_via: string | null;
   bookings: { booking_date: string | null; status: string } | null;
@@ -48,7 +49,7 @@ async function fetchTransactions(providerId: string): Promise<Transaction[]> {
   const rows:Transaction[]=[];
   for(let offset=0;;offset+=500){
     const {data,error}=await db.from("financial_transactions")
-      .select("id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, client_paid_at, pricing_review_required, payout_started_at, created_at, paid_via, bookings(booking_date, status)")
+      .select("id, booking_id, service_category, provider_payment, payment_status, provider_paid_at, client_paid_at, pricing_review_required, payout_started_at, weekly_payout_batch_id, created_at, paid_via, bookings(booking_date, status)")
       .eq("provider_id",providerId).eq("is_verification_archive",false)
       .order("created_at",{ascending:false}).order("id").range(offset,offset+499);
     if(error)throw error;
@@ -56,12 +57,12 @@ async function fetchTransactions(providerId: string): Promise<Transaction[]> {
     if((data??[]).length<500)break;
   }
   for(let offset=0;;offset+=500){
-    const {data,error}=await db.rpc("my_family_package_provider_revenues").order("visit_id").range(offset,offset+499);
+    const {data,error}=await db.rpc("my_family_package_provider_revenues_v2").order("visit_id").range(offset,offset+499);
     if(error)throw error;
     for(const item of data??[]){
       rows.push({id:"package-"+item.visit_id,booking_id:null,service_category:"package_"+item.service_code,
         provider_payment:item.amount_cents==null?0:item.amount_cents/100,payment_status:item.revenue_status==="due"?"ready_for_payout":"client_paid",
-        provider_paid_at:null,client_paid_at:null,pricing_review_required:item.revenue_status==="review",
+        provider_paid_at:item.provider_paid_at??null,client_paid_at:null,pricing_review_required:item.revenue_status==="review",
         payout_started_at:null,created_at:item.starts_at,paid_via:null,bookings:{booking_date:null,status:item.revenue_status==="projected"?"confirmed":"completed"},
         package_status:item.revenue_status,package_amount_unknown:item.amount_cents==null});
     }
@@ -111,7 +112,7 @@ export const ProviderPaymentHistory = ({ providerId }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles et packages · hors archives. Les rémunérations des packages sont suivies par intervention ; leur versement sera intégré au prochain lot.</p></div>
+      <div><h2 className="text-2xl font-bold">Mes revenus</h2><p className="text-sm text-muted-foreground">Prestations individuelles et packages · hors archives. Les rémunérations des packages sont suivies par intervention ; les versements sont regroupés chaque semaine.</p></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(card=><Card key={card.key}><CardContent className="p-4 space-y-2"><p className="text-sm font-semibold">{card.label}</p><p className="text-2xl font-bold">{totals[card.key].toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}</p><p className="text-xs text-muted-foreground">{card.description}</p><Button size="sm" variant={filter===card.key?"default":"outline"} onClick={()=>{setFilter(card.key);setPage(0);}}>Voir</Button></CardContent></Card>)}
       </div>
