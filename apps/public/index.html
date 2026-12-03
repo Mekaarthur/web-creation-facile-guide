@@ -1,29 +1,25 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="icon" href="/seo/favicon-192.png" sizes="192x192" type="image/png">
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#B54E2C" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Bikawo" />
+    <meta name="apple-mobile-web-app-title" content="Bikawô" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="mask-icon" href="/pwa-icon-512.png" color="#2563eb" />
+    <link rel="mask-icon" href="/pwa-icon-512.png" color="#B54E2C" />
     
     <!-- SEO Meta Tags -->
-    <title>Bikawo - La charge mentale en moins, la sérénité en plus</title>
-    <meta name="description" content="Services d'assistance familiale combinés avec un seul prestataire de confiance. Préparation culinaire/batch cooking, garde d'enfants, aide administrative. Réactivité et flexibilité garanties." />
-    <meta name="keywords" content="charge mentale, assistance familiale, garde enfants, préparation culinaire, batch cooking, services à domicile, délégation tâches, conciergerie familiale, Paris, France" />
-    <meta name="author" content="Bikawo" />
+    <link rel="canonical" href="https://bikawo.com/" />
+    <title>Services à domicile &amp; packages familiaux en Île-de-France | Bikawô</title>
+    <meta name="description" content="Bikawô simplifie le quotidien des familles : ménage, repassage, garde d’enfants, repas et aide administrative. Composez votre package ou réservez à l’unité." />
+    <meta name="author" content="Bikawô" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <!-- Hero image preload — critical for LCP, placed before all other resources -->
-    <link rel="preload" href="/hero-mobile.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 767px)" />
-    <link rel="preload" href="/hero-desktop.webp" as="image" type="image/webp" media="(min-width: 768px)" />
-
     <!-- Preconnect — uniquement Supabase, max 3 origines -->
     <link rel="preconnect" href="https://cgrosjzmbgxmtvwxictr.supabase.co" crossorigin>
 
@@ -35,99 +31,22 @@
 
     <!-- DNS Prefetch -->
     <link rel="dns-prefetch" href="//www.google-analytics.com">
-    
-    <!-- Structured Data - Single source of truth -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Bikawo",
-      "description": "Services d'assistance familiale combinés avec un seul prestataire de confiance",
-      "url": "https://bikawo.com/",
-      "telephone": "+33609085390",
-      "email": "contact@bikawo.com",
-      "address": {
-        "@type": "PostalAddress",
-        "addressCountry": "FR",
-        "addressLocality": "Paris",
-        "addressRegion": "Île-de-France"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 48.8566,
-        "longitude": 2.3522
-      },
-      "serviceArea": {
-        "@type": "GeoCircle",
-        "geoMidpoint": {
-          "@type": "GeoCoordinates",
-          "latitude": 48.8566,
-          "longitude": 2.3522
-        },
-        "geoRadius": "50000"
-      },
-      "priceRange": "€€",
-      "openingHours": "Mo-Su 00:00-24:00",
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Services Bikawo",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Garde d'enfants et babysitting",
-              "description": "Services de garde ponctuelle et régulière avec accompagnement scolaire"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Aide à domicile (Bika Maison)",
-              "description": "Logistique, organisation, prep meal, ménage, vaisselle, repassage, maintenance"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Aide aux seniors",
-              "description": "Accompagnement et aide aux personnes âgées à domicile"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Assistance administrative",
-              "description": "Gestion rendez-vous et démarches administratives"
-            }
-          }
-        ]
-      },
-      "sameAs": [
-        "https://www.instagram.com/bikawo_officiel"
-      ]
-    }
-    </script>
-
     <!-- Open Graph -->
-    <meta property="og:title" content="Bikawo - La charge mentale en moins, la sérénité en plus" />
-    <meta property="og:description" content="Services d'assistance familiale combinés avec un seul prestataire de confiance. Réactivité et flexibilité garanties." />
+    <meta property="og:title" content="Services à domicile &amp; packages familiaux en Île-de-France | Bikawô" />
+    <meta property="og:description" content="Bikawô simplifie le quotidien des familles : ménage, repassage, garde d’enfants, repas et aide administrative. Composez votre package ou réservez à l’unité." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bikawo.com/" />
-    <meta property="og:image" content="https://bikawo.com/hero-desktop.webp" />
+    <meta property="og:image" content="https://bikawo.com/seo/hero.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:site_name" content="Bikawo" />
+    <meta property="og:site_name" content="Bikawô" />
     <meta property="og:locale" content="fr_FR" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Bikawo - La charge mentale en moins, la sérénité en plus" />
-    <meta name="twitter:description" content="Services d'assistance familiale combinés avec un seul prestataire de confiance. Réactivité et flexibilité garanties." />
-    <meta name="twitter:image" content="https://bikawo.com/hero-desktop.webp" />
+    <meta name="twitter:title" content="Services à domicile &amp; packages familiaux en Île-de-France | Bikawô" />
+    <meta name="twitter:description" content="Bikawô simplifie le quotidien des familles : ménage, repassage, garde d’enfants, repas et aide administrative. Composez votre package ou réservez à l’unité." />
+    <meta name="twitter:image" content="https://bikawo.com/seo/hero.webp" />
     
     <!-- Google Analytics - Remplacer GA_MEASUREMENT_ID par votre ID réel -->
     <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>

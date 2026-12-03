@@ -1,0 +1,194 @@
+{
+  "/": {
+    "title": "Services à domicile & packages familiaux en Île-de-France | Bikawô",
+    "description": "Bikawô simplifie le quotidien des familles : ménage, repassage, garde d’enfants, repas et aide administrative. Composez votre package ou réservez à l’unité.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/packages": {
+    "title": "8 packages personnalisables de services à domicile | Bikawô",
+    "description": "Composez votre programme familial : ménage, garde d’enfants, repas, repassage et aide administrative. Choisissez vos créneaux et votre volume d’aide.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/packages/active": {
+    "title": "Active : aide au quotidien | Bikawô",
+    "description": "Organisez les tâches régulières du foyer avec un package de ménage, repas et repassage.",
+    "image": "/seo/active.webp",
+    "index": true
+  },
+  "/packages/famille-serenite": {
+    "title": "Famille Sérénité : aide au foyer | Bikawô",
+    "description": "Combinez les services à domicile adaptés à votre famille, avec un planning centralisé.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/packages/parent-solo": {
+    "title": "Parent Solo : garde et ménage | Bikawô",
+    "description": "Organisez la garde d’enfants et l’aide au foyer autour de vos horaires de parent solo.",
+    "image": "/seo/solo.webp",
+    "index": true
+  },
+  "/packages/vacances-sereines": {
+    "title": "Vacances Sereines : aide familiale | Bikawô",
+    "description": "Composez un programme de garde, repas et entretien du foyer pendant les vacances.",
+    "image": "/seo/holiday.webp",
+    "index": true
+  },
+  "/packages/soiree-libre": {
+    "title": "Soirée Libre : garde et aide à domicile | Bikawô",
+    "description": "Organisez la garde d’enfants et les préparatifs autour de votre soirée.",
+    "image": "/seo/evening.webp",
+    "index": true
+  },
+  "/packages/repit": {
+    "title": "Répit : soutien familial ponctuel | Bikawô",
+    "description": "Choisissez une aide à domicile pendant une période chargée : ménage, repas, garde ou repassage.",
+    "image": "/seo/respite.webp",
+    "index": true
+  },
+  "/packages/autonomie": {
+    "title": "Autonomie : aide quotidienne à domicile | Bikawô",
+    "description": "Organisez le soutien quotidien d’un proche avec des prestations adaptées à ses besoins.",
+    "image": "/seo/autonomy.webp",
+    "index": true
+  },
+  "/packages/sur-mesure": {
+    "title": "Sur Mesure : votre package personnalisé | Bikawô",
+    "description": "Composez votre programme selon vos besoins, votre budget et vos créneaux.",
+    "image": "/seo/tailored.webp",
+    "index": true
+  },
+  "/services": {
+    "title": "Réserver un service à domicile à l’unité | Bikawô",
+    "description": "Choisissez un service à domicile et vos horaires : ménage, garde, repas, assistance et autres prestations.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-maison": {
+    "title": "Ménage, repassage et préparation de repas à domicile | Bikawô",
+    "description": "Organisez l’entretien du foyer, le repassage et la préparation des repas en Île-de-France.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-kids": {
+    "title": "Garde d’enfants et aide aux devoirs | Bikawô",
+    "description": "Découvrez les services de garde d’enfants et de soutien scolaire à domicile adaptés à vos besoins.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-seniors": {
+    "title": "Aide et accompagnement à domicile | Bikawô",
+    "description": "Découvrez les prestations d’aide au quotidien pour accompagner vos proches.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-animals": {
+    "title": "Garde et accompagnement des animaux | Bikawô",
+    "description": "Découvrez les services pour organiser les soins quotidiens et la garde de vos animaux.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-vie": {
+    "title": "Assistance administrative et personnelle | Bikawô",
+    "description": "Simplifiez votre organisation quotidienne avec les prestations Bika Vie.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-travel": {
+    "title": "Assistance et organisation de voyage | Bikawô",
+    "description": "Découvrez l’assistance aux préparatifs, formalités et organisation de vos déplacements.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-plus": {
+    "title": "Services personnalisés | Bikawô",
+    "description": "Parlez de vos besoins à Bikawô pour construire un accompagnement adapté.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-pro": {
+    "title": "Services aux entreprises | Bikawô",
+    "description": "Découvrez les solutions d’assistance et d’entretien destinées aux professionnels.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-pro-clean": {
+    "title": "Entretien des locaux professionnels | Bikawô",
+    "description": "Découvrez les services de nettoyage et d’entretien pour les entreprises.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/bika-pro-admin": {
+    "title": "Assistance administrative professionnelle | Bikawô",
+    "description": "Organisez vos besoins administratifs avec les solutions professionnelles Bikawô.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/credit-impot": {
+    "title": "Crédit d’impôt annuel services à la personne | Bikawô",
+    "description": "Comprenez le crédit d’impôt de 50 % sous conditions pour les prestations admissibles. Le montant intégral reste à régler, sans avance immédiate actuellement.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/a-propos-de-nous": {
+    "title": "À propos de Bikawô | Bikawô",
+    "description": "Découvrez la mission de Bikawô : rendre l’aide à domicile plus accessible et réduire la charge mentale des familles.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/contact": {
+    "title": "Contact et accompagnement | Bikawô",
+    "description": "Contactez Bikawô pour vos questions sur les packages, services et réservations.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/aide": {
+    "title": "Aide et questions fréquentes | Bikawô",
+    "description": "Retrouvez les réponses aux questions sur les services, le paiement, les réservations et leur suivi.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/blog": {
+    "title": "Conseils pour les familles et le quotidien | Bikawô",
+    "description": "Découvrez des conseils sur l’organisation familiale, la charge mentale et les services à domicile.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/nous-recrutons": {
+    "title": "Devenir prestataire indépendant | Bikawô",
+    "description": "Découvrez le parcours de candidature pour rejoindre le réseau de professionnels Bikawô.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/information-consommateurs": {
+    "title": "Information des consommateurs | Bikawô",
+    "description": "Informations relatives au fonctionnement de la plateforme, aux professionnels et aux conditions de réservation.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/mentions-legales": {
+    "title": "Mentions légales | Bikawô",
+    "description": "Consultez les mentions légales de la plateforme Bikawô.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/politique-confidentialite": {
+    "title": "Politique de confidentialité | Bikawô",
+    "description": "Informations sur le traitement des données et les droits des utilisateurs de Bikawô.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/politique-cookies": {
+    "title": "Politique de cookies | Bikawô",
+    "description": "Informations sur les cookies et les choix de confidentialité.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/cgu": {
+    "title": "Conditions générales de réservation et utilisation | Bikawô",
+    "description": "Consultez les conditions applicables à la plateforme et aux réservations Bikawô.",
+    "image": "/seo/hero.webp",
+    "index": true
+  }
+}
