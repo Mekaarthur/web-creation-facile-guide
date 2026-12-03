@@ -150,8 +150,8 @@
     "index": true
   },
   "/blog": {
-    "title": "Conseils pour les familles et le quotidien | Bikawô",
-    "description": "Découvrez des conseils sur l’organisation familiale, la charge mentale et les services à domicile.",
+    "title": "La vraie vie des familles : conseils et packages | Bikawô",
+    "description": "Des guides concrets pour alléger la charge mentale, organiser les repas, la garde et le foyer, et comprendre les packages Bikawô.",
     "image": "/seo/hero.webp",
     "index": true
   },
@@ -604,5 +604,89 @@
     "description": "Réservez garde d'enfants à domicile à Saint-Denis (93). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
     "image": "/seo/hero.webp",
     "index": true
+  },
+  "/blog/charge-mentale-histoire-realite-solution": {
+    "title": "La charge mentale : pourquoi Bikawô existe | Bikawô",
+    "description": "Quand devenir parent bouleverse l’équilibre du quotidien, trouver de l’aide ne devrait pas être un parcours du combattant.",
+    "image": "/seo/hero.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/10-signes-charge-mentale": {
+    "title": "Quand tout repose sur vous : dix situations à reconnaître | Bikawô",
+    "description": "Les listes invisibles, les rappels et les imprévus s’accumulent parfois jusqu’à prendre toute la place. Voici comment repérer les tâches qui peuvent être partagées.",
+    "image": "/seo/respite.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/guide-deleguer-sans-culpabiliser": {
+    "title": "Déléguer sans culpabiliser : un guide simple pour commencer | Bikawô",
+    "description": "Vous n’avez pas à tout assumer seul. Commencez par une tâche concrète, un budget qui vous convient et un planning réaliste.",
+    "image": "/seo/active.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/aide-menagere-paris-tarifs-2025": {
+    "title": "Ménage à domicile en Île-de-France : comprendre le prix | Bikawô",
+    "description": "Le prix d’une prestation doit être lisible avant de réserver. Découvrez ce qui entre dans le devis et comment estimer un éventuel avantage fiscal.",
+    "image": "/seo/active.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/avance-immediate-credit-impot-2025": {
+    "title": "Crédit d’impôt annuel : comprendre vos dépenses à domicile | Bikawô",
+    "description": "L’avantage fiscal peut rendre certains services plus accessibles. Il ne faut toutefois pas le confondre avec une réduction appliquée au moment du paiement.",
+    "image": "/seo/tailored.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/garde-enfants-paris-solutions-2025": {
+    "title": "Organiser la garde de ses enfants autour de ses horaires | Bikawô",
+    "description": "Quand les horaires de travail et ceux de l’école ne coïncident pas, une garde ponctuelle peut compléter les solutions que vous utilisez déjà.",
+    "image": "/seo/evening.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/batch-cooking-famille-guide-pratique": {
+    "title": "Préparer les repas de la semaine sans passer son dimanche en cuisine | Bikawô",
+    "description": "Ouvrir le réfrigérateur le soir sans savoir quoi préparer est une situation familière. Une préparation organisée peut alléger plusieurs décisions de la semaine.",
+    "image": "/seo/hero.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/selectionner-meilleure-garde-enfants": {
+    "title": "Avant une garde à domicile : les questions à préparer | Bikawô",
+    "description": "Confier son enfant demande de la confiance. Avant une intervention, quelques informations concrètes permettent de mieux préparer la rencontre.",
+    "image": "/seo/evening.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/cout-aide-menagere-vs-temps": {
+    "title": "Combien de temps souhaitez-vous réellement retrouver ? | Bikawô",
+    "description": "Le temps passé au ménage ne se résume pas à une valeur monétaire. Il peut aussi représenter une soirée en famille, une pause ou une activité personnelle.",
+    "image": "/seo/active.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/parent-solo-organisation-semaine": {
+    "title": "Parent solo : préparer une semaine qui laisse un peu de place pour soi | Bikawô",
+    "description": "Les imprévus ne disparaissent pas lorsque l’on est seul à organiser le foyer. Un programme flexible peut vous aider à anticiper quelques moments clés.",
+    "image": "/seo/solo.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/aider-un-proche-sans-tout-porter": {
+    "title": "Accompagner un proche : organiser l’aide sans tout porter seul | Bikawô",
+    "description": "Lorsqu’un proche a besoin d’aide au quotidien, il est parfois difficile de savoir par où commencer tout en respectant son autonomie.",
+    "image": "/seo/autonomy.webp",
+    "index": true,
+    "type": "article"
+  },
+  "/blog/composer-package-bikawo-quotidien": {
+    "title": "Comment composer un package Bikawô, étape par étape | Bikawô",
+    "description": "Il n’est pas nécessaire de choisir entre le ménage, les repas et la garde. Vous pouvez créer un programme à partir des besoins réels de votre foyer.",
+    "image": "/seo/family.webp",
+    "index": true,
+    "type": "article"
   }
 }
