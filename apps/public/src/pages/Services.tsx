@@ -1,3 +1,4 @@
+import { RegionalZoneLinks } from "@/pages/RegionalServices";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -28,6 +29,7 @@ export default function ServicesPage() {
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <h2 className="mb-6 text-2xl font-bold tracking-tight">{copy("Choisissez votre service","Choose your service")}</h2>
           <ServicesGrid />
+          <div className="mt-8"><RegionalZoneLinks/></div>
           <div className="mt-10 flex flex-col gap-5 rounded-2xl bg-primary/5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
               <h2 className="text-xl font-bold">{copy("Plusieurs besoins à organiser ?","Need to arrange several services?")}</h2>

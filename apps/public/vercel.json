@@ -2,6 +2,282 @@
   "buildCommand": "pnpm build",
   "rewrites": [
     {
+      "source": "/services/zone/ile-de-france",
+      "destination": "/__seo/services--zone--ile-de-france.html"
+    },
+    {
+      "source": "/services/zone/75",
+      "destination": "/__seo/services--zone--75.html"
+    },
+    {
+      "source": "/services/zone/77",
+      "destination": "/__seo/services--zone--77.html"
+    },
+    {
+      "source": "/services/zone/78",
+      "destination": "/__seo/services--zone--78.html"
+    },
+    {
+      "source": "/services/zone/91",
+      "destination": "/__seo/services--zone--91.html"
+    },
+    {
+      "source": "/services/zone/92",
+      "destination": "/__seo/services--zone--92.html"
+    },
+    {
+      "source": "/services/zone/93",
+      "destination": "/__seo/services--zone--93.html"
+    },
+    {
+      "source": "/services/zone/94",
+      "destination": "/__seo/services--zone--94.html"
+    },
+    {
+      "source": "/services/zone/95",
+      "destination": "/__seo/services--zone--95.html"
+    },
+    {
+      "source": "/services/menage-repassage/paris",
+      "destination": "/__seo/services--menage-repassage--paris.html"
+    },
+    {
+      "source": "/services/menage-repassage/boulogne-billancourt",
+      "destination": "/__seo/services--menage-repassage--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/menage-repassage/neuilly-sur-seine",
+      "destination": "/__seo/services--menage-repassage--neuilly-sur-seine.html"
+    },
+    {
+      "source": "/services/menage-repassage/levallois-perret",
+      "destination": "/__seo/services--menage-repassage--levallois-perret.html"
+    },
+    {
+      "source": "/services/menage-repassage/issy-les-moulineaux",
+      "destination": "/__seo/services--menage-repassage--issy-les-moulineaux.html"
+    },
+    {
+      "source": "/services/menage-repassage/versailles",
+      "destination": "/__seo/services--menage-repassage--versailles.html"
+    },
+    {
+      "source": "/services/menage-repassage/saint-germain-en-laye",
+      "destination": "/__seo/services--menage-repassage--saint-germain-en-laye.html"
+    },
+    {
+      "source": "/services/menage-repassage/vincennes",
+      "destination": "/__seo/services--menage-repassage--vincennes.html"
+    },
+    {
+      "source": "/services/menage-repassage/creteil",
+      "destination": "/__seo/services--menage-repassage--creteil.html"
+    },
+    {
+      "source": "/services/menage-repassage/montreuil",
+      "destination": "/__seo/services--menage-repassage--montreuil.html"
+    },
+    {
+      "source": "/services/garde-enfants/paris",
+      "destination": "/__seo/services--garde-enfants--paris.html"
+    },
+    {
+      "source": "/services/garde-enfants/boulogne-billancourt",
+      "destination": "/__seo/services--garde-enfants--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/garde-enfants/neuilly-sur-seine",
+      "destination": "/__seo/services--garde-enfants--neuilly-sur-seine.html"
+    },
+    {
+      "source": "/services/garde-enfants/levallois-perret",
+      "destination": "/__seo/services--garde-enfants--levallois-perret.html"
+    },
+    {
+      "source": "/services/garde-enfants/versailles",
+      "destination": "/__seo/services--garde-enfants--versailles.html"
+    },
+    {
+      "source": "/services/garde-enfants/saint-germain-en-laye",
+      "destination": "/__seo/services--garde-enfants--saint-germain-en-laye.html"
+    },
+    {
+      "source": "/services/garde-enfants/vincennes",
+      "destination": "/__seo/services--garde-enfants--vincennes.html"
+    },
+    {
+      "source": "/services/garde-enfants/creteil",
+      "destination": "/__seo/services--garde-enfants--creteil.html"
+    },
+    {
+      "source": "/services/garde-enfants/argenteuil",
+      "destination": "/__seo/services--garde-enfants--argenteuil.html"
+    },
+    {
+      "source": "/services/garde-enfants/massy",
+      "destination": "/__seo/services--garde-enfants--massy.html"
+    },
+    {
+      "source": "/services/aide-seniors/paris",
+      "destination": "/__seo/services--aide-seniors--paris.html"
+    },
+    {
+      "source": "/services/aide-seniors/boulogne-billancourt",
+      "destination": "/__seo/services--aide-seniors--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/aide-seniors/neuilly-sur-seine",
+      "destination": "/__seo/services--aide-seniors--neuilly-sur-seine.html"
+    },
+    {
+      "source": "/services/aide-seniors/versailles",
+      "destination": "/__seo/services--aide-seniors--versailles.html"
+    },
+    {
+      "source": "/services/aide-seniors/saint-maur-des-fosses",
+      "destination": "/__seo/services--aide-seniors--saint-maur-des-fosses.html"
+    },
+    {
+      "source": "/services/aide-seniors/creteil",
+      "destination": "/__seo/services--aide-seniors--creteil.html"
+    },
+    {
+      "source": "/services/aide-seniors/enghien-les-bains",
+      "destination": "/__seo/services--aide-seniors--enghien-les-bains.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/paris",
+      "destination": "/__seo/services--soutien-scolaire--paris.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/boulogne-billancourt",
+      "destination": "/__seo/services--soutien-scolaire--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/neuilly-sur-seine",
+      "destination": "/__seo/services--soutien-scolaire--neuilly-sur-seine.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/versailles",
+      "destination": "/__seo/services--soutien-scolaire--versailles.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/cergy",
+      "destination": "/__seo/services--soutien-scolaire--cergy.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/palaiseau",
+      "destination": "/__seo/services--soutien-scolaire--palaiseau.html"
+    },
+    {
+      "source": "/services/soutien-scolaire/orsay",
+      "destination": "/__seo/services--soutien-scolaire--orsay.html"
+    },
+    {
+      "source": "/services/garde-animaux/paris",
+      "destination": "/__seo/services--garde-animaux--paris.html"
+    },
+    {
+      "source": "/services/garde-animaux/boulogne-billancourt",
+      "destination": "/__seo/services--garde-animaux--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/garde-animaux/vincennes",
+      "destination": "/__seo/services--garde-animaux--vincennes.html"
+    },
+    {
+      "source": "/services/garde-animaux/versailles",
+      "destination": "/__seo/services--garde-animaux--versailles.html"
+    },
+    {
+      "source": "/services/bricolage/paris",
+      "destination": "/__seo/services--bricolage--paris.html"
+    },
+    {
+      "source": "/services/bricolage/boulogne-billancourt",
+      "destination": "/__seo/services--bricolage--boulogne-billancourt.html"
+    },
+    {
+      "source": "/services/bricolage/versailles",
+      "destination": "/__seo/services--bricolage--versailles.html"
+    },
+    {
+      "source": "/services/bricolage/creteil",
+      "destination": "/__seo/services--bricolage--creteil.html"
+    },
+    {
+      "source": "/services/jardinage/paris",
+      "destination": "/__seo/services--jardinage--paris.html"
+    },
+    {
+      "source": "/services/jardinage/versailles",
+      "destination": "/__seo/services--jardinage--versailles.html"
+    },
+    {
+      "source": "/services/jardinage/saint-germain-en-laye",
+      "destination": "/__seo/services--jardinage--saint-germain-en-laye.html"
+    },
+    {
+      "source": "/services/jardinage/rueil-malmaison",
+      "destination": "/__seo/services--jardinage--rueil-malmaison.html"
+    },
+    {
+      "source": "/services/jardinage/maisons-laffitte",
+      "destination": "/__seo/services--jardinage--maisons-laffitte.html"
+    },
+    {
+      "source": "/services/menage-repassage/bougival",
+      "destination": "/__seo/services--menage-repassage--bougival.html"
+    },
+    {
+      "source": "/services/menage-repassage/le-port-marly",
+      "destination": "/__seo/services--menage-repassage--le-port-marly.html"
+    },
+    {
+      "source": "/services/menage-repassage/melun",
+      "destination": "/__seo/services--menage-repassage--melun.html"
+    },
+    {
+      "source": "/services/menage-repassage/meaux",
+      "destination": "/__seo/services--menage-repassage--meaux.html"
+    },
+    {
+      "source": "/services/menage-repassage/cergy",
+      "destination": "/__seo/services--menage-repassage--cergy.html"
+    },
+    {
+      "source": "/services/menage-repassage/massy",
+      "destination": "/__seo/services--menage-repassage--massy.html"
+    },
+    {
+      "source": "/services/menage-repassage/saint-denis",
+      "destination": "/__seo/services--menage-repassage--saint-denis.html"
+    },
+    {
+      "source": "/services/garde-enfants/bougival",
+      "destination": "/__seo/services--garde-enfants--bougival.html"
+    },
+    {
+      "source": "/services/garde-enfants/le-port-marly",
+      "destination": "/__seo/services--garde-enfants--le-port-marly.html"
+    },
+    {
+      "source": "/services/garde-enfants/melun",
+      "destination": "/__seo/services--garde-enfants--melun.html"
+    },
+    {
+      "source": "/services/garde-enfants/meaux",
+      "destination": "/__seo/services--garde-enfants--meaux.html"
+    },
+    {
+      "source": "/services/garde-enfants/cergy",
+      "destination": "/__seo/services--garde-enfants--cergy.html"
+    },
+    {
+      "source": "/services/garde-enfants/saint-denis",
+      "destination": "/__seo/services--garde-enfants--saint-denis.html"
+    },
+    {
       "source": "/packages",
       "destination": "/__seo/packages.html"
     },

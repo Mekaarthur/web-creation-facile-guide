@@ -1,297 +1,55 @@
-﻿import { useParams, Navigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { MapPin, Star, Shield, Clock, ChevronRight, Phone, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, MapPin } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import {
-  getServiceBySlug,
-  getCityBySlug,
-  getCitiesByDepartment,
-  generateLocalSEOTitle,
-  generateLocalSEODescription,
-  generateLocalKeywords,
-  generateLocalStructuredData,
-  services,
-  departments,
-} from '@/data/seoLocalData';
+import SEOOptimization from '@/components/SEOOptimization';
+import { usePublicCopy } from '@/hooks/usePublicCopy';
+import { getServiceBySlug,getCityBySlug,getCitiesByDepartment,generateLocalSEOTitle,generateLocalSEODescription,generateLocalStructuredData,services } from '@/data/seoLocalData';
+import seoRoutes from '@/utils/seoRoutes.json';
+import { RegionalZoneLinks,regionalPath } from './RegionalServices';
 
-const LocalServicePage = () => {
-  const { category: serviceSlug, slug: citySlug } = useParams<{ category: string; slug: string }>();
-
-  const service = serviceSlug ? getServiceBySlug(serviceSlug) : undefined;
-  const city = citySlug ? getCityBySlug(citySlug) : undefined;
-
-  // Redirection si service ou ville non trouvé
-  if (!service || !city) {
-    return <Navigate to="/services" replace />;
-  }
-
-  const bookingPath = ({
-    menage: "/bika-maison", "garde-enfants": "/services/kids/garde-enfants-babysitting",
-    "aide-seniors": "/bika-seniors", "soutien-scolaire": "/services/kids/soutien-scolaire",
-    "pet-sitting": "/bika-animals", bricolage: "/services/maison/maintenance",
-    jardinage: "/services/maison/entretien-jardins-espaces-verts",
-  } as Record<string, string>)[service.id] ?? "/services";
-  const title = generateLocalSEOTitle(service, city);
-  const description = generateLocalSEODescription(service, city);
-  const keywords = generateLocalKeywords(service, city);
-  const structuredData = generateLocalStructuredData(service, city);
-  const canonicalUrl = `https://bikawo.com/services/${service.slug}/${city.slug}`;
-
-  // Villes du même département pour le maillage interne
-  const nearbyCities = getCitiesByDepartment(city.departmentCode)
-    .filter(c => c.slug !== city.slug)
-    .slice(0, 6);
-
-  // Autres services pour le maillage
-  const otherServices = services.filter(s => s.slug !== service.slug).slice(0, 4);
-
-  const benefits = [
-    { icon: Shield, text: 'Prestataires vérifiés et assurés' },
-    { icon: Star, text: 'Note moyenne de 4.8/5' },
-    { icon: Clock, text: 'Disponible 7j/7' },
-    { icon: CheckCircle2, text: service.taxCreditEligible ? '50% de crédit d\'impôt' : 'Service de qualité' },
-  ];
-
-  return (
-    <>
-      <Helmet>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <meta name="keywords" content={keywords.join(', ')} />
-        <link rel="canonical" href={canonicalUrl} />
-        
-        {/* Open Graph */}
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:type" content="website" />
-        <meta property="og:locale" content="fr_FR" />
-        
-        {/* Geo Tags */}
-        <meta name="geo.region" content={`FR-${city.departmentCode}`} />
-        <meta name="geo.placename" content={city.name} />
-        
-        {/* Structured Data */}
-        <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
-        </script>
-      </Helmet>
-
-      <Navbar />
-
-      <main className="min-h-screen bg-background">
-        {/* Breadcrumb */}
-        <nav className="bg-muted/30 py-3 border-b" aria-label="Fil d'Ariane">
-          <div className="container mx-auto px-4">
-            <ol className="flex items-center gap-2 text-sm flex-wrap">
-              <li>
-                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors">
-                  Accueil
-                </Link>
-              </li>
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              <li>
-                <Link to="/services" className="text-muted-foreground hover:text-primary transition-colors">
-                  Services
-                </Link>
-              </li>
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              <li>
-                <Link to={`/services?category=${service.id}`} className="text-muted-foreground hover:text-primary transition-colors">
-                  {service.shortName}
-                </Link>
-              </li>
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              <li className="text-foreground font-medium" aria-current="page">
-                {city.name}
-              </li>
-            </ol>
-          </div>
-        </nav>
-
-        {/* Hero Section */}
-        <section className="py-12 md:py-20 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
-                <MapPin className="h-4 w-4" />
-                <span className="text-sm font-medium">{city.name} ({city.departmentCode})</span>
-              </div>
-              
-              <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-                {service.name} à {city.name}
-              </h1>
-              
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                {description}
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" className="gap-2" asChild>
-                  <Link to={bookingPath}>
-                  Réserver maintenant
-                  <ChevronRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="gap-2">
-                  <a href="tel:+33609085390">
-                    <Phone className="h-4 w-4" />
-                    06 09 08 53 90
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Benefits Section */}
-        <section className="py-12 border-b">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {benefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-center text-center p-4">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-                    <benefit.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <p className="text-sm font-medium text-foreground">{benefit.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Service Details */}
-        <section className="py-12 md:py-16">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">
-                Pourquoi choisir Bikawo pour votre {service.shortName.toLowerCase()} à {city.name} ?
-              </h2>
-              
-              <div className="prose prose-lg max-w-none text-muted-foreground">
-                <p>
-                  Bikawo vous accompagne dans votre quotidien à {city.name} et ses environs en {city.department}. 
-                  Notre équipe de prestataires qualifiés et vérifiés est à votre disposition pour vous offrir 
-                  un service de {service.shortName.toLowerCase()} de qualité, adapté à vos besoins.
-                </p>
-                
-                <p>
-                  Que vous soyez une famille active, un senior souhaitant rester à domicile, ou un professionnel 
-                  débordé, nous avons la solution pour vous. Nos intervenants sont sélectionnés avec soin et 
-                  bénéficient de formations régulières pour garantir votre entière satisfaction.
-                </p>
-
-                {service.taxCreditEligible && (
-                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-6 my-6">
-                    <h3 className="text-lg font-semibold text-primary mb-2">
-                      💰 Crédit d’impôt annuel sous conditions
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-0">
-                      Les prestations éligibles de {service.shortName.toLowerCase()} peuvent ouvrir droit au crédit d'impôt.
-                      Vous réglez le prix total. Le crédit d’impôt est déclaré annuellement, sous conditions.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Nearby Cities - Internal Linking */}
-        <section className="py-12 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <h2 className="text-2xl font-bold text-foreground mb-6 text-center">
-              {service.shortName} dans les villes proches
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-4xl mx-auto">
-              {nearbyCities.map((nearbyCity) => (
-                <Link
-                  key={nearbyCity.slug}
-                  to={`/services/${service.slug}/${nearbyCity.slug}`}
-                  className="bg-background rounded-lg p-4 text-center hover:shadow-md transition-shadow border"
-                >
-                  <MapPin className="h-5 w-5 text-primary mx-auto mb-2" />
-                  <span className="text-sm font-medium text-foreground">{nearbyCity.name}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Other Services - Cross-linking */}
-        <section className="py-12">
-          <div className="container mx-auto px-4">
-            <h2 className="text-2xl font-bold text-foreground mb-6 text-center">
-              Autres services à {city.name}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-              {otherServices.map((otherService) => (
-                <Link
-                  key={otherService.slug}
-                  to={`/services/${otherService.slug}/${city.slug}`}
-                >
-                  <Card className="h-full hover:shadow-lg transition-shadow">
-                    <CardContent className="p-6">
-                      <h3 className="font-semibold text-foreground mb-2">{otherService.shortName}</h3>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {otherService.description}
-                      </p>
-                      {otherService.taxCreditEligible && (
-                        <span className="inline-block mt-3 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
-                          50% crédit d'impôt
-                        </span>
-                      )}
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-16 bg-primary text-primary-foreground">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">
-              Prêt à simplifier votre quotidien à {city.name} ?
-            </h2>
-            <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">
-              Réservez votre prestation de {service.shortName.toLowerCase()} en quelques clics. 
-              C'est simple, rapide et sans engagement.
-            </p>
-            <Button size="lg" variant="secondary" className="gap-2" asChild>
-                  <Link to={bookingPath}>
-              Commencer maintenant
-              <ChevronRight className="h-4 w-4" />
-                  </Link>
-            </Button>
-          </div>
-        </section>
-
-        {/* All Departments Links - Footer SEO */}
-        <section className="py-12 border-t">
-          <div className="container mx-auto px-4">
-            <h2 className="text-xl font-bold text-foreground mb-6 text-center">
-              {service.shortName} en Île-de-France
-            </h2>
-            <div className="flex flex-wrap justify-center gap-4">
-              {departments.map((dept) => (
-                <div key={dept.code} className="text-center">
-                  <span className="text-sm font-medium text-muted-foreground">{dept.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-
-    </>
-  );
+const bookingPaths:Record<string,string>={
+  menage:'/bika-maison','garde-enfants':'/services/kids/garde-enfants-babysitting',
+  'aide-seniors':'/bika-seniors','soutien-scolaire':'/services/kids/soutien-scolaire',
+  'pet-sitting':'/bika-animals',bricolage:'/services/maison/maintenance',jardinage:'/services/maison/entretien-jardins-espaces-verts'
 };
-
-export default LocalServicePage;
+// Service-specific practical guidance, not fabricated local offices or staff.
+const guidance:Record<string,[string,string,string,string]> = {
+ menage:['Précisez les pièces, le volume de linge et les tâches prioritaires. Le forfait produits ménagers, si nécessaire, est distinct des heures de service.','Indicate the rooms, laundry volume and priority tasks. Cleaning supplies, if needed, are separate from service hours.','Ménage et repassage','Cleaning and ironing'],
+ 'garde-enfants':['Indiquez l’âge des enfants, les horaires et les consignes de garde au domicile. Les conditions d’éligibilité et les qualifications nécessaires sont vérifiées.','Specify children’s ages, times and instructions for home childcare. Eligibility and required qualifications are checked.','Garde d’enfants','Childcare'],
+ 'aide-seniors':['Décrivez les besoins du proche, ses préférences et les tâches non médicales attendues. Les prestations doivent correspondre au périmètre autorisé.','Describe your loved one’s needs and expected non-medical tasks. Services must fit the authorised scope.','Aide aux proches','Support for loved ones'],
+ 'soutien-scolaire':['Précisez le niveau scolaire, les matières et les disponibilités pour organiser des séances à domicile.','Specify the school level, subjects and availability for sessions at home.','Soutien scolaire','Tutoring'],
+ 'pet-sitting':['Indiquez l’animal, ses habitudes et les consignes de garde. Les soins vétérinaires ne sont pas compris dans l’avantage fiscal affiché.','Specify your pet, routine and care instructions. Veterinary treatment is not included in the tax estimate.','Garde d’animaux','Pet care'],
+ bricolage:['Décrivez les petits travaux et le matériel nécessaire avant de confirmer la demande. Les travaux hors périmètre ne sont pas couverts.','Describe small jobs and required equipment before confirming. Work outside the permitted scope is excluded.','Petits travaux','Small home repairs'],
+ jardinage:['Précisez la surface, les tâches d’entretien et l’accès au jardin. Les limites fiscales spécifiques restent applicables.','Specify the area, maintenance tasks and garden access. Specific tax limits still apply.','Jardinage','Gardening']
+};
+export default function LocalServicePage(){
+  const {category,slug}=useParams();
+  const {copy}=usePublicCopy();
+  const service=category?getServiceBySlug(category):undefined;
+  const city=slug?getCityBySlug(slug):undefined;
+  if(!service||!city)return <><Navbar/><SEOOptimization title="Service introuvable" noIndex/><main className="container mx-auto min-h-[50vh] px-4 py-24"><h1 className="text-2xl font-bold">{copy('Service introuvable','Service not found')}</h1><Link className="text-primary underline" to="/services">{copy('Voir les services','View services')}</Link></main><Footer/></>;
+  const route=`/services/${service.slug}/${city.slug}`;
+  const listed=Object.prototype.hasOwnProperty.call(seoRoutes,route);
+  const zone=city.departmentCode==='60'?regionalPath:'/services/zone/'+city.departmentCode;
+  const booking=bookingPaths[service.id]??'/services';
+  const g=guidance[service.id];
+  const label=g?copy(g[2],g[3]):service.name;
+  const nearby=getCitiesByDepartment(city.departmentCode).filter(c=>c.slug!==city.slug&&Object.prototype.hasOwnProperty.call(seoRoutes,`/services/${service.slug}/${c.slug}`)).slice(0,6);
+  const others=services.filter(s=>s.id!==service.id&&Object.prototype.hasOwnProperty.call(seoRoutes,`/services/${s.slug}/${city.slug}`));
+  return <><Navbar/><SEOOptimization title={generateLocalSEOTitle(service,city)} description={generateLocalSEODescription(service,city)} noIndex={!listed} structuredData={listed?generateLocalStructuredData(service,city):undefined}/>
+    <main className="container mx-auto max-w-6xl space-y-8 px-4 pb-12 pt-24">
+      <nav className="text-sm text-muted-foreground"><Link className="text-primary" to="/services">{copy('Services','Services')}</Link> / <Link to={zone}>{city.department}</Link> / {city.name}</nav>
+      <header className="grid gap-6 rounded-2xl bg-secondary/50 p-6 md:grid-cols-2 md:p-9">
+        <div className="space-y-4"><p className="flex items-center gap-2 text-sm font-semibold text-primary"><MapPin className="h-4 w-4"/>{city.name} ({city.departmentCode})</p>
+          <h1 className="text-3xl font-bold sm:text-4xl">{label} {copy('à','in')} {city.name}</h1>
+          <p className="text-muted-foreground">{copy('Choisissez votre adresse, vos heures et vos créneaux. Bikawô recherche les intervenants pouvant réaliser votre prestation et confirme le planning.','Choose your address, hours and preferred times. Bikawô looks for suitable professionals and confirms the schedule.')}</p>
+          <div className="flex flex-wrap gap-2"><Link to={booking} className="rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">{copy('Choisir ma prestation','Choose my service')} <ArrowRight className="inline h-4 w-4"/></Link><Link to="/packages" className="rounded-xl border bg-background px-5 py-3 font-semibold">{copy('Composer un package','Build a package')}</Link></div>
+        </div><img src="/seo/hero.webp" alt={copy('Une famille à domicile','A family at home')} width={1200} height={630} fetchPriority="high" className="w-full rounded-xl object-cover"/>
+      </header>
+      <section className="rounded-xl border bg-card p-5"><h2 className="text-xl font-bold">{copy('Préparer votre réservation','Prepare your booking')}</h2><p className="mt-2 text-muted-foreground">{g?copy(g[0],g[1]):copy('Décrivez votre besoin à Bikawô.','Tell Bikawô what you need.')}</p><p className="mt-3 text-sm text-muted-foreground">{copy('Les créneaux souhaités ne garantissent pas une affectation immédiate. Si un package prépayé ne peut être assuré, il est intégralement remboursé.','Requested times do not guarantee immediate assignment. An unfulfilled prepaid package is fully refunded.')}</p><Link to="/contact" className="mt-3 inline-block font-semibold text-primary underline">{copy('Nous contacter','Contact us')}</Link></section>
+      <section className="rounded-xl border p-5"><h2 className="text-xl font-bold">{copy('Tarif et crédit d’impôt annuel','Price and annual tax relief')}</h2><p className="mt-2 text-muted-foreground">{copy('Le prix total est indiqué avant règlement. Les prestations fiscalement admissibles peuvent ouvrir droit à un crédit d’impôt annuel sous conditions ; aucune avance immédiate n’est actuellement disponible.','The total price is shown before payment. Eligible services may qualify for annual tax relief subject to conditions; immediate advance is currently unavailable.')}</p><Link to="/credit-impot" className="mt-3 inline-block text-primary underline">{copy('Voir les conditions','See conditions')}</Link></section>
+      {(nearby.length>0||others.length>0)&&<section><h2 className="text-xl font-bold">{copy('Autres services et communes','Other services and towns')}</h2><div className="mt-3 flex flex-wrap gap-2">{nearby.map(c=><Link key={c.slug} className="rounded-lg border px-3 py-2 text-sm hover:border-primary" to={`/services/${service.slug}/${c.slug}`}>{c.name}</Link>)}{others.map(s=><Link key={s.slug} className="rounded-lg border px-3 py-2 text-sm hover:border-primary" to={`/services/${s.slug}/${city.slug}`}>{s.shortName}</Link>)}</div></section>}
+      <RegionalZoneLinks/>
+    </main><Footer/></>;
+}

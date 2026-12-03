@@ -30,8 +30,10 @@ for(const [route,entry] of Object.entries(routes)){
 fs.writeFileSync(new URL('__seo/spa.html',dist),render('',{title:'Services à domicile | Bikawô',description:'Découvrez les offres et prestations Bikawô.',image:'/seo/hero.webp',index:true}));
 fs.writeFileSync(new URL('__seo/private.html',dist),render('',{title:'Mon espace | Bikawô',description:'Espace personnel et réservation Bikawô.',image:'/seo/hero.webp',index:false}));
 // Update the main sitemap using real canonical routes; keep separate existing blog/local sitemaps.
-const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.entries(routes).filter(([,r])=>r.index).map(([r])=>`  <url><loc>${origin+r}</loc></url>`).join('\n')+'\n</urlset>\n';
+const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.entries(routes).filter(([route,r])=>r.index&&!route.startsWith('/services/')).map(([r])=>`  <url><loc>${origin+r}</loc></url>`).join('\n')+'\n</urlset>\n';
 fs.writeFileSync(new URL('sitemap.xml',dist),xml);
+const localXml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.entries(routes).filter(([route,r])=>r.index&&route.startsWith('/services/')).map(([r])=>`  <url><loc>${origin+r}</loc></url>`).join('\n')+'\n</urlset>\n';
+fs.writeFileSync(new URL('sitemap-local.xml',dist),localXml);
 fs.writeFileSync(new URL('sitemap-index.xml',dist),'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+['sitemap.xml','sitemap-blog.xml','sitemap-local.xml'].filter(p=>fs.existsSync(new URL(p,dist))).map(p=>`  <sitemap><loc>${origin}/${p}</loc></sitemap>`).join('\n')+'\n</sitemapindex>\n');
 fs.writeFileSync(new URL('llms.txt',dist),'# Bikawô\n\n> Plateforme de services à domicile en Île-de-France. Huit packages personnalisables et prestations à l’unité. Bikawô organise les interventions après paiement. Crédit d’impôt annuel sous conditions ; avance immédiate non disponible.\n\n'+Object.entries(routes).filter(([,r])=>r.index).map(([r,m])=>`- [${m.title}](${origin+r}): ${m.description}`).join('\n')+'\n');
 console.log('SEO: generated '+Object.keys(routes).length+' canonical HTML pages and sitemap.');
