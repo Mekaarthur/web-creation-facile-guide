@@ -1,5 +1,236 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    {
+      "source": "/packages",
+      "destination": "/__seo/packages.html"
+    },
+    {
+      "source": "/packages/active",
+      "destination": "/__seo/packages--active.html"
+    },
+    {
+      "source": "/packages/famille-serenite",
+      "destination": "/__seo/packages--famille-serenite.html"
+    },
+    {
+      "source": "/packages/parent-solo",
+      "destination": "/__seo/packages--parent-solo.html"
+    },
+    {
+      "source": "/packages/vacances-sereines",
+      "destination": "/__seo/packages--vacances-sereines.html"
+    },
+    {
+      "source": "/packages/soiree-libre",
+      "destination": "/__seo/packages--soiree-libre.html"
+    },
+    {
+      "source": "/packages/repit",
+      "destination": "/__seo/packages--repit.html"
+    },
+    {
+      "source": "/packages/autonomie",
+      "destination": "/__seo/packages--autonomie.html"
+    },
+    {
+      "source": "/packages/sur-mesure",
+      "destination": "/__seo/packages--sur-mesure.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/__seo/services.html"
+    },
+    {
+      "source": "/bika-maison",
+      "destination": "/__seo/bika-maison.html"
+    },
+    {
+      "source": "/bika-kids",
+      "destination": "/__seo/bika-kids.html"
+    },
+    {
+      "source": "/bika-seniors",
+      "destination": "/__seo/bika-seniors.html"
+    },
+    {
+      "source": "/bika-animals",
+      "destination": "/__seo/bika-animals.html"
+    },
+    {
+      "source": "/bika-vie",
+      "destination": "/__seo/bika-vie.html"
+    },
+    {
+      "source": "/bika-travel",
+      "destination": "/__seo/bika-travel.html"
+    },
+    {
+      "source": "/bika-plus",
+      "destination": "/__seo/bika-plus.html"
+    },
+    {
+      "source": "/bika-pro",
+      "destination": "/__seo/bika-pro.html"
+    },
+    {
+      "source": "/bika-pro-clean",
+      "destination": "/__seo/bika-pro-clean.html"
+    },
+    {
+      "source": "/bika-pro-admin",
+      "destination": "/__seo/bika-pro-admin.html"
+    },
+    {
+      "source": "/credit-impot",
+      "destination": "/__seo/credit-impot.html"
+    },
+    {
+      "source": "/a-propos-de-nous",
+      "destination": "/__seo/a-propos-de-nous.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/__seo/contact.html"
+    },
+    {
+      "source": "/aide",
+      "destination": "/__seo/aide.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/__seo/blog.html"
+    },
+    {
+      "source": "/nous-recrutons",
+      "destination": "/__seo/nous-recrutons.html"
+    },
+    {
+      "source": "/information-consommateurs",
+      "destination": "/__seo/information-consommateurs.html"
+    },
+    {
+      "source": "/mentions-legales",
+      "destination": "/__seo/mentions-legales.html"
+    },
+    {
+      "source": "/politique-confidentialite",
+      "destination": "/__seo/politique-confidentialite.html"
+    },
+    {
+      "source": "/politique-cookies",
+      "destination": "/__seo/politique-cookies.html"
+    },
+    {
+      "source": "/cgu",
+      "destination": "/__seo/cgu.html"
+    },
+    {
+      "source": "/auth",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/email/verify",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/update-password",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/espace-personnel",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/espace-prestataire",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/dashboard-client",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/dashboard-prestataire",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/provider/dashboard",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/provider-onboarding",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/provider/zones",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/panier",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/payment",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/payment-success",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/payment-canceled",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/reservation-confirmee",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/devis-confirme",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/analytics-seo",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/config-messages",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/modern-admin",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/email/verify/:path*",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/modern-admin/:path*",
+      "destination": "/__seo/private.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/__seo/spa.html"
+    }
   ]
 }

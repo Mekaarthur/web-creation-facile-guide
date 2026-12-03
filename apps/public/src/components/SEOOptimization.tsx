@@ -1,3 +1,5 @@
+import seoRoutes from "@/utils/seoRoutes.json";
+import seoBrand from "@/utils/seoBrand.json";
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
@@ -16,34 +18,38 @@ interface SEOOptimizationProps {
 }
 
 const SEOOptimization = ({
-  title = "Bikawo - La charge mentale en moins, la sérénité en plus",
-  description = "Services d'assistance familiale combinés avec un seul prestataire de confiance. Préparation culinaire / batch cooking, garde d'enfants, aide administrative. Réactivité et flexibilité garanties.",
+  title = "Services à domicile | Bikawô",
+  description = "Packages familiaux et prestations à domicile à la carte en Île-de-France.",
   keywords = "charge mentale, assistance familiale, garde enfants, préparation culinaire, batch cooking, services à domicile, délégation tâches, conciergerie familiale, Paris, France",
-  image = "/images/bikawo-hero.png",
+  image = "/seo/hero.webp",
   url,
   type = "website",
   noIndex = false,
   publishedTime,
   modifiedTime,
-  author = "Bikawo",
+  author = "Bikawô",
   structuredData,
 }: SEOOptimizationProps) => {
   const location = useLocation();
-  const fullTitle = title.includes("Bikawo") ? title : `${title} | Bikawo`;
-  const canonicalUrl = url
+  const route=location.pathname.replace(/\/$/,"")||"/";
+  const entry=(seoRoutes as Record<string,{title:string;description:string;image:string;index:boolean}>)[route];
+  const fullTitle = entry?.title ?? (/bikaw[oô]/i.test(title) ? title : `${title} | Bikawô`);
+  const pageDescription=entry?.description ?? description;
+  const pageImage=entry?.image ?? image;
+  const pageStructuredData=route==="/" ? seoBrand : structuredData;
+  const canonicalUrl = entry ? `https://bikawo.com${route}` : url
     ? (url.startsWith("http") ? url : `https://bikawo.com${url}`)
     : `https://bikawo.com${location.pathname}`;
-  const fullImageUrl = image.startsWith("http") ? image : `https://bikawo.com${image}`;
+  const fullImageUrl = pageImage.startsWith("http") ? pageImage : `https://bikawo.com${pageImage}`;
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
-      <meta name="description" content={description} />
-      <meta name="keywords" content={keywords} />
+      <meta name="description" content={pageDescription} />
       <meta name="author" content={author} />
       <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"} />
       <meta name="language" content="French" />
-      <meta name="application-name" content="Bikawo" />
+      <meta name="application-name" content="Bikawô" />
 
       {/* Balises géographiques — SEO local */}
       <meta name="geo.region" content="FR-75" />
@@ -54,18 +60,18 @@ const SEOOptimization = ({
       {/* Open Graph */}
       <meta property="og:type" content={type} />
       <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
+      <meta property="og:description" content={pageDescription} />
       <meta property="og:image" content={fullImageUrl} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      {pageImage.startsWith("/seo/")&&<meta property="og:image:width" content="1200" />}
+      {pageImage.startsWith("/seo/")&&<meta property="og:image:height" content="630" />}
       <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:site_name" content="Bikawo" />
+      <meta property="og:site_name" content="Bikawô" />
       <meta property="og:locale" content="fr_FR" />
 
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
+      <meta name="twitter:description" content={pageDescription} />
       <meta name="twitter:image" content={fullImageUrl} />
 
       {/* Article meta */}
@@ -74,14 +80,12 @@ const SEOOptimization = ({
       {type === "article" && <meta property="article:author" content={author} />}
 
       {/* Canonical + hreflang */}
-      <link rel="canonical" href={canonicalUrl} />
-      <link rel="alternate" hrefLang="fr" href={canonicalUrl} />
-      <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+      {!noIndex&&<link rel="canonical" href={canonicalUrl} />}
 
       {/* Structured data JSON-LD */}
-      {structuredData && (
+      {pageStructuredData && (
         <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
+          {JSON.stringify(pageStructuredData)}
         </script>
       )}
     </Helmet>

@@ -16,10 +16,10 @@ export default defineConfig((_env) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'lovable-uploads/*.png', 'hero-mobile.webp', 'hero-desktop.webp'],
       manifest: {
-        name: 'Bikawo - La charge mentale en moins',
-        short_name: 'Bikawo',
-        description: 'Services d\'assistance familiale combinés avec un seul prestataire de confiance',
-        theme_color: '#2563eb',
+        name: 'Bikawô — Services à domicile',
+        short_name: 'Bikawô',
+        description: 'Packages familiaux et prestations à domicile à la carte.',
+        theme_color: '#B54E2C',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
@@ -54,7 +54,7 @@ export default defineConfig((_env) => ({
           {
             name: 'Mon espace',
             short_name: 'Espace',
-            url: '/espace-client',
+            url: '/espace-personnel',
             icons: [{ src: '/pwa-icon-192.png', sizes: '192x192' }]
           }
         ]
@@ -63,6 +63,7 @@ export default defineConfig((_env) => ({
         skipWaiting: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        globIgnores: ['**/node_modules/**/*', '**/seo/**/*', '**/__seo/**/*'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

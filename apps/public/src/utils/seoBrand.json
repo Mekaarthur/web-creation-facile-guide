@@ -1,0 +1,25 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://bikawo.com/#organization",
+      "name": "Bikawô",
+      "alternateName": "Bikawo",
+      "url": "https://bikawo.com/",
+      "logo": "https://bikawo.com/seo/favicon-192.png",
+      "email": "contact@bikawo.com",
+      "telephone": "+33609085390",
+      "areaServed": {"@type": "AdministrativeArea", "name": "Île-de-France"}
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://bikawo.com/#website",
+      "name": "Bikawô",
+      "alternateName": "Bikawo",
+      "url": "https://bikawo.com/",
+      "inLanguage": "fr",
+      "publisher": {"@id": "https://bikawo.com/#organization"}
+    }
+  ]
+}
