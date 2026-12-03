@@ -223,6 +223,15 @@ export const cities: LocalCity[] = [
   { name: 'Brunoy', slug: 'brunoy', department: 'Essonne', departmentCode: '91', keywords: ['brunoy'] },
   { name: 'Longjumeau', slug: 'longjumeau', department: 'Essonne', departmentCode: '91', keywords: ['longjumeau'] },
 
+  { name: 'Bougival', slug: 'bougival', department: 'Yvelines', departmentCode: '78', keywords: ['bougival'] },
+  { name: 'Le Port-Marly', slug: 'le-port-marly', department: 'Yvelines', departmentCode: '78', keywords: ['le-port-marly'] },
+  { name: 'Melun', slug: 'melun', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['melun'] },
+  { name: 'Meaux', slug: 'meaux', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['meaux'] },
+  { name: 'Chelles', slug: 'chelles', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['chelles'] },
+  { name: 'Torcy', slug: 'torcy', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['torcy'] },
+  { name: 'Fontainebleau', slug: 'fontainebleau', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['fontainebleau'] },
+  { name: 'Pontault-Combault', slug: 'pontault-combault', department: 'Seine-et-Marne', departmentCode: '77', keywords: ['pontault-combault'] },
+
   // Oise (60)
   { name: 'Beauvais', slug: 'beauvais', department: 'Oise', departmentCode: '60', population: 56254, keywords: ['beauvais'] },
   { name: 'Compiègne', slug: 'compiegne', department: 'Oise', departmentCode: '60', population: 40860, keywords: ['compiègne', 'compiegne'] },
@@ -245,7 +254,7 @@ export const departments = [
   { code: '95', name: "Val-d'Oise", shortName: '95' },
   { code: '78', name: 'Yvelines', shortName: '78' },
   { code: '91', name: 'Essonne', shortName: '91' },
-  { code: '60', name: 'Oise', shortName: '60' },
+  { code: '77', name: 'Seine-et-Marne', shortName: '77' },
 ];
 
 // Fonctions utilitaires
@@ -262,14 +271,11 @@ export const getServiceBySlug = (slug: string): LocalService | undefined => {
 };
 
 // Génération des métadonnées SEO
-export const generateLocalSEOTitle = (service: LocalService, city: LocalCity): string => {
-  return `${service.name} à ${city.name} | Bikawo - Services de confiance`;
-};
+export const generateLocalSEOTitle = (service: LocalService, city: LocalCity): string =>
+  `${service.name} à ${city.name} | Bikawô`;
 
-export const generateLocalSEODescription = (service: LocalService, city: LocalCity): string => {
-  const taxCredit = service.taxCreditEligible ? ' Bénéficiez de 50% de crédit d\'impôt.' : '';
-  return `Trouvez un professionnel de ${service.shortName.toLowerCase()} de confiance à ${city.name} (${city.departmentCode}). Réservation simple, prestataires vérifiés.${taxCredit} La charge mentale en moins, la sérénité en plus.`;
-};
+export const generateLocalSEODescription = (service: LocalService, city: LocalCity): string =>
+  `Réservez ${service.shortName.toLowerCase()} à domicile à ${city.name} (${city.departmentCode}). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.`;
 
 export const generateLocalKeywords = (service: LocalService, city: LocalCity): string[] => {
   const baseKeywords = [
@@ -291,42 +297,13 @@ export const generateLocalKeywords = (service: LocalService, city: LocalCity): s
 };
 
 // Génération des données structurées locales
-export const generateLocalStructuredData = (service: LocalService, city: LocalCity) => {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "name": generateLocalSEOTitle(service, city),
-    "description": generateLocalSEODescription(service, city),
-    "provider": {
-      "@type": "LocalBusiness",
-      "name": "Bikawo",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": city.name,
-        "addressRegion": city.department,
-        "postalCode": city.departmentCode,
-        "addressCountry": "FR"
-      },
-      "areaServed": {
-        "@type": "City",
-        "name": city.name
-      },
-      "telephone": "+33609085390",
-      "url": `https://bikawo.com/services/${service.slug}/${city.slug}`
-    },
-    "areaServed": {
-      "@type": "City",
-      "name": city.name,
-      "containedInPlace": {
-        "@type": "AdministrativeArea",
-        "name": city.department
-      }
-    },
-    "serviceType": service.name,
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "EUR",
-      "availability": "https://schema.org/InStock"
-    }
-  };
-};
+export const generateLocalStructuredData = (service: LocalService, city: LocalCity) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": generateLocalSEOTitle(service, city),
+  "description": generateLocalSEODescription(service, city),
+  "provider": {"@id":"https://bikawo.com/#organization","@type":"Organization","name":"Bikawô","url":"https://bikawo.com/"},
+  "areaServed": {"@type":"City","name":city.name,"containedInPlace":{"@type":"AdministrativeArea","name":city.department}},
+  "serviceType":service.name,
+  "url":`https://bikawo.com/services/${service.slug}/${city.slug}`
+});

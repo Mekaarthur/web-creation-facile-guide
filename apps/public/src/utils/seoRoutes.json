@@ -190,5 +190,419 @@
     "description": "Consultez les conditions applicables à la plateforme et aux réservations Bikawô.",
     "image": "/seo/hero.webp",
     "index": true
+  },
+  "/services/zone/ile-de-france": {
+    "title": "Services à domicile en Île-de-France | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Île-de-France avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/75": {
+    "title": "Services à domicile à Paris | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants et repas à domicile à Paris. Réservez vos créneaux avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/77": {
+    "title": "Services à domicile en Seine-et-Marne | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Seine-et-Marne avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/78": {
+    "title": "Services à domicile en Yvelines | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Yvelines avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/91": {
+    "title": "Services à domicile en Essonne | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Essonne avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/92": {
+    "title": "Services à domicile en Hauts-de-Seine | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Hauts-de-Seine avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/93": {
+    "title": "Services à domicile en Seine-Saint-Denis | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Seine-Saint-Denis avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/94": {
+    "title": "Services à domicile en Val-de-Marne | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Val-de-Marne avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/zone/95": {
+    "title": "Services à domicile en Val-d’Oise | Bikawô",
+    "description": "Ménage, repassage, garde d’enfants, repas et aide administrative : composez votre réservation en Val-d’Oise avec Bikawô.",
+    "image": "/seo/family.webp",
+    "index": true
+  },
+  "/services/menage-repassage/paris": {
+    "title": "Ménage et repassage à domicile à Paris | Bikawô",
+    "description": "Réservez ménage à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/boulogne-billancourt": {
+    "title": "Ménage et repassage à domicile à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez ménage à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/neuilly-sur-seine": {
+    "title": "Ménage et repassage à domicile à Neuilly-sur-Seine | Bikawô",
+    "description": "Réservez ménage à domicile à Neuilly-sur-Seine (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/levallois-perret": {
+    "title": "Ménage et repassage à domicile à Levallois-Perret | Bikawô",
+    "description": "Réservez ménage à domicile à Levallois-Perret (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/issy-les-moulineaux": {
+    "title": "Ménage et repassage à domicile à Issy-les-Moulineaux | Bikawô",
+    "description": "Réservez ménage à domicile à Issy-les-Moulineaux (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/versailles": {
+    "title": "Ménage et repassage à domicile à Versailles | Bikawô",
+    "description": "Réservez ménage à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/saint-germain-en-laye": {
+    "title": "Ménage et repassage à domicile à Saint-Germain-en-Laye | Bikawô",
+    "description": "Réservez ménage à domicile à Saint-Germain-en-Laye (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/vincennes": {
+    "title": "Ménage et repassage à domicile à Vincennes | Bikawô",
+    "description": "Réservez ménage à domicile à Vincennes (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/creteil": {
+    "title": "Ménage et repassage à domicile à Créteil | Bikawô",
+    "description": "Réservez ménage à domicile à Créteil (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/montreuil": {
+    "title": "Ménage et repassage à domicile à Montreuil | Bikawô",
+    "description": "Réservez ménage à domicile à Montreuil (93). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/paris": {
+    "title": "Garde d'enfants et babysitting à Paris | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/boulogne-billancourt": {
+    "title": "Garde d'enfants et babysitting à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/neuilly-sur-seine": {
+    "title": "Garde d'enfants et babysitting à Neuilly-sur-Seine | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Neuilly-sur-Seine (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/levallois-perret": {
+    "title": "Garde d'enfants et babysitting à Levallois-Perret | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Levallois-Perret (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/versailles": {
+    "title": "Garde d'enfants et babysitting à Versailles | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/saint-germain-en-laye": {
+    "title": "Garde d'enfants et babysitting à Saint-Germain-en-Laye | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Saint-Germain-en-Laye (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/vincennes": {
+    "title": "Garde d'enfants et babysitting à Vincennes | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Vincennes (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/creteil": {
+    "title": "Garde d'enfants et babysitting à Créteil | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Créteil (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/argenteuil": {
+    "title": "Garde d'enfants et babysitting à Argenteuil | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Argenteuil (95). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/massy": {
+    "title": "Garde d'enfants et babysitting à Massy | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Massy (91). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/paris": {
+    "title": "Aide aux seniors et personnes âgées à Paris | Bikawô",
+    "description": "Réservez aide seniors à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/boulogne-billancourt": {
+    "title": "Aide aux seniors et personnes âgées à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez aide seniors à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/neuilly-sur-seine": {
+    "title": "Aide aux seniors et personnes âgées à Neuilly-sur-Seine | Bikawô",
+    "description": "Réservez aide seniors à domicile à Neuilly-sur-Seine (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/versailles": {
+    "title": "Aide aux seniors et personnes âgées à Versailles | Bikawô",
+    "description": "Réservez aide seniors à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/saint-maur-des-fosses": {
+    "title": "Aide aux seniors et personnes âgées à Saint-Maur-des-Fossés | Bikawô",
+    "description": "Réservez aide seniors à domicile à Saint-Maur-des-Fossés (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/creteil": {
+    "title": "Aide aux seniors et personnes âgées à Créteil | Bikawô",
+    "description": "Réservez aide seniors à domicile à Créteil (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/aide-seniors/enghien-les-bains": {
+    "title": "Aide aux seniors et personnes âgées à Enghien-les-Bains | Bikawô",
+    "description": "Réservez aide seniors à domicile à Enghien-les-Bains (95). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/paris": {
+    "title": "Soutien scolaire et aide aux devoirs à Paris | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/boulogne-billancourt": {
+    "title": "Soutien scolaire et aide aux devoirs à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/neuilly-sur-seine": {
+    "title": "Soutien scolaire et aide aux devoirs à Neuilly-sur-Seine | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Neuilly-sur-Seine (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/versailles": {
+    "title": "Soutien scolaire et aide aux devoirs à Versailles | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/cergy": {
+    "title": "Soutien scolaire et aide aux devoirs à Cergy | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Cergy (95). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/palaiseau": {
+    "title": "Soutien scolaire et aide aux devoirs à Palaiseau | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Palaiseau (91). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/soutien-scolaire/orsay": {
+    "title": "Soutien scolaire et aide aux devoirs à Orsay | Bikawô",
+    "description": "Réservez soutien scolaire à domicile à Orsay (91). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-animaux/paris": {
+    "title": "Garde d'animaux et pet-sitting à Paris | Bikawô",
+    "description": "Réservez garde animaux à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-animaux/boulogne-billancourt": {
+    "title": "Garde d'animaux et pet-sitting à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez garde animaux à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-animaux/vincennes": {
+    "title": "Garde d'animaux et pet-sitting à Vincennes | Bikawô",
+    "description": "Réservez garde animaux à domicile à Vincennes (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-animaux/versailles": {
+    "title": "Garde d'animaux et pet-sitting à Versailles | Bikawô",
+    "description": "Réservez garde animaux à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/bricolage/paris": {
+    "title": "Bricolage et petits travaux à Paris | Bikawô",
+    "description": "Réservez bricolage à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/bricolage/boulogne-billancourt": {
+    "title": "Bricolage et petits travaux à Boulogne-Billancourt | Bikawô",
+    "description": "Réservez bricolage à domicile à Boulogne-Billancourt (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/bricolage/versailles": {
+    "title": "Bricolage et petits travaux à Versailles | Bikawô",
+    "description": "Réservez bricolage à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/bricolage/creteil": {
+    "title": "Bricolage et petits travaux à Créteil | Bikawô",
+    "description": "Réservez bricolage à domicile à Créteil (94). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/jardinage/paris": {
+    "title": "Jardinage et entretien extérieur à Paris | Bikawô",
+    "description": "Réservez jardinage à domicile à Paris (75). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/jardinage/versailles": {
+    "title": "Jardinage et entretien extérieur à Versailles | Bikawô",
+    "description": "Réservez jardinage à domicile à Versailles (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/jardinage/saint-germain-en-laye": {
+    "title": "Jardinage et entretien extérieur à Saint-Germain-en-Laye | Bikawô",
+    "description": "Réservez jardinage à domicile à Saint-Germain-en-Laye (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/jardinage/rueil-malmaison": {
+    "title": "Jardinage et entretien extérieur à Rueil-Malmaison | Bikawô",
+    "description": "Réservez jardinage à domicile à Rueil-Malmaison (92). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/jardinage/maisons-laffitte": {
+    "title": "Jardinage et entretien extérieur à Maisons-Laffitte | Bikawô",
+    "description": "Réservez jardinage à domicile à Maisons-Laffitte (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/bougival": {
+    "title": "Ménage et repassage à domicile à Bougival | Bikawô",
+    "description": "Réservez ménage à domicile à Bougival (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/le-port-marly": {
+    "title": "Ménage et repassage à domicile à Le Port-Marly | Bikawô",
+    "description": "Réservez ménage à domicile à Le Port-Marly (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/melun": {
+    "title": "Ménage et repassage à domicile à Melun | Bikawô",
+    "description": "Réservez ménage à domicile à Melun (77). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/meaux": {
+    "title": "Ménage et repassage à domicile à Meaux | Bikawô",
+    "description": "Réservez ménage à domicile à Meaux (77). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/cergy": {
+    "title": "Ménage et repassage à domicile à Cergy | Bikawô",
+    "description": "Réservez ménage à domicile à Cergy (95). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/massy": {
+    "title": "Ménage et repassage à domicile à Massy | Bikawô",
+    "description": "Réservez ménage à domicile à Massy (91). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/menage-repassage/saint-denis": {
+    "title": "Ménage et repassage à domicile à Saint-Denis | Bikawô",
+    "description": "Réservez ménage à domicile à Saint-Denis (93). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/bougival": {
+    "title": "Garde d'enfants et babysitting à Bougival | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Bougival (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/le-port-marly": {
+    "title": "Garde d'enfants et babysitting à Le Port-Marly | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Le Port-Marly (78). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/melun": {
+    "title": "Garde d'enfants et babysitting à Melun | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Melun (77). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/meaux": {
+    "title": "Garde d'enfants et babysitting à Meaux | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Meaux (77). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/cergy": {
+    "title": "Garde d'enfants et babysitting à Cergy | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Cergy (95). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
+  },
+  "/services/garde-enfants/saint-denis": {
+    "title": "Garde d'enfants et babysitting à Saint-Denis | Bikawô",
+    "description": "Réservez garde d'enfants à domicile à Saint-Denis (93). Choisissez vos créneaux ; Bikawô recherche un intervenant et confirme votre planning.",
+    "image": "/seo/hero.webp",
+    "index": true
   }
 }

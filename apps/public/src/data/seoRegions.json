@@ -1,0 +1,47 @@
+{
+  "ile-de-france": {
+    "name": "Île-de-France",
+    "code": "IDF",
+    "intro": "Vous habitez la région francilienne ? Organisez vos prestations à domicile autour de votre emploi du temps, des besoins des enfants et des tâches du foyer. Indiquez votre adresse et Bikawô recherche les intervenants."
+  },
+  "75": {
+    "name": "Paris",
+    "code": "75",
+    "intro": "Du studio familial aux grands appartements, composez une aide adaptée aux contraintes de votre logement et de votre agenda parisien. Préparez les consignes d’accès à l’immeuble pour faciliter l’intervention."
+  },
+  "77": {
+    "name": "Seine-et-Marne",
+    "code": "77",
+    "intro": "Dans les grandes communes comme dans les secteurs plus résidentiels, indiquez votre adresse exacte et vos créneaux. Les déplacements entre communes sont pris en compte lors de la recherche de professionnels."
+  },
+  "78": {
+    "name": "Yvelines",
+    "code": "78",
+    "intro": "Entre vie professionnelle, école et déplacements, regroupez ménage, repassage, repas et garde selon vos besoins. Précisez les horaires de sortie d’école et les consignes du foyer lors de votre réservation."
+  },
+  "91": {
+    "name": "Essonne",
+    "code": "91",
+    "intro": "Que votre semaine s’organise autour du travail, des études ou de la famille, choisissez les prestations et horaires qui vous conviennent. Vous pouvez prévoir des interventions ponctuelles ou constituer un package."
+  },
+  "92": {
+    "name": "Hauts-de-Seine",
+    "code": "92",
+    "intro": "Pour les journées de travail chargées et les retours à domicile, planifiez la garde, le ménage ou la préparation des repas à l’avance. Les différentes interventions peuvent être réparties entre plusieurs professionnels."
+  },
+  "93": {
+    "name": "Seine-Saint-Denis",
+    "code": "93",
+    "intro": "Organisez votre quotidien selon vos priorités, avec des services à l’unité ou une composition personnalisée. Le devis détaille les heures et le prix total avant que vous ne confirmiez votre demande."
+  },
+  "94": {
+    "name": "Val-de-Marne",
+    "code": "94",
+    "intro": "Prévoyez une aide régulière au foyer ou une intervention ponctuelle autour de vos obligations familiales. Renseignez vos contraintes d’accès et les créneaux souhaités pour faciliter l’organisation."
+  },
+  "95": {
+    "name": "Val-d’Oise",
+    "code": "95",
+    "intro": "Composez un programme adapté à votre foyer, à vos déplacements et aux périodes où vous avez besoin de relais. Bikawô recherche des professionnels pouvant intervenir à l’adresse renseignée."
+  }
+}

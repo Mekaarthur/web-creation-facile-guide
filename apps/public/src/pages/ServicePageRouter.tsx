@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { servicesData } from '@/utils/servicesData';
 import SubServicePage from './SubService';
 import LocalServicePage from './LocalServicePage';
+import RegionalServices from './RegionalServices';
 
 /**
  * Dispatcher pour /services/:category/:slug
@@ -12,6 +13,7 @@ import LocalServicePage from './LocalServicePage';
 const ServicePageRouter = () => {
   const { category } = useParams<{ category: string }>();
 
+  if (category==='zone') return <RegionalServices />;
   if (category && category in servicesData) {
     return <SubServicePage />;
   }
