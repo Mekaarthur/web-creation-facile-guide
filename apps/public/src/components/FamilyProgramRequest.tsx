@@ -1,3 +1,5 @@
+import { FamilyQuoteFiscalEstimate } from "@/components/checkout/FamilyQuoteFiscalEstimate";
+import type { FiscalQuoteLine } from "@/utils/sapEstimate";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import {localizedService} from "@/utils/packagePresentation";
@@ -10,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { packageServices, type PackageService } from "@/utils/familyPackages";
 
 type Visit = { service_code: PackageService; hours: number; starts_at: string };
-type Quote = { gross_cents: number; discount_cents: number; total_cents: number; assignment_due_at: string };
+type Quote = { gross_cents: number; discount_cents: number; total_cents: number; assignment_due_at: string; visits?: FiscalQuoteLine[] };
 const database = supabase as unknown as import("@supabase/supabase-js").SupabaseClient;
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
@@ -116,8 +118,9 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
       {quote&&<section className="space-y-3 rounded-xl bg-primary/5 p-4 sm:p-5" aria-label={copy("Récapitulatif du devis","Quote summary")}>
         <div className="flex justify-between gap-2 text-sm"><span>{copy("Prix à l’unité","Individual price")}</span><span>{euros.format(quote.gross_cents/100)}</span></div>
         <div className="flex justify-between gap-2 text-sm"><span>{copy("Remise package","Package discount")}</span><span>− {euros.format(quote.discount_cents/100)}</span></div>
-        <div className="flex flex-wrap justify-between gap-2 border-t pt-3 font-bold"><span>{copy("Montant total à régler","Total to pay")}</span><span>{euros.format(quote.total_cents/100)}</span></div>
-        <p className="text-xs text-muted-foreground">{copy("Avant avantage fiscal annuel · Échéance d’affectation le","Before annual tax relief · Assignment deadline")} {date.format(new Date(quote.assignment_due_at))}.</p>
+        <div className="flex flex-wrap justify-between gap-2 border-t pt-3 font-bold"><span>{prepaid?copy("À régler aujourd’hui","To pay today"):copy("Montant total à régler","Total to pay")}</span><span>{euros.format(quote.total_cents/100)}</span></div>
+        <FamilyQuoteFiscalEstimate totalCents={quote.total_cents} lines={quote.visits}/>
+        <p className="text-xs text-muted-foreground">{copy("Échéance d’affectation le","Assignment deadline")} {date.format(new Date(quote.assignment_due_at))}.</p>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" required className="mt-1"/>{copy("J’accepte le prix total, le planning prévisionnel et les","I accept the total price, provisional schedule and")} <Link to="/cgu" target="_blank" className="font-semibold text-primary underline">{copy("conditions de réservation","booking terms")}</Link>.</label>
       </section>}
       <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-fit" type="submit">

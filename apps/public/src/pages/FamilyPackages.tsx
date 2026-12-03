@@ -191,6 +191,7 @@ function PackageConfigurator({ offer }: { offer: Offer }) {
               </p>
             )}
           </div>
+          {hours>0&&<p className="mt-3 text-sm text-muted-foreground">{copy("Crédit d’impôt annuel de 50 % possible sur les prestations admissibles, sous conditions. L’estimation en euros sera affichée sur votre devis.","A 50% annual tax credit may apply to eligible services, subject to conditions. Your quote will show an estimate in euros.")}</p>}
           <p className="my-4 text-sm leading-relaxed text-muted-foreground">{bookingEnabled
               ? prepaid
                 ? copy("Choisissez librement vos créneaux. Après paiement, Bikawô organise les interventions. Si le package ne peut être assuré, il est intégralement remboursé.","Choose your preferred times. After payment, Bikawô arranges the visits. If the package cannot be fulfilled, it is fully refunded.")
