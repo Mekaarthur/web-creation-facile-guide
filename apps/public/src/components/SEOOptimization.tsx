@@ -32,7 +32,7 @@ const SEOOptimization = ({
 }: SEOOptimizationProps) => {
   const location = useLocation();
   const route=location.pathname.replace(/\/$/,"")||"/";
-  const entry=(seoRoutes as Record<string,{title:string;description:string;image:string;index:boolean}>)[route];
+  const entry=(seoRoutes as Record<string,{title:string;description:string;image:string;index:boolean;type?:string}>)[route];
   const fullTitle = entry?.title ?? (/bikaw[oô]/i.test(title) ? title : `${title} | Bikawô`);
   const pageDescription=entry?.description ?? description;
   const pageImage=entry?.image ?? image;
@@ -58,7 +58,7 @@ const SEOOptimization = ({
       <meta name="ICBM" content="48.8566, 2.3522" />
 
       {/* Open Graph */}
-      <meta property="og:type" content={type} />
+      <meta property="og:type" content={entry?.type??type} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={pageDescription} />
       <meta property="og:image" content={fullImageUrl} />

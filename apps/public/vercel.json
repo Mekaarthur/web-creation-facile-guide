@@ -2,6 +2,54 @@
   "buildCommand": "pnpm build",
   "rewrites": [
     {
+      "source": "/blog/charge-mentale-histoire-realite-solution",
+      "destination": "/__seo/blog--charge-mentale-histoire-realite-solution.html"
+    },
+    {
+      "source": "/blog/10-signes-charge-mentale",
+      "destination": "/__seo/blog--10-signes-charge-mentale.html"
+    },
+    {
+      "source": "/blog/guide-deleguer-sans-culpabiliser",
+      "destination": "/__seo/blog--guide-deleguer-sans-culpabiliser.html"
+    },
+    {
+      "source": "/blog/aide-menagere-paris-tarifs-2025",
+      "destination": "/__seo/blog--aide-menagere-paris-tarifs-2025.html"
+    },
+    {
+      "source": "/blog/avance-immediate-credit-impot-2025",
+      "destination": "/__seo/blog--avance-immediate-credit-impot-2025.html"
+    },
+    {
+      "source": "/blog/garde-enfants-paris-solutions-2025",
+      "destination": "/__seo/blog--garde-enfants-paris-solutions-2025.html"
+    },
+    {
+      "source": "/blog/batch-cooking-famille-guide-pratique",
+      "destination": "/__seo/blog--batch-cooking-famille-guide-pratique.html"
+    },
+    {
+      "source": "/blog/selectionner-meilleure-garde-enfants",
+      "destination": "/__seo/blog--selectionner-meilleure-garde-enfants.html"
+    },
+    {
+      "source": "/blog/cout-aide-menagere-vs-temps",
+      "destination": "/__seo/blog--cout-aide-menagere-vs-temps.html"
+    },
+    {
+      "source": "/blog/parent-solo-organisation-semaine",
+      "destination": "/__seo/blog--parent-solo-organisation-semaine.html"
+    },
+    {
+      "source": "/blog/aider-un-proche-sans-tout-porter",
+      "destination": "/__seo/blog--aider-un-proche-sans-tout-porter.html"
+    },
+    {
+      "source": "/blog/composer-package-bikawo-quotidien",
+      "destination": "/__seo/blog--composer-package-bikawo-quotidien.html"
+    },
+    {
       "source": "/services/zone/ile-de-france",
       "destination": "/__seo/services--zone--ile-de-france.html"
     },

@@ -17,7 +17,7 @@ export const NavigationBehaviors = () => {
 
   return (
     <>
-      {(known||privatePath)&&<SEOOptimization title={privatePath?"Mon espace | Bikawô":undefined} noIndex={privatePath}/>}
+      {((known&&!route.startsWith("/blog/"))||privatePath)&&<SEOOptimization title={privatePath?"Mon espace | Bikawô":undefined} noIndex={privatePath}/>}
       <ScrollToTop />
       <FloatingBackButton />
     </>
