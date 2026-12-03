@@ -13,7 +13,8 @@ import { bookingService } from "@/services/bookingService";
 import { bookingCalendarDay, getBookingValidation, NIGHT_SERVICE_SLUGS } from "@/utils/workingHours";
 import { cn } from "@/lib/utils";
 import { CheckoutClientInfoCard, type ClientInfo } from "@/components/checkout/CheckoutClientInfoCard";
-import { UrssafSection } from "@/components/checkout/UrssafSection";
+import { AnnualTaxEstimate } from "@/components/checkout/AnnualTaxEstimate";
+import { individualEligibleCents } from "@/utils/sapEstimate";
 import { CartSummaryItems } from "@/components/checkout/CartSummaryItems";
 
 interface BookingCheckoutProps {
@@ -230,7 +231,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
     cartTotal: getCartTotal(),
   };
 
-  const hasEligibleItems = cartItems.some(i => i.urssaf_eligible);
+  const eligibleCents = individualEligibleCents(cartItems);
   const payableNow = getCartTotal();
 
   return (
@@ -301,7 +302,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <div className="lg:col-span-2 space-y-4 sm:space-y-6 animate-fade-in" style={{ animationDelay: '100ms' }}>
           <CheckoutClientInfoCard clientInfo={clientInfo} onChange={setClientInfo} isProcessing={isProcessing} />
-          {hasEligibleItems && <UrssafSection />}
+          <AnnualTaxEstimate totalCents={Math.round(payableNow*100)} eligibleCents={eligibleCents}/>
         </div>
 
         {/* Desktop summary */}

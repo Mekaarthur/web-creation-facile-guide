@@ -1,3 +1,5 @@
+import { AnnualTaxEstimate } from "@/components/checkout/AnnualTaxEstimate";
+import { individualEligibleCents } from "@/utils/sapEstimate";
 import { usePublicCopy } from "@/hooks/usePublicCopy";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -277,7 +279,7 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
               </div>
               <Separator />
               <div className="flex justify-between items-center gap-2">
-                <span className="text-base sm:text-lg font-semibold">{copy("Total à payer","Total to pay")}</span>
+                <span className="text-base sm:text-lg font-semibold">{copy("À régler aujourd’hui","To pay today")}</span>
                 <span className="text-xl sm:text-2xl font-bold text-primary whitespace-nowrap">{euros.format(getCartTotal())}</span>
               </div>
               {hasIncompatibleServices() && (
@@ -286,6 +288,8 @@ const BikawoCart = ({ isOpen = false, onClose }: BikawoCartProps) => {
                 </p>
               )}
             </div>
+
+            <AnnualTaxEstimate totalCents={Math.round(getCartTotal()*100)} eligibleCents={individualEligibleCents(cartItems)}/>
 
             <Button 
               onClick={proceedToCheckout} 

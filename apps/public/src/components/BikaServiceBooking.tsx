@@ -1,3 +1,4 @@
+import { canEstimateIndividual } from "@/utils/sapEstimate";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -354,7 +355,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                     </Badge>
                   </div>
                 </div>
-                {service.urssaf_eligible && (
+                {canEstimateIndividual(service) && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <Info className="w-3 h-3 text-green-600 shrink-0" />
                     Crédit d’impôt annuel possible, sous conditions.
@@ -508,7 +509,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                         Pause obligatoire de 30 min incluse — {getBillableHours()}h facturables ({calculateDuration()}h réservées)
                       </p>
                     )}
-                    {service.urssaf_eligible && (
+                    {canEstimateIndividual(service) && (
                       <p className="border-t pt-2 text-xs text-muted-foreground">
                         Le montant total est payable à la réservation. Crédit d’impôt annuel possible, sous conditions.
                       </p>
