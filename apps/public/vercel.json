@@ -1,4 +1,5 @@
 {
+  "buildCommand": "pnpm build",
   "rewrites": [
     {
       "source": "/packages",
@@ -229,7 +230,7 @@
       "destination": "/__seo/private.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!.*\\.).*)",
       "destination": "/__seo/spa.html"
     }
   ]

@@ -60,6 +60,8 @@ export default defineConfig((_env) => ({
         ]
       },
       workbox: {
+        // Never serve the React app shell for robots, sitemaps, media or other files.
+        navigateFallbackDenylist: [/\/[^/?]+\.[^/?]+(?:\?|$)/, /^\/(?:seo|__seo|assets)\//],
         skipWaiting: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],

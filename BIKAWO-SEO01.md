@@ -14,3 +14,8 @@
 5. Mesurer impressions, clics, CTR et requêtes (sans inventer de chiffres), puis Lighthouse mobile.
 ## SEO02
 Auditer chaque URL locale, les articles historiques et les sous-services : contenu utile, disponibilité réelle, métadonnées dédiées et liens internes. Ne pas générer artificiellement des pages par ville sans contenu distinct ; ne pas garantir une position ni une vignette dans les résultats. Les langues demeurent une préférence sur la même URL ; aucune balise hreflang anglaise fictive.
+
+## Correctif accès aux ressources statiques
+- Le fallback de navigation PWA exclut les fichiers (.xml, .txt, .png, .webp, etc.) et les répertoires de ressources. Les fichiers ne doivent jamais être servis par la route React 404.
+- Vercel utilise le build complet (Vite + génération SEO) et la réécriture SPA générique ignore les chemins comportant une extension.
+- Après déploiement, contrôler depuis une fenêtre privée et avec Invoke-WebRequest (sans service worker). En cas de cache historique, fermer les onglets Bikawô et rouvrir après activation du nouveau service worker.
