@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 interface CookiePreferences {
   necessary: boolean;
   analytics: boolean;
+  clarity: boolean;
   marketing: boolean;
 }
 
@@ -29,6 +30,7 @@ const CookieConsentBanner = () => {
   const [preferences, setPreferences] = useState<CookiePreferences>({
     necessary: true, // Always true
     analytics: false,
+    clarity: false,
     marketing: false,
   });
 
@@ -38,7 +40,7 @@ const CookieConsentBanner = () => {
       const date = new Date(localStorage.getItem("cookie_consent_date") || "");
       const threshold = new Date();
       threshold.setMonth(threshold.getMonth() - 6);
-      if (!prefs || typeof prefs.analytics !== "boolean" || typeof prefs.marketing !== "boolean" ||
+      if (!prefs || typeof prefs.analytics !== "boolean" || typeof prefs.marketing !== "boolean" || typeof prefs.clarity !== "boolean" ||
           !Number.isFinite(date.getTime()) || date < threshold || date > new Date()) {
         localStorage.removeItem("cookie_consent");
         localStorage.removeItem("cookie_consent_date");
@@ -57,7 +59,8 @@ const CookieConsentBanner = () => {
           const savedPrefs = JSON.parse(existingConsent);
           setPreferences({
             necessary: true,
-            analytics: savedPrefs.analytics || false,
+            analytics: savedPrefs.analytics === true,
+            clarity: savedPrefs.clarity === true,
             marketing: savedPrefs.marketing || false,
           });
         } catch (e) {
@@ -89,6 +92,12 @@ const CookieConsentBanner = () => {
       }
     }
 
+    if (!prefs.clarity) {
+      for (const name of ["_clck", "_clsk"]) {
+        document.cookie = name + "=; Max-Age=0; path=/; Secure";
+        document.cookie = name + "=; Max-Age=0; path=/; domain=bikawo.com; Secure";
+      }
+    }
     // Enregistrer les consentements en base de données si l'utilisateur est connecté
     if (user) {
       try {
@@ -122,6 +131,7 @@ const CookieConsentBanner = () => {
     saveConsent({
       necessary: true,
       analytics: true,
+      clarity: true,
       marketing: true,
     });
   };
@@ -130,6 +140,7 @@ const CookieConsentBanner = () => {
     saveConsent({
       necessary: true,
       analytics: false,
+      clarity: false,
       marketing: false,
     });
   };
@@ -144,7 +155,7 @@ const CookieConsentBanner = () => {
       {showBanner && (
         <div className="fixed bottom-3 md:bottom-4 left-3 right-3 md:left-4 md:max-w-sm z-[60] p-4 bg-card border border-border rounded-xl shadow-elegant animate-in slide-in-from-bottom">
           <p className="text-xs text-muted-foreground mb-3">
-            {copy("Nous utilisons des cookies pour améliorer votre expérience.","We use cookies to improve your experience.")}{' '}
+            {copy("Nous utilisons des cookies facultatifs pour mesurer l’audience (Google Analytics) et examiner les interactions sur certaines pages (Microsoft Clarity).","We use optional cookies for audience measurement (Google Analytics) and interaction analysis on selected pages (Microsoft Clarity).")}{' '}
             <Link to="/politique-cookies" className="underline hover:text-foreground">{copy("En savoir plus","Learn more")}</Link>
           </p>
           
@@ -216,6 +227,23 @@ const CookieConsentBanner = () => {
                 </label>
                 <p className="text-xs text-muted-foreground mt-1">
                   {copy("Nous permettent de mesurer l'audience et d'améliorer notre site.","Help us measure usage and improve the website.")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <Checkbox
+                id="consent-clarity"
+                checked={preferences.clarity}
+                onCheckedChange={(checked) => setPreferences({ ...preferences, clarity: checked === true })}
+                className="mt-1"
+              />
+              <div className="flex-1">
+                <label htmlFor="consent-clarity" className="text-sm font-medium">
+                  {copy("Analyse des interactions – Microsoft Clarity","Interaction analysis – Microsoft Clarity")}
+                </label>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {copy("Cartes de clics et enregistrements masqués sur les pages de catalogue et du magazine, hors réservation et paiement.","Click maps and masked recordings on catalogue and magazine pages, excluding booking and payment.")}
                 </p>
               </div>
             </div>
