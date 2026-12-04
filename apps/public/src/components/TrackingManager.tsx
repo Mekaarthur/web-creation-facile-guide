@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import seoRoutes from '@/utils/seoRoutes.json';
 import { familyPackages } from '@/utils/familyPackages';
+import { servicesData } from '@/utils/servicesData';
 
 declare global {
   interface Window {
@@ -65,6 +66,62 @@ function trackPackageView(route: string) {
   }
 }
 
+const serviceCategories = Object.values(servicesData);
+function individualItem(slug: unknown) {
+  if (typeof slug !== 'string') return null;
+  for (const category of serviceCategories) {
+    const service = category.subservices.find(item => item.slug === slug);
+    if (service) return { item_id: service.slug, item_name: service.title,
+      item_category: 'individual', item_category2: category.key };
+  }
+  return null;
+}
+function individualCategoryItem(category: typeof serviceCategories[number]) {
+  return { item_id: 'universe-' + category.key, item_name: category.packageTitle,
+    item_category: 'individual', item_category2: category.key };
+}
+
+type IndividualEvent = 'select_item' | 'view_item' | 'add_to_cart' | 'cart_open_requested';
+export function trackIndividualIntent(event: IndividualEvent, slug: unknown, price?: number, quantity?: number) {
+  try {
+    if (!initialized || win[disabled] || !analyticsConsent() || window.location.hostname !== 'bikawo.com') return;
+    const path = window.location.pathname.replace(/\/$/, '') || '/';
+    if (!routes[path]?.index || !(path === '/services' || path.startsWith('/bika-') || path.startsWith('/services/'))) return;
+    const item = individualItem(slug);
+    if (!item) return;
+    const hasAmount = typeof price === 'number' && Number.isFinite(price) && price >= 0 &&
+      typeof quantity === 'number' && Number.isFinite(quantity) && quantity > 0 && Number.isFinite(price * quantity * 100);
+    const amount = hasAmount ? Math.round(price! * quantity! * 100) / 100 : undefined;
+    window.gtag('event', event, { send_to: ID, item_list_id: 'individual_services',
+      page_location: 'https://bikawo.com' + path, page_title: routes[path].title, page_referrer: '',
+      items: [{ ...item, quantity: hasAmount ? quantity : 1, ...(hasAmount ? {price} : {}) }],
+      ...(hasAmount ? {currency:'EUR',value:amount} : {})
+    });
+  } catch { /* Tracking does not participate in checkout validation. */ }
+}
+function trackIndividualView(route: string) {
+  try {
+    if (route === '/services') {
+      window.gtag('event', 'view_item_list', {send_to:ID,item_list_id:'individual_services',
+        item_list_name:'Services à l’unité',items:serviceCategories.map(individualCategoryItem)});
+      return;
+    }
+    const category = serviceCategories.find(entry => route === '/bika-' + entry.key);
+    if (category) {
+      window.gtag('event','view_item',{send_to:ID,items:[individualCategoryItem(category)]});
+      window.gtag('event','view_item_list',{send_to:ID,item_list_id:'individual_' + category.key,
+        items:category.subservices.map(entry=>individualItem(entry.slug)).filter(Boolean)});
+      return;
+    }
+    // Only real catalogue detail routes, no arbitrary URL content.
+    const parts=route.split('/');
+    if(parts.length===4 && parts[1]==='services') {
+      const service=serviceCategories.find(entry=>entry.key===parts[2])?.subservices.find(entry=>entry.slug===parts[3]);
+      if(service) window.gtag('event','view_item',{send_to:ID,items:[individualItem(service.slug)]});
+    }
+  } catch { /* Analytics is optional. */ }
+}
+
 function disableTracking() {
   win[disabled] = true;
   lastPage = '';
@@ -113,6 +170,7 @@ function sync() {
   window.gtag('set', page);
   window.gtag('event', 'page_view', page);
   trackPackageView(route);
+  trackIndividualView(route);
 }
 export default function TrackingManager() {
   const { pathname, search } = useLocation();
