@@ -1,11 +1,10 @@
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Star, CheckCircle, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useTranslation } from 'react-i18next';
+import { ArrowRight, CalendarDays, ListChecks, HandHeart } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
+// Retain the existing interface while individual catalogue pages migrate.
 interface ServiceBenefit {
   icon: ReactNode;
   title: string;
@@ -13,7 +12,6 @@ interface ServiceBenefit {
   bgGradient: string;
   iconGradient: string;
 }
-
 interface ServicePageProps {
   title: string;
   subtitle?: string;
@@ -31,179 +29,69 @@ interface ServicePageProps {
   children?: ReactNode;
 }
 
-const ServicePageLayout = ({
-  title,
-  subtitle,
-  rating,
-  reviewCount,
-  price,
-  discountPrice,
-  heroImage,
-  heroImageAlt,
-  keyPoints,
-  primaryCTA,
-  secondaryCTA,
-  benefits,
-  heroGradient,
-  children
-}: ServicePageProps) => {
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-
+const ServicePageLayout = ({ title, subtitle, heroImage, heroImageAlt, children }: ServicePageProps) => {
+  const { i18n } = useTranslation();
+  const en = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
+  const local = (fr: string, english: string) => en ? english : fr;
+  const { pathname } = useLocation();
+  const professional = pathname.startsWith("/bika-pro");
+  const catalogue = useRef<HTMLElement>(null);
+  const steps = professional ? [
+    [ListChecks, local("Choisissez votre besoin", "Choose your service"), local("Découvrez les prestations professionnelles.", "Explore our professional services.")],
+    [CalendarDays, local("Demandez un devis", "Request a quote"), local("Précisez votre organisation et vos attentes.", "Tell us about your requirements.")],
+    [HandHeart, local("Organisons la suite", "Plan the next steps"), local("Notre équipe vous accompagne.", "Our team helps you plan the next steps.")],
+  ] as const : [
+    [ListChecks, local("Choisissez votre prestation", "Choose your service"), local("Consultez les services et leurs tarifs.", "Explore services and prices.")],
+    [CalendarDays, local("Indiquez vos disponibilités", "Choose your preferred time"), local("Précisez la date, l'adresse et vos besoins.", "Enter the date, address and your needs.")],
+    [HandHeart, local("Validez votre réservation", "Confirm your booking"), local("Après règlement, Bikawô recherche un intervenant adapté.", "After payment, Bikawô looks for a suitable provider.")],
+  ] as const;
   return (
-    <main className="pt-16">
-      {/* Hero Section */}
-      <section className={`relative ${heroGradient} py-16 lg:py-24 overflow-hidden`}>
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-72 h-72 bg-primary-foreground rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary-foreground rounded-full translate-x-1/2 translate-y-1/2"></div>
-        </div>
-        
-        <div className="container mx-auto px-4 relative">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left: Content */}
-            <div className="text-primary-foreground space-y-8 order-2 lg:order-1">
-              <div className="space-y-6">
-                <div>
-                  <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-4">
-                    {title}
-                  </h1>
-                  {subtitle && (
-                    <p className="text-xl lg:text-2xl text-primary-foreground/90 font-medium">
-                      {subtitle}
-                    </p>
-                  )}
-                </div>
-                
-                {/* Rating */}
-                <div className="flex items-center space-x-3">
-                  <div className="flex items-center space-x-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star 
-                        key={i} 
-                        className={`w-5 h-5 ${i < rating ? 'fill-primary-foreground text-primary-foreground' : 'text-primary-foreground/40'}`} 
-                      />
-                    ))}
-                  </div>
-                  <span className="text-primary-foreground/90 font-semibold text-lg">
-                    {rating}/5 - {reviewCount}
-                  </span>
-                </div>
-
-                {/* Price */}
-                <div className="bg-primary-foreground/10 backdrop-blur-sm rounded-2xl p-4 border border-primary-foreground/20">
-                  <div className="text-2xl lg:text-3xl font-bold mb-1">
-                    {price}
-                  </div>
-                  {discountPrice ? (
-                    <div className="text-lg text-primary-foreground/80">
-                      {t('servicePage.taxCredit')}
-                    </div>
-                  ) : (
-                    <div className="text-sm text-primary-foreground/60 italic">
-                      {t('servicePage.notEligibleTaxCredit')}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Key Benefits */}
-              <div className="space-y-4">
-                {keyPoints.map((point, index) => (
-                  <div key={index} className="flex items-center space-x-3">
-                    <div className="flex-shrink-0 w-6 h-6 bg-primary-foreground/20 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-4 h-4 text-primary-foreground" />
-                    </div>
-                    <span className="text-lg lg:text-xl font-medium">{point}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <Button 
-                  size="lg" 
-                  onClick={() => navigate('/custom-request')}
-                  className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 px-8 py-4 shadow-xl text-lg font-bold rounded-xl h-auto transition-all duration-300 hover:scale-105"
-                >
-                  {primaryCTA}
-                  <ArrowRight className="ml-2 w-5 h-5" />
+    <main className="pt-20">
+      <section className="bg-muted/30 py-8 sm:py-14">
+        <div className="container mx-auto px-4">
+          <Link to="/services" className="inline-flex text-sm font-medium text-primary hover:underline mb-6">
+            ← {local("Tous les services à l’unité", "All individual services")}
+          </Link>
+          <div className="grid lg:grid-cols-2 gap-7 lg:gap-14 items-center">
+            <div className="space-y-5">
+              <p className="text-xs font-semibold tracking-widest uppercase text-primary">
+                BIKAWÔ · {professional ? local("Professionnels", "Businesses") : local("Services à l’unité", "Individual services")}
+              </p>
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">{title}</h1>
+              {subtitle && <p className="text-lg text-muted-foreground leading-relaxed">{subtitle}</p>}
+              <p className="text-base text-muted-foreground">
+                {professional ? local("Une aide adaptée à votre activité.", "Support tailored to your business.") : local("Un besoin ponctuel, une aide adaptée à votre quotidien. Choisissez la prestation qui vous convient.", "Occasional support tailored to your daily life. Choose the service that suits you.")}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button size="lg" onClick={() => { catalogue.current?.focus({ preventScroll: true }); catalogue.current?.scrollIntoView({ block: "start" }); }}>
+                  {local("Choisir une prestation", "Choose a service")} <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
-                {secondaryCTA && (
-                  <Button
-                    size="lg"
-                    variant="ghost"
-                    onClick={() => navigate('/nous-recrutons')}
-                    className="bg-transparent border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground/20 px-8 py-4 text-lg font-bold rounded-xl h-auto"
-                  >
-                    {secondaryCTA}
-                  </Button>
-                )}
+                {!professional && <Button size="lg" variant="outline" asChild><Link to="/packages">{local("Découvrir les packages", "Explore packages")}</Link></Button>}
               </div>
             </div>
-
-            {/* Right: Image */}
-            <div className="relative order-1 lg:order-2">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl transform hover:scale-105 transition-transform duration-500">
-                <img
-                  src={heroImage}
-                  alt={heroImageAlt}
-                  className="w-full h-auto object-cover"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 ring-1 ring-primary-foreground/20 rounded-3xl"></div>
-              </div>
-              
-              {/* Floating Badge */}
-              <div className="absolute -top-4 -right-4 bg-card rounded-full p-4 shadow-xl">
-                <Badge className="bg-primary text-primary-foreground text-sm font-bold px-3 py-1">
-                  {t('servicePage.topService')}
-                </Badge>
-              </div>
-            </div>
+            <img src={heroImage} alt={heroImageAlt} className="w-full aspect-[4/3] object-cover rounded-3xl" width={800} height={600} fetchPriority="high" />
           </div>
         </div>
       </section>
-
-      {/* Pourquoi nous choisir */}
-      <section className="py-16 lg:py-24 bg-gradient-to-b from-background to-muted/30">
+      <section ref={catalogue} tabIndex={-1} className="scroll-mt-24 focus-visible:outline focus-visible:outline-primary" aria-label={local("Catalogue des prestations", "Service catalogue")}>
+        {children}
+      </section>
+      <section className="bg-muted/30 py-12 sm:py-16">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              {t('servicePage.benefitsTitle')}
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              {t('servicePage.benefitsSubtitle')}
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {benefits.map((benefit, index) => (
-              <Card key={index} className={`group border-0 ${benefit.bgGradient} p-8 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 rounded-2xl`}>
-                <CardContent className="text-center p-0">
-                  <div className={`w-20 h-20 ${benefit.iconGradient} rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                    {benefit.icon}
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-4">
-                    {benefit.title}
-                  </h3>
-                  <p className="text-muted-foreground text-lg leading-relaxed">
-                    {benefit.description}
-                  </p>
-                </CardContent>
-              </Card>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-7">{local("Comment ça fonctionne ?", "How does it work?")}</h2>
+          <div className="grid md:grid-cols-3 gap-4">
+            {steps.map(([Icon, heading, description], index) => (
+              <div key={heading} className="bg-background border rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-3"><Icon className="w-6 h-6 text-primary" aria-hidden="true" /><span className="text-sm text-muted-foreground">0{index + 1}</span></div>
+                <h3 className="font-semibold text-lg mb-2">{heading}</h3>
+                <p className="text-muted-foreground">{description}</p>
+              </div>
             ))}
           </div>
+          {!professional && <p className="mt-6 text-sm text-muted-foreground">{local("Les tarifs sont affichés avant règlement. L’éventuel avantage fiscal annuel dépend de la prestation et de votre situation ; il n’est pas déduit du paiement.", "Prices are shown before payment. Any annual tax credit depends on the service and your circumstances; it is not deducted from payment.")}</p>}
         </div>
       </section>
-
-      {/* Additional Content */}
-      {children}
     </main>
   );
 };
-
 export default ServicePageLayout;

@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Calendar, FileText, Users } from "lucide-react";
-import serviceVieImage from "@/assets/service-vie-full.jpg";
+import serviceVieImage from "@/assets/ux06/admin.webp";
 
 const BikaVie = () => {
   const benefits = [

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import BikaServiceBooking from "@/components/BikaServiceBooking";
@@ -38,10 +38,10 @@ const ServiceSubgrid = ({ categoryKey, reserveLabel, onReserveOverride }: Servic
 
   return (
     <>
-      <section className="py-16 bg-white">
+      <section className="py-10 sm:py-16 bg-background">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">{t('serviceSubgrid.title', { packageTitle: category.packageTitle })}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-7">{t('serviceSubgrid.title', { packageTitle: category.packageTitle })}</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-w-7xl mx-auto">
             {cards.map((s) => {
               const effectivePrice = getPrice(s.slug, s.price);
               const displayPrice = typeof effectivePrice === "number"
@@ -49,18 +49,19 @@ const ServiceSubgrid = ({ categoryKey, reserveLabel, onReserveOverride }: Servic
                 : (s.priceDisplay ?? `${s.price}€/h`);
 
               return (
-                <Card key={s.slug} className="hover:shadow-lg transition-shadow">
+                <Card key={s.slug} className="rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-shadow">
                   <CardHeader className="p-0">
-                    <img src={s.image} alt={`${s.title} ${category.packageTitle}`} className="w-full h-40 object-cover rounded-t-lg" loading="lazy" />
+                    <img src={s.image} alt={`${s.title} ${category.packageTitle}`} className="w-full aspect-[16/10] object-cover" loading="lazy" />
                   </CardHeader>
-                  <CardContent className="pt-4">
+                  <CardContent className="p-4 flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2 mb-4">
                       <CardTitle className="text-base leading-tight">{s.title}</CardTitle>
                       <Badge variant="outline" className="font-semibold">
                         {displayPrice}
                       </Badge>
                     </div>
-                    <div className="flex gap-2">
+                    <p className="text-sm text-muted-foreground mb-4">{s.description}</p>
+                    <div className="flex flex-wrap gap-2 mt-auto">
                       <Button asChild variant="outline" size="sm" className="flex-1">
                         <Link to={`/services/${category.key}/${s.slug}`}>{t('serviceSubgrid.details')}</Link>
                       </Button>

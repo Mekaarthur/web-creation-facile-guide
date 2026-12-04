@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Heart, Shield, Clock } from "lucide-react";
-import serviceSeniorsImage from "@/assets/service-seniors.jpg";
+import serviceSeniorsImage from "@/assets/ux06/autonomy.webp";
 
 const BikaSeniors = () => {
   const benefits = [

@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Shield, Heart, Calendar } from "lucide-react";
-import serviceKidsImage from "@/assets/service-kids.jpg";
+import serviceKidsImage from "@/assets/ux06/evening.webp";
 import { useTranslation } from "react-i18next";
 
 const BikaKids = () => {
