@@ -1,3 +1,5 @@
+import { AnnualTaxEstimate } from "@/components/checkout/AnnualTaxEstimate";
+import { usePublicCopy } from "@/hooks/usePublicCopy";
 import { trackIndividualIntent } from "@/components/TrackingManager";
 import { canEstimateIndividual } from "@/utils/sapEstimate";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
@@ -14,7 +16,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Clock, MapPin, ShoppingCart, ArrowRight, Shield, Plus, AlertCircle, Info } from "lucide-react";
+import { CalendarIcon, Clock, MapPin, ShoppingCart, ArrowRight, Plus, AlertCircle, Info } from "lucide-react";
 import { format, addDays, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useBikawoCart } from "@/hooks/useBikawoCart";
@@ -44,6 +46,8 @@ interface BikaServiceBookingProps {
 
 const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServiceBookingProps) => {
   const navigate = useNavigate();
+  const { copy, locale } = usePublicCopy();
+  const money = (amount: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(amount);
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -85,7 +89,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
     })();
   }, [isOpen]);
 
-  // R-SEL-06 final: délai minimum géré par getBookingValidation (5h ouvrées) — le calendrier autorise dès aujourd'hui
+  // R-SEL-06 final: délai minimum géré par getBookingValidation (délai ouvré) — le calendrier autorise dès aujourd'hui
   const minBookingDate = startOfDay(new Date());
   const maxBookingDate = addDays(new Date(), 90);
 
@@ -133,10 +137,13 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
     return getBillableHours() * service.price;
   };
 
-  // R-SEL-06 final: validation générique (5h ouvrées minimum) — non applicable aux services nuit/urgence (R-SEL-17)
+  // R-SEL-06 final: validation générique (délai ouvré minimum) — non applicable aux services nuit/urgence (R-SEL-17)
   const genericBookingValidation = !isNightService && date && startTime
     ? getBookingValidation(date, startTime)
     : null;
+  const duration = calculateDuration();
+  const validDuration = duration >= 2 && duration <= 8 && startTime < endTime;
+  const readyForCart = !!(date && startTime && endTime && address.trim() && /^\d{5}$/.test(postalCode) && validDuration && (!service.options?.length || selectedOption) && genericBookingValidation?.isValid !== false);
   const isUrgentSlot = isNightService ? false : (genericBookingValidation?.isUrgent ?? false);
 
   const handleAddToCart = () => {
@@ -149,7 +156,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
       return;
     }
 
-    // R-SEL-06 final: délai minimum de 5h ouvrées (8h-20h, 7j/7) — exempté pour les services nuit/urgence
+    // R-SEL-06 final: délai minimum de selon getBookingValidation — exempté pour les services nuit/urgence
     if (!isNightService) {
       const validation = getBookingValidation(date, startTime);
       if (!validation.isValid) {
@@ -311,20 +318,12 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[calc(100%_-_1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            Réserver - {service.name}
-            <Badge variant="outline" className="ml-2">
-              <Shield className="w-3 h-3 mr-1" />
-              Sécurisé
-            </Badge>
-          </DialogTitle>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">BIKAWÔ · {copy("Services à l’unité", "Individual services")}</p>
+          <DialogTitle className="text-xl sm:text-2xl pr-6">{service.name}</DialogTitle>
           <DialogDescription>
-            {showSuccessOptions 
-              ? "Créneau ajouté ! Que souhaitez-vous faire ?"
-              : "Choisissez votre date, horaires et adresse d'intervention"
-            }
+            {showSuccessOptions ? copy("Votre créneau est dans le panier.", "Your time slot is in the cart.") : copy("Organisons votre intervention, à votre rythme.", "Plan your service at your own pace.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -335,34 +334,34 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <ShoppingCart className="w-8 h-8 text-green-600" />
               </div>
-              <h3 className="text-lg font-semibold">Créneau ajouté au panier !</h3>
+              <h3 className="text-lg font-semibold">{copy("Créneau ajouté au panier !", "Time slot added to cart!")}</h3>
               <p className="text-muted-foreground">
-                {service.name} - {getBillableHours()}h pour {getTotalPrice().toFixed(2)}€
+                {service.name} · {service.isForfait ? copy("Forfait", "Fixed price") : getBillableHours() + " h"} · {money(getTotalPrice())}
               </p>
               
               <div className="flex flex-col gap-3 pt-4">
                 <Button onClick={handleAddAnother} size="lg" variant="outline" className="w-full">
                   <Plus className="w-4 h-4 mr-2" />
-                  Ajouter un autre créneau
+                  {copy("Ajouter un autre créneau", "Add another time slot")}
                 </Button>
                 <Button onClick={handleGoToCart} size="lg" className="w-full bg-gradient-primary">
                   <ArrowRight className="w-4 h-4 mr-2" />
-                  Procéder au paiement
+                  {copy("Voir mon panier", "View my cart")}
                 </Button>
               </div>
             </div>
           ) : (
             <>
               {/* Service Info — R-SEL-01: mention crédit d'impôt */}
-              <div className="p-4 bg-muted/50 rounded-lg space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="p-4 bg-muted/40 rounded-2xl space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="font-semibold">{service.name}</h4>
                     <p className="text-sm text-muted-foreground">{service.description}</p>
                   </div>
                   <div className="text-right">
                     <Badge variant="outline" className="text-primary border-primary">
-                      {service.price}€/h
+                      {money(service.price)}{service.isForfait ? copy(" / forfait", " / service") : "/h"}
                     </Badge>
                   </div>
                 </div>
@@ -393,14 +392,15 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                 )}
               </div>
 
+              <h3 className="text-lg font-semibold">01 · {copy("Votre besoin", "Your needs")}</h3>
               {/* Sélection de la prestation (si options disponibles) */}
               {service.options && service.options.length > 0 && (
                 <div className="space-y-3 p-4 border-2 border-primary/20 rounded-lg bg-primary/5">
                   <Label className="text-base font-semibold text-primary">
-                    Prestation souhaitée * (1 seul choix)
+                    {copy("Prestation souhaitée * (1 seul choix)", "Choose one service *")}
                   </Label>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Sélectionnez UNE prestation parmi les options disponibles :
+                    {copy("Sélectionnez une option.", "Select one option.")}
                   </p>
                   <div className="space-y-2">
                     {service.options.map((option) => (
@@ -430,11 +430,13 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
 
               {/* Formulaire simplifié - Un seul créneau */}
               <div className="space-y-4">
-                <Label className="text-base font-semibold">Date et horaires (minimum 2h)</Label>
+                <h3 className="text-lg font-semibold">02 · {copy("Votre créneau", "Your time slot")}</h3>
+                <p className="text-sm text-muted-foreground">{copy("Durée : 2 à 8 heures. Choisissez la date et les horaires qui vous conviennent.", "Duration: 2 to 8 hours. Choose your preferred date and time.")}</p>
+                {!isNightService && <p className="text-sm text-muted-foreground">{copy("Réservez au moins 12 heures ouvrées à l’avance (9 h–18 h).", "Book at least 12 business hours ahead (9 am–6 pm).")}</p>}
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Date *</Label>
+                    <Label>{copy("Date *", "Date *")}</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
@@ -445,7 +447,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                           )}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
-                          {date ? format(date, "dd/MM/yyyy", { locale: fr }) : "Choisir une date"}
+                          {date ? format(date, "dd/MM/yyyy", { locale: fr }) : copy("Choisir une date", "Choose a date")}
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
@@ -463,10 +465,10 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Heure début *</Label>
+                    <Label>{copy("Heure de début *", "Start time *")}</Label>
                     <Select value={startTime} onValueChange={setStartTime}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Début" />
+                        <SelectValue placeholder={copy("Début", "Start")} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableTimeSlots.map((time) => (
@@ -477,10 +479,10 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Heure fin *</Label>
+                    <Label>{copy("Heure de fin *", "End time *")}</Label>
                     <Select value={endTime} onValueChange={setEndTime}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Fin" />
+                        <SelectValue placeholder={copy("Fin", "End")} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableTimeSlots.map((time) => (
@@ -491,10 +493,12 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                   </div>
                 </div>
 
+                {genericBookingValidation?.isValid === false && <p role="alert" className="text-sm text-destructive">{genericBookingValidation.errorMessage}</p>}
+                {startTime && endTime && !validDuration && <p role="alert" className="text-sm text-destructive">{copy("Choisissez une heure de fin après le début et une durée de 2 à 8 heures.", "Choose an end time after the start and a duration of 2 to 8 hours.")}</p>}
                 {/* Aperçu durée et prix — R-SEL-03 décomposition tarifaire */}
-                {date && startTime && endTime && calculateDuration() > 0 && (
+                {date && startTime && endTime && validDuration && (
                   <div className="p-3 bg-primary/5 rounded-lg space-y-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-primary" />
                         <span className="text-sm font-medium">
@@ -510,7 +514,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                         )}
                       </div>
                       <span className="text-lg font-bold text-primary">
-                        {getTotalPrice().toFixed(2)}€
+                        {money(getTotalPrice())}
                       </span>
                     </div>
                     {/* R-SEL-07: notice pause si > 4h */}
@@ -529,10 +533,11 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                 )}
               </div>
 
+              <h3 className="text-lg font-semibold">03 · {copy("Lieu et précisions", "Location and details")}</h3>
               {/* Address */}
               <div className="space-y-2">
                 <Label htmlFor="address" className="flex items-center gap-2">
-                  Adresse complète *
+                  {copy("Adresse complète *", "Full address *")}
                 </Label>
                 <AddressAutocomplete showIcon={false}
                   id="address"
@@ -550,7 +555,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
               <div className="space-y-2">
                 <Label htmlFor="postalCode" className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  Code postal d'intervention *
+                  {copy("Code postal d’intervention *", "Service postcode *")}
                 </Label>
                 <div className="flex gap-2 items-center">
                   <Input
@@ -568,12 +573,12 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
 
               {/* Notes */}
               <div className="space-y-2">
-                <Label htmlFor="notes">Notes supplémentaires (optionnel)</Label>
+                <Label htmlFor="notes">{copy("Notes supplémentaires (optionnel)", "Additional notes (optional)")}</Label>
                 <Textarea
                   id="notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Informations complémentaires, instructions spéciales..."
+                  placeholder={copy("Informations utiles à l’intervention…", "Information useful for the visit…")}
                   rows={3}
                   maxLength={1000}
                 />
@@ -581,9 +586,17 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
                   <p className="text-sm text-destructive">{errors.notes}</p>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  {notes.length}/1000 caractères
+                  {notes.length}/1000 · {copy("Évitez les informations sensibles (santé, codes d’accès).", "Avoid sensitive information (health details, access codes).")}
                 </p>
               </div>
+              <section className="space-y-3 rounded-2xl border p-4" aria-live="polite">
+                <h3 className="text-lg font-semibold">04 · {copy("Votre récapitulatif", "Your summary")}</h3>
+                {validDuration ? <>
+                  <div className="flex justify-between gap-3 font-semibold"><span>{copy("Montant à régler", "Amount payable")}</span><span>{money(getTotalPrice())}</span></div>
+                  {canEstimateIndividual(service) && <AnnualTaxEstimate totalCents={Math.round(getTotalPrice() * 100)} eligibleCents={Math.round(getTotalPrice() * 100)} />}
+                </> : <p className="text-sm text-muted-foreground">{copy("Choisissez vos horaires pour calculer le montant.", "Choose your time slot to calculate the total.")}</p>}
+                <p className="text-sm text-muted-foreground">{copy("Aucun paiement à cette étape. Vérifiez votre panier avant paiement. Bikawô recherchera ensuite un intervenant adapté.", "No payment at this step. Review your cart before paying. Bikawô will then look for a suitable provider.")}</p>
+              </section>
             </>
           )}
         </div>
@@ -592,17 +605,17 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
           <div className="space-y-3">
             <div className="flex gap-3">
               <Button variant="outline" onClick={onClose} className="flex-1">
-                Annuler
+                {copy("Annuler", "Cancel")}
               </Button>
               <Button
                 onClick={handleAddToCart}
                 className="flex-1 bg-gradient-primary"
-                disabled={!date || !startTime || !endTime || !address || !postalCode || isSubmitting}
+                disabled={!readyForCart || isSubmitting}
               >
-                {isSubmitting ? "Ajout en cours..." : (
+                {isSubmitting ? copy("Ajout en cours…", "Adding…") : (
                   <>
                     <ShoppingCart className="w-4 h-4 mr-2" />
-                    Ajouter au panier
+                    {copy("Ajouter au panier", "Add to cart")}
                   </>
                 )}
               </Button>
