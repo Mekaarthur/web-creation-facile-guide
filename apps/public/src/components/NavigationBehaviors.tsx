@@ -1,3 +1,4 @@
+import ClarityManager from "@/components/ClarityManager";
 import TrackingManager from "@/components/TrackingManager";
 import seoRoutes from "@/utils/seoRoutes.json";
 import SEOOptimization from "@/components/SEOOptimization";
@@ -20,6 +21,7 @@ export const NavigationBehaviors = () => {
     <>
       {((known&&!route.startsWith("/blog/"))||privatePath)&&<SEOOptimization title={privatePath?"Mon espace | Bikawô":undefined} noIndex={privatePath}/>}
       <TrackingManager />
+      <ClarityManager />
       <ScrollToTop />
       <FloatingBackButton />
     </>
