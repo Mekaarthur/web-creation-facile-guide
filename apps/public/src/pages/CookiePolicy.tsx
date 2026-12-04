@@ -56,6 +56,7 @@ const CookiePolicy = () => {
                   <li>Google Analytics 4 (Google) : pages publiques consultées, informations techniques et identifiants pseudonymes</li>
                 </ul>
                 <p className="text-sm text-muted-foreground mt-2">
+                  Lorsque la mesure des ventes est activée, avec votre accord Analytics, un identifiant de mesure pseudonyme et un repère de réservation sont utilisables dans ce navigateur pendant 180 jours au maximum et purgés lors d’une prochaine visite (maximum 10 réservations). Au retour dans votre espace, Bikawô peut transmettre à Google les montants des paiements ou remboursements confirmés, la devise, le package et une référence de transaction aléatoire. Le repère local est supprimé au retrait de votre accord. Aucun nom, adresse, identifiant de réservation ou numéro bancaire n’est envoyé à Google.
                   Cookies _ga et _ga_* : durée configurée de 180 jours, sans prolongation automatique. Les données individuelles et événements sont conservés selon le réglage de la propriété GA4 (2 ou 14 mois pour une propriété standard) ; les rapports agrégés suivent un régime distinct.
                 </p>
               </div>

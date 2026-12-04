@@ -1,3 +1,4 @@
+import { rememberPackageAnalytics } from "@/utils/packageFinancialAnalytics";
 import { trackPackageIntent } from "@/components/TrackingManager";
 import { FamilyQuoteFiscalEstimate } from "@/components/checkout/FamilyQuoteFiscalEstimate";
 import type { FiscalQuoteLine } from "@/utils/sapEstimate";
@@ -87,7 +88,10 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
           return;
         }
         clearPackageDraft(offer);
-        if (prepaid) trackPackageIntent("begin_checkout",offer,quote.total_cents);
+        if (prepaid) {
+          trackPackageIntent("begin_checkout",offer,quote.total_cents);
+          await rememberPackageAnalytics(programId);
+        }
         window.location.assign(data.url);
       } else {
         clearPackageDraft(offer);
