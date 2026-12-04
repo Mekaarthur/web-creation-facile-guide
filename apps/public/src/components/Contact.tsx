@@ -190,20 +190,13 @@ const Contact = () => {
                 </div>
               </div>
               <div className="space-y-3 text-lg">
-                <div className="flex justify-between items-center p-3 bg-card/50 rounded-xl">
-                  <span className="text-muted-foreground">{t('contact.weekdays')}</span>
-                  <span className="text-foreground font-bold">24h/24</span>
+                <div className="flex justify-between items-center gap-3 p-3 bg-card/50 rounded-xl">
+                  <span className="text-muted-foreground">{t('contact.phone')}</span>
+                  <span className="text-foreground font-bold">{t('contact.phoneTime')}</span>
                 </div>
-                <div className="flex justify-between items-center p-3 bg-card/50 rounded-xl">
-                  <span className="text-muted-foreground">{t('contact.weekend')}</span>
-                  <span className="text-foreground font-bold">24h/24</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-gradient-to-r from-accent/20 to-primary/20 rounded-xl border border-accent/30">
-                  <span className="text-muted-foreground">{t('contact.emergency')}</span>
-                  <span className="text-accent font-bold flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5" />
-                    {t('contact.alwaysAvailable')}
-                  </span>
+                <div className="flex justify-between items-center gap-3 p-3 bg-card/50 rounded-xl">
+                  <span className="text-muted-foreground">{t('contact.chat')}</span>
+                  <span className="text-foreground font-medium">{t('contact.chatStatus')}</span>
                 </div>
               </div>
             </Card>
