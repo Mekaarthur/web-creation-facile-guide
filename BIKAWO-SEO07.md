@@ -1,0 +1,6 @@
+# SEO07 — GEO / accessibilité éditoriale
+Le HTML initial contient désormais un résumé public provenant du registre SEO et, pour les articles, le texte éditorial existant. React remplace ce contenu au montage (pas de contenu réservé aux robots). Les pages privées et SPA génériques restent inchangées. Les 113 URL et les redirections existantes sont conservées.
+Le fichier llms.txt est généré à partir du catalogue, avec un résumé FR/EN et le fonctionnement mandataire. Ce fichier est complémentaire et ne garantit aucun référencement; Google indique ne pas l'utiliser pour Search. Aucun nouveau contenu fiscal chiffré ni promesse de disponibilité n'est ajouté.
+Les robots de recherche sont autorisés avec les restrictions existantes, sans changement intentionnel des choix d'entraînement. robots.txt n'est pas un mécanisme de sécurité.
+Recette: build public; vérifier la présence du contenu initial, les titres et canoniques uniques, les trois sitemaps, llms.txt, les routes privées noindex. Tester une navigation React puis les réservations sur Vercel preview. Après production, vérifier les pages avec un navigateur sans JavaScript et Search Console. Suivre Bing AI Performance et les citations réelles, sans garantie de classement.
+Sources: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ; https://developers.openai.com/api/docs/bots

@@ -30,7 +30,10 @@ Crawl-delay: 1
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
 User-agent: PerplexityBot
+User-agent: Google-Extended
 User-agent: Googlebot-Extended
 User-agent: CCBot
 User-agent: meta-externalagent
@@ -54,6 +57,8 @@ Disallow: /analytics-seo
 Disallow: /config-messages
 Disallow: /audit-qualite
 Disallow: /gestion-demandes
+Disallow: /*?*utm_
+Disallow: /*?*ref=
 
 Allow: /
 
