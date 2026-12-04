@@ -11,8 +11,6 @@ import { FamilyPackageCatalog } from "@/pages/FamilyPackages";
 const HowItWorks = lazy(() => import("@/components/HowItWorks"));
 const Footer = lazy(() => import("@/components/Footer"));
 const ChatBot = lazy(() => import("@/components/ChatBot"));
-const TrackingManager = lazy(() => import("@/components/TrackingManager"));
-const RetargetingPixels = lazy(() => import("@/components/RetargetingPixels"));
 const GoogleSuggestOptimizer = lazy(() => import("@/components/GoogleSuggestOptimizer"));
 
 const benefits = [
@@ -33,8 +31,6 @@ export default function Index() {
       />
       <Suspense fallback={null}>
         <GoogleSuggestOptimizer />
-        <TrackingManager />
-        <RetargetingPixels userType="visitor" serviceInterest={["delegation-taches","charge-mentale","aide-quotidienne"]} />
       </Suspense>
       <Navbar />
       <main className="pt-16 lg:pt-20">

@@ -1,3 +1,4 @@
+import TrackingManager from "@/components/TrackingManager";
 import seoRoutes from "@/utils/seoRoutes.json";
 import SEOOptimization from "@/components/SEOOptimization";
 import { useEffect } from 'react';
@@ -18,6 +19,7 @@ export const NavigationBehaviors = () => {
   return (
     <>
       {((known&&!route.startsWith("/blog/"))||privatePath)&&<SEOOptimization title={privatePath?"Mon espace | Bikawô":undefined} noIndex={privatePath}/>}
+      <TrackingManager />
       <ScrollToTop />
       <FloatingBackButton />
     </>
