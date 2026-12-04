@@ -171,6 +171,15 @@ function sync() {
   window.gtag('event', 'page_view', page);
   trackPackageView(route);
   trackIndividualView(route);
+  if(import.meta.env.VITE_BIKAWO_GA4_INDIVIDUAL_ENABLED === 'true') {
+    try {
+      window.gtag('get', ID, 'client_id', (id:unknown)=>{
+        if(analyticsConsent() && typeof id==='string' && /^\d{1,24}\.\d{1,24}$/.test(id)) {
+          try { sessionStorage.setItem('bikawo-ga4-client',id); } catch { /* storage unavailable */ }
+        }
+      });
+    } catch { /* optional attribution */ }
+  }
 }
 export default function TrackingManager() {
   const { pathname, search } = useLocation();

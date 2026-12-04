@@ -1,3 +1,4 @@
+import {individualAnalyticsContext,rememberIndividualAnalytics} from "@/utils/individualFinancialAnalytics";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -185,9 +186,11 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
       const clientAmount = totalAmount;
       const cap = (v: string) => v.length > 490 ? v.substring(0, 490) : v;
 
+      const analytics = individualAnalyticsContext();
       const { data: paymentData, error: paymentError } = await supabase.functions.invoke('create-payment', {
         body: {
           amount: clientAmount,
+          ...(analytics?{analytics}:{}),
           description: `Réservation Bikawo - ${services.length} service(s)`,
           serviceName: cap(services.map(s => s.serviceName).join(', ')),
           guestEmail: clientInfo.email,
@@ -217,6 +220,7 @@ const BookingCheckout = ({ onBack }: BookingCheckoutProps) => {
 
       localStorage.setItem('bikawo-pending-booking', JSON.stringify({ clientInfo, services, totalAmount, notes: cartItems.map(item => item.notes).filter(Boolean).join('; ') }));
 
+      await rememberIndividualAnalytics(paymentData,analytics);
       window.location.assign(paymentData.url);
     } catch (error: any) {
       toast({ title: 'Erreur', description: error.message || 'Une erreur est survenue lors de la création du paiement', variant: 'destructive' });
