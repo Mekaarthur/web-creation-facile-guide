@@ -6,178 +6,33 @@ import { Link } from "react-router-dom";
 
 const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
+  const copy = (fr: string, english: string) => en ? english : fr;
 
   const faqs = [
-    {
-      category: "💙 À propos de Bikawo",
-      questions: [
-        {
-          question: "Qu'est-ce que Bikawo ?",
-          answer: "Bikawô propose huit packages personnalisables pour organiser votre quotidien. Vous pouvez aussi réserver des prestations individuelles."
-        },
-        {
-          question: "Où intervenez-vous ?",
-          answer: "Nous intervenons dans toute l'Île-de-France (75, 77, 78, 91, 92, 93, 94, 95). Contactez-nous pour confirmer la disponibilité dans votre secteur."
-        },
-        {
-          question: "Quels sont vos horaires ?",
-          answer: "Services standards : de 7h à 22h (semaine) et de 8h à 20h (week-end). Services d'urgence et de nuit : 24h/24, 7j/7 pour vous accompagner à tout moment."
-        }
-      ]
-    },
-    {
-      category: "🔹 Réservation & Paiement",
-      questions: [
-        {
-          question: "Comment réserver un service ?",
-          answer: "Choisissez un package, adaptez les prestations et les horaires, vérifiez le montant total puis réglez en ligne lorsque la réservation est disponible. Bikawô organise ensuite les interventions et vous confirme le planning. Les prestations à l’unité restent accessibles."
-        },
-        {
-          question: "Combien de temps à l'avance réserver ?",
-          answer: "Anticipez votre réservation : les créneaux sont soumis aux disponibilités des intervenants. Le délai d’affectation est indiqué lors de la réservation du package."
-        },
-        {
-          question: "Quels sont vos tarifs ?",
-          answer: "Le montant dépend des prestations, de la durée et des éventuels suppléments affichés avant paiement. Dans un package, la remise est de 1 € par tranche de 2 h de prestation."
-        },
-        {
-          question: "Quels modes de paiement acceptez-vous ?",
-          answer: "Carte bancaire via Stripe. Le package est réglé intégralement avant l’affectation. Le prix affiché est le prix à payer, sans avance immédiate. Les dépenses éligibles peuvent ouvrir droit au crédit d’impôt annuel sous conditions."
-        },
-        {
-          question: "Y a-t-il des frais cachés ?",
-          answer: "Le montant total et les éventuels suppléments sont affichés avant le paiement."
-        }
-      ]
-    },
-    {
-      category: "👶 BIKA KIDS – Garde d'enfants",
-      questions: [
-        {
-          question: "Vos intervenants sont-ils qualifiés ?",
-          answer: "Oui, tous nos intervenants sont diplômés, expérimentés, avec casier judiciaire vierge et formation premiers secours. Votre sérénité est notre priorité."
-        },
-        {
-          question: "Âge minimum des enfants gardés ?",
-          answer: "Dès 3 ans avec nos intervenants spécialisés dans l'accompagnement des enfants."
-        },
-        {
-          question: "Que se passe-t-il en cas d'urgence ?",
-          answer: "Nos intervenants vous contactent immédiatement et, si besoin, accompagnent l'enfant chez le médecin ou aux urgences. Aucune décision sans votre accord. Aucun médicament n'est administré sans ordonnance ni sans présence parentale."
-        },
-        {
-          question: "Puis-je demander toujours le même intervenant ?",
-          answer: "Nous favorisons la continuité lorsque les compétences et disponibilités le permettent. Un package peut mobiliser plusieurs intervenants."
-        },
-        {
-          question: "Quelles activités proposez-vous ?",
-          answer: "Parc, lecture, jeux éducatifs, activités manuelles, aide aux devoirs... Tout pour l'épanouissement de votre enfant."
-        }
-      ]
-    },
-    {
-      category: "🏠 BIKA MAISON – Gestion du foyer",
-      questions: [
-        {
-          question: "Comment gérez-vous les courses ?",
-          answer: "Courses avec liste fournie par vous. En cas d'indisponibilité d'un produit, nous validons toujours avec vous avant substitution."
-        },
-        {
-          question: "Puis-je recevoir des colis en mon absence ?",
-          answer: "Oui ! Réception de colis et livraisons possible en votre absence pour vous faciliter la vie."
-        },
-        {
-          question: "Quels autres services proposez-vous ?",
-          answer: "Aide déménagement, montage de meubles, entretien jardin... Tout pour que votre foyer soit un cocon."
-        }
-      ]
-    },
-    {
-      category: "🔑 BIKA VIE – Conciergerie",
-      questions: [
-        {
-          question: "Quelles démarches administratives prenez-vous en charge ?",
-          answer: "Démarches administratives courantes (hors documents confidentiels comme bancaires/fiscaux). Nous vous simplifions la vie."
-        },
-        {
-          question: "Proposez-vous un accompagnement aux rendez-vous ?",
-          answer: "Oui, accompagnement aux rendez-vous médicaux ou administratifs avec bienveillance et discrétion."
-        },
-        {
-          question: "Comment garantissez-vous la confidentialité ?",
-          answer: "Engagement strict de confidentialité avec accord signé par tous nos intervenants. Votre intimité est sacrée."
-        }
-      ]
-    },
-    {
-      category: "✈️ BIKA TRAVEL – Assistance voyage",
-      questions: [
-        {
-          question: "Que comprend l'organisation de voyage ?",
-          answer: "Organisation complète : transport, hébergement, documents, assurances... Pour que vous ne pensiez qu'au plaisir du voyage."
-        },
-        {
-          question: "Vérifiez-vous nos documents de voyage ?",
-          answer: "Oui, nous vérifions la validité de tous vos documents de voyage pour éviter tout stress."
-        },
-        {
-          question: "Proposez-vous une assistance pendant le voyage ?",
-          answer: "Assistance 24h/24 : modifications de réservations, imprévus, retards... Nous sommes là même à distance."
-        }
-      ]
-    },
-    {
-      category: "🐾 BIKA ANIMAL – Soins aux animaux",
-      questions: [
-        {
-          question: "Quels animaux gardez-vous ?",
-          answer: "Chiens, chats et NAC (Nouveaux Animaux de Compagnie) selon disponibilités. Vos petits compagnons seront choyés."
-        },
-        {
-          question: "Comment se passe la garde à domicile ?",
-          answer: "Garde à domicile avec envoi régulier de nouvelles et photos pour vous rassurer sur le bien-être de votre compagnon."
-        },
-        {
-          question: "Que faites-vous en cas d'urgence vétérinaire ?",
-          answer: "Gestion des urgences vétérinaires selon vos consignes précises, avec contact immédiat pour vous tenir informé."
-        }
-      ]
-    },
-    {
-      category: "👴 BIKA SENIORS – Accompagnement",
-      questions: [
-        {
-          question: "Vos intervenants sont-ils spécialisés ?",
-          answer: "Oui, intervenants spécialisés et expérimentés dans l'accompagnement des seniors avec patience et respect."
-        },
-        {
-          question: "Quels services proposez-vous ?",
-          answer: "Aide quotidienne, accompagnement médical, stimulation sociale... Pour maintenir l'autonomie avec dignité."
-        },
-        {
-          question: "Aidez-vous avec les nouvelles technologies ?",
-          answer: "Oui ! Aide aux nouvelles technologies pour maintenir le lien précieux avec la famille."
-        }
-      ]
-    },
-    {
-      category: "🔒 Sécurité & Qualité",
-      questions: [
-        {
-          question: "Comment sélectionnez-vous vos intervenants ?",
-          answer: "Vérification complète : diplômes, références, casier judiciaire vierge, entretien approfondi, période d'essai supervisée. Votre sécurité n'est pas négociable."
-        },
-        {
-          question: "Êtes-vous assurés ?",
-          answer: "Oui ! Bikawo est couvert par une assurance responsabilité civile professionnelle pour toutes ses prestations. Chaque partenaire indépendant est responsable de sa propre couverture professionnelle conformément à son statut."
-        },
-        {
-          question: "Comment évaluez-vous la qualité ?",
-          answer: "Après chaque prestation, vous pouvez évaluer nos services. Vos retours nous aident à améliorer continuellement la qualité avec amour du détail."
-        }
-      ]
-    }
+    { category: copy("Découvrir Bikawô", "Discover Bikawô"), questions: [
+      { question: copy("Que propose Bikawô ?", "What does Bikawô offer?"), answer: copy("Huit packages personnalisables et des services à l’unité pour organiser votre quotidien, selon vos besoins et votre budget.", "Eight customisable packages and individual services to organise your daily life around your needs and budget.") },
+      { question: copy("Où intervenez-vous ?", "Where do you operate?"), answer: copy("Nous intervenons dans les huit départements d’Île-de-France. La recherche d’un intervenant adapté se fait après réservation.", "We operate across all eight departments of Île-de-France. We look for a suitable provider after booking.") },
+      { question: copy("Package ou service à l’unité ?", "Package or individual service?"), answer: copy("Pour un besoin ponctuel, choisissez un service à l’unité. Pour plusieurs besoins, composez un programme à partir des packages.", "Choose an individual service for occasional needs. For multiple needs, build a programme from our packages.") }
+    ] },
+    { category: copy("Réservation et paiement", "Booking and payment"), questions: [
+      { question: copy("Comment réserver ?", "How do I book?"), answer: copy("Choisissez votre prestation, votre créneau et votre adresse. Vérifiez le prix avant de payer. Bikawô recherche ensuite un intervenant adapté.", "Choose your service, time and address. Review the price before paying. Bikawô then looks for a suitable provider.") },
+      { question: copy("Combien de temps à l’avance ?", "How far in advance?"), answer: copy("Pour une réservation ordinaire, prévoyez au moins 12 heures ouvrées (9 h–18 h). Certaines prestations de nuit ou d’urgence suivent des règles particulières.", "For standard bookings, allow at least 12 business hours (9 am–6 pm). Some night or urgent services have specific rules.") },
+      { question: copy("Comment connaître le prix ?", "How do I find the price?"), answer: copy("Le montant dépend de la prestation, de la durée et des options. Le total est présenté avant règlement.", "The amount depends on the service, duration and options. The total is shown before payment.") },
+      { question: copy("Puis-je bénéficier d’un crédit d’impôt ?", "Can I get a tax credit?"), answer: copy("Certaines prestations peuvent ouvrir droit à un avantage fiscal annuel, sous conditions. L’avance immédiate n’est pas disponible : le montant total reste à régler.", "Some services may qualify for an annual tax credit, subject to conditions. Immediate tax credit is not available: the full amount remains payable.") },
+      { question: copy("Comment modifier ou annuler ?", "How do I change or cancel?"), answer: copy("Consultez votre espace personnel et les conditions applicables à votre commande. Contactez notre équipe si vous avez besoin d’aide.", "Check your account and the terms applicable to your order. Contact our team if you need help.") }
+    ] },
+    { category: copy("Vos besoins au quotidien", "Your everyday needs"), questions: [
+      { question: copy("Quels services pour mon foyer ?", "What services are available for my home?"), answer: copy("Bika Maison regroupe notamment les prestations d’entretien du foyer, de repassage et de préparation des repas. Consultez le catalogue pour les prestations proposées.", "Bika Maison includes home cleaning, ironing and meal preparation. See the catalogue for the available services.") },
+      { question: copy("Comment organiser la garde d’enfants ?", "How do I organise childcare?"), answer: copy("Consultez Bika Kids et précisez vos besoins dans le formulaire. Les conditions d’âge et les prestations proposées doivent être vérifiées avant réservation.", "Explore Bika Kids and state your needs in the form. Check age requirements and available services before booking.") },
+      { question: copy("Puis-je demander le même intervenant ?", "Can I request the same provider?"), answer: copy("Nous favorisons la continuité lorsque les compétences et disponibilités le permettent. Un package peut mobiliser plusieurs intervenants.", "We aim for continuity where skills and availability allow. A package may involve several providers.") },
+      { question: copy("Et pour les autres besoins ?", "What about other needs?"), answer: copy("Explorez les univers Bika Vie, Travel, Animals, Seniors, Pro et Plus. Le détail de chaque prestation est présenté dans le catalogue.", "Explore Bika Vie, Travel, Animals, Seniors, Pro and Plus. The catalogue describes each service.") }
+    ] },
+    { category: copy("Accompagnement et confidentialité", "Support and privacy"), questions: [
+      { question: copy("Comment joindre Bikawô ?", "How do I contact Bikawô?"), answer: copy("Écrivez à contact@bikawo.com ou appelez le 06 09 08 53 90. Le guide automatique du site répond aux questions courantes sans garantir une réponse humaine immédiate.", "Write to contact@bikawo.com or call +33 6 09 08 53 90. The automated guide answers common questions without promising an immediate human response.") },
+      { question: copy("Comment mes données sont-elles utilisées ?", "How is my information used?"), answer: copy("Consultez notre politique de confidentialité et vos préférences de cookies. Ne communiquez pas de données personnelles dans le guide automatique.", "Read our privacy policy and your cookie preferences. Do not share personal data in the automated guide.") }
+    ] }
   ];
 
   const toggleQuestion = (index: number) => {
@@ -224,6 +79,7 @@ const FAQ = () => {
                       className="overflow-hidden border-primary/10 hover:shadow-soft transition-all duration-300"
                     >
                       <button
+                        aria-expanded={openIndex === currentQuestionIndex}
                         onClick={() => toggleQuestion(currentQuestionIndex)}
                         className="w-full p-6 text-left flex justify-between items-center hover:bg-muted/30 transition-colors"
                       >

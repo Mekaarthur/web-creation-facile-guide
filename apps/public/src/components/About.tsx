@@ -19,7 +19,9 @@ import { useTranslation } from 'react-i18next';
 
 const About = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
+  const copy = (fr: string, english: string) => en ? english : fr;
 
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 100);
@@ -29,26 +31,26 @@ const About = () => {
   const stats = [
     {
       icon: Clock,
-      number: "7j/7",
-      label: "Disponibilité",
+      number: "8",
+      label: copy("Packages personnalisables", "Customisable packages"),
       color: "from-blue-500 to-cyan-500"
     },
     {
       icon: Trophy,
-      number: "50%",
-      label: "Crédit d’impôt annuel sous conditions",
+      number: copy("À l’unité", "Individual"),
+      label: copy("Prestations ponctuelles", "Occasional services"),
       color: "from-amber-500 to-orange-500"
     },
     {
       icon: Users,
-      number: "SAP",
-      label: "Organisme déclaré officiel",
+      number: "FR / EN",
+      label: copy("Navigation bilingue", "Bilingual navigation"),
       color: "from-emerald-500 to-teal-500"
     },
     {
       icon: Globe,
-      number: "Paris",
-      label: "Zone de service principale",
+      number: "IDF",
+      label: copy("Île-de-France", "Île-de-France"),
       color: "from-purple-500 to-pink-500"
     }
   ];
@@ -211,7 +213,7 @@ const About = () => {
               <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
                 <div className="md:text-right md:pr-12">
                   <p className="text-lg text-muted-foreground leading-relaxed">
-                    Alors avec mon compagnon, nous avons décidé de créer <strong className="text-primary text-xl">Bikawo</strong>. Un service pensé pour accompagner toutes les vies du quotidien — sans jugement, avec douceur, souplesse et humanité.
+                    Alors avec mon compagnon, nous avons décidé de créer <strong className="text-primary text-xl">Bikawô</strong>. Un service pensé pour accompagner toutes les vies du quotidien — sans jugement, avec douceur, souplesse et humanité.
                   </p>
                 </div>
                 <div className="hidden md:flex items-center justify-start pl-12">
@@ -242,10 +244,10 @@ const About = () => {
           
           <div className="mt-12 space-y-3">
             <p className="text-2xl md:text-3xl font-bold text-primary-foreground">
-              Bikawo, c'est plus qu'un service.
+              {copy("Votre quotidien, un peu plus léger.", "Your everyday life, a little lighter.")}
             </p>
             <p className="text-xl text-primary-foreground/90">
-              C'est une respiration. Un coup de main. Un « je suis là pour toi ».
+              {copy("Une aide qui s’adapte à votre vie, à votre famille et à vos besoins.", "Support tailored to your life, family and needs.")}
             </p>
           </div>
         </div>

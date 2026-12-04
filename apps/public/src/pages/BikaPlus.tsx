@@ -63,7 +63,7 @@ const BikaPlus = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "name": "Bika Plus - Service premium 7j/7",
+    "name": "Bika Plus - Accompagnement sur mesure",
     "provider": {
       "@type": "Organization",
       "name": "Bikawo",
@@ -85,26 +85,26 @@ const BikaPlus = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Bika Plus - Service premium 7j/7 Île-de-France | Bikawo</title>
+        <title>Bika Plus - Accompagnement sur mesure Île-de-France | Bikawo</title>
         <meta
           name="description"
-          content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. "
+          content="Accompagnement familial sur mesure en Île-de-France. Organisation du quotidien et prestations définies au devis. À partir de 1500€/mois."
         />
         <meta
           name="keywords"
           content="service premium familial ile de france, chef family officer, conciergerie haut de gamme, ligne prioritaire famille, organisation planning"
         />
         <link rel="canonical" href="https://bikawo.com/bika-plus" />
-        <meta property="og:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
-        <meta property="og:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. " />
+        <meta property="og:title" content="Bika Plus - Accompagnement sur mesure Île-de-France | Bikawo" />
+        <meta property="og:description" content="Accompagnement familial sur mesure en Île-de-France. Organisation du quotidien et prestations définies au devis. À partir de 1500€/mois." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://bikawo.com/bika-plus" />
         <meta property="og:image" content="https://bikawo.com/images/bikawo-hero.png" />
         <meta property="og:site_name" content="Bikawo" />
         <meta property="og:locale" content="fr_FR" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Bika Plus - Service premium 7j/7 Île-de-France | Bikawo" />
-        <meta name="twitter:description" content="Service premium familial Île-de-France. Chef Family Officer dédié, ligne prioritaire, organisation planning familial. À partir de 1500€/mois. " />
+        <meta name="twitter:title" content="Bika Plus - Accompagnement sur mesure Île-de-France | Bikawo" />
+        <meta name="twitter:description" content="Accompagnement familial sur mesure en Île-de-France. Organisation du quotidien et prestations définies au devis. À partir de 1500€/mois." />
         <meta name="twitter:image" content="https://bikawo.com/images/bikawo-hero.png" />
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}
@@ -112,7 +112,7 @@ const BikaPlus = () => {
       </Helmet>
       
       <Navbar />
-      <ServiceBreadcrumb serviceName="Bika Plus - Service Premium 7j/7" />
+      <ServiceBreadcrumb serviceName="Bika Plus - Accompagnement sur mesure" />
       
       <main className="pt-16 lg:pt-20">
         {/* Hero Section - Style Wecasa */}
@@ -123,22 +123,12 @@ const BikaPlus = () => {
               <div className="text-primary-foreground space-y-6">
                 <div>
                   <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-4">
-                    Service Premium 7j/7
+                    Accompagnement sur mesure
                   </h1>
                   
-                  {/* Rating */}
-                  <div className="flex items-center space-x-2 mb-4">
-                    <div className="flex items-center space-x-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-5 h-5 fill-primary-foreground text-primary-foreground" />
-                      ))}
-                    </div>
-                    <span className="text-primary-foreground/90 font-medium">5,0/5 - Excellence garantie</span>
-                  </div>
-
                   {/* Price */}
                   <div className="text-2xl font-bold mb-2">
-                    À partir de 1500€/mois, crédit d'impôt applicable
+                    À partir de 1500€/mois · devis personnalisé
                   </div>
                 </div>
 
@@ -146,15 +136,15 @@ const BikaPlus = () => {
                 <div className="space-y-3">
                   <div className="flex items-center space-x-3">
                     <CheckCircle className="w-5 h-5 text-primary-foreground" />
-                    <span className="text-lg">Chef Family Officer dédié 24h/7</span>
+                    <span className="text-lg">Coordination personnalisée selon le devis</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <CheckCircle className="w-5 h-5 text-primary-foreground" />
-                    <span className="text-lg">Accès illimité à tous nos services</span>
+                    <span className="text-lg">Prestations définies selon vos besoins</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <CheckCircle className="w-5 h-5 text-primary-foreground" />
-                    <span className="text-lg">Ligne prioritaire et service sur-mesure</span>
+                    <span className="text-lg">Organisation adaptée à votre quotidien</span>
                   </div>
                 </div>
 
@@ -169,6 +159,7 @@ const BikaPlus = () => {
                   </Button>
                   <Button 
                     size="lg" 
+                    onClick={() => navigate("/contact")}
                     variant="outline"
                     className="border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 px-8 py-4 text-lg font-semibold"
                   >
@@ -195,7 +186,7 @@ const BikaPlus = () => {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-foreground mb-4">Vous allez nous aimer</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-4">Une aide à votre mesure</h2>
             </div>
             
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
@@ -203,9 +194,9 @@ const BikaPlus = () => {
                 <div className="w-16 h-16 bg-gradient-accent rounded-full flex items-center justify-center mx-auto mb-4">
                   <Crown className="w-8 h-8 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">On est premium</h3>
+                <h3 className="text-xl font-bold text-foreground mb-3">Un accompagnement personnalisé</h3>
                 <p className="text-muted-foreground">
-                  Chef Family Officer dédié 24h/7 pour une qualité de service exceptionnelle.
+                  Le contenu et les modalités de votre accompagnement sont définis dans le devis.
                 </p>
               </Card>
 
@@ -213,9 +204,9 @@ const BikaPlus = () => {
                 <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-4">
                   <MessageCircle className="w-8 h-8 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">On est disponible</h3>
+                <h3 className="text-xl font-bold text-foreground mb-3">Une organisation concertée</h3>
                 <p className="text-muted-foreground">
-                  Ligne prioritaire WhatsApp et accès illimité à tous nos services.
+                  Les prestations et les modalités de contact sont précisées dans votre offre.
                 </p>
               </Card>
 
@@ -223,7 +214,7 @@ const BikaPlus = () => {
                 <div className="w-16 h-16 bg-gradient-hero rounded-full flex items-center justify-center mx-auto mb-4">
                   <Users className="w-8 h-8 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">On est sur-mesure</h3>
+                <h3 className="text-xl font-bold text-foreground mb-3">Des besoins uniques</h3>
                 <p className="text-muted-foreground">
                   Service entièrement personnalisé selon vos besoins familiaux spécifiques.
                 </p>
