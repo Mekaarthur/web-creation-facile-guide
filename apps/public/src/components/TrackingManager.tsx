@@ -43,6 +43,7 @@ function initialize() {
   window.gtag('js', new Date());
   window.gtag('config', ID, {
     send_page_view: false, allow_google_signals: false,
+    cookie_expires: 180 * 24 * 60 * 60, cookie_update: false,
     allow_ad_personalization_signals: false,
     page_location: 'https://bikawo.com/', page_referrer: ''
   });

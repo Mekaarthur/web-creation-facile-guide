@@ -169,10 +169,10 @@ const CookieConsentBanner = () => {
               {copy("Personnaliser","Customise")}
             </Button>
             <Button
-              variant="ghost"
+              variant="default"
               size="sm"
               onClick={rejectAll}
-              className="text-xs text-muted-foreground hover:text-foreground px-2 min-h-11"
+              className="text-xs min-h-11"
             >
               {copy("Refuser","Reject")}
             </Button>
@@ -261,7 +261,7 @@ const CookieConsentBanner = () => {
                   {copy("Cookies marketing","Marketing cookies")}
                 </label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {copy("Utilisés pour vous proposer des publicités personnalisées.","Used to offer personalised advertising.")}
+                  {copy("Les anciens traceurs publicitaires sont actuellement désactivés.","Previous advertising trackers are currently disabled.")}
                 </p>
               </div>
             </div>
