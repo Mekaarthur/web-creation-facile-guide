@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { signPricedCheckout } from "../_shared/priced-checkout-signature.ts";
 import { individualCatalogue } from "../_shared/individual-catalogue.ts";
+import { issueIndividualAnalyticsProof, validAnalyticsClient } from "../_shared/individual-analytics-proof.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { parisDateTime, calculateWorkingHours, MIN_DELAY_HOURS, URGENT_THRESHOLD_HOURS, NIGHT_SERVICE_SLUGS } from "../_shared/workingHours.ts";
 
@@ -24,6 +25,7 @@ serve(async (req) => {
       metadata,
       guestEmail,
       avanceImmediateActive = false,
+      analytics,
     } = await req.json();
 
     if (metadata && Object.hasOwn(metadata, "family_program_id")) {
@@ -248,8 +250,18 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.create(baseParams);
     logStep("Payment session created", { sessionId: session.id, chargedAmount });
 
+    // Optional capability, isolated from all payment decisions; no GA identifier in Stripe metadata.
+    let analyticsProof: {issuedAt:number;proof:string}|undefined;
+    try {
+      if (Deno.env.get("GA4_INDIVIDUAL_EVENTS_ENABLED")==="true" && session.livemode &&
+          origin==="https://bikawo.com" && analytics?.consent===true && validAnalyticsClient(analytics?.clientId) &&
+          Number.isFinite(analytics?.consentAt) && analytics.consentAt<=Date.now() && Date.now()-analytics.consentAt<=184*86400_000) {
+        analyticsProof=await issueIndividualAnalyticsProof(session.id,analytics.clientId);
+      }
+    } catch { /* analytics must not affect payment */ }
+
     return new Response(
-      JSON.stringify({ url: session.url, sessionId: session.id }),
+      JSON.stringify({ url: session.url, sessionId: session.id, ...(analyticsProof?{analyticsProof}:{}) }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
     );
   } catch (error) {
