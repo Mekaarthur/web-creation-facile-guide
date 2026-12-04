@@ -371,7 +371,7 @@ const PolitiqueConfidentialite = () => {
                     </TableRow>
                     <TableRow>
                       <TableCell>Mesure d’audience et analyse des interactions</TableCell>
-                      <TableCell>Pages publiques, données techniques, identifiants pseudonymes, interactions masquées pour Clarity si activé</TableCell>
+                      <TableCell>Pages publiques, données techniques, identifiants pseudonymes, interactions masquées pour Clarity si activé ; pour la mesure des ventes si activée, référence de transaction aléatoire, offre, montant et devise confirmés</TableCell>
                       <TableCell>Consentements facultatifs et distincts</TableCell>
                     </TableRow>
                     <TableRow>
@@ -466,7 +466,7 @@ const PolitiqueConfidentialite = () => {
                 </div>
 
                 <p className="text-muted-foreground text-sm mt-4">
-                  Les données facultatives de mesure d’audience suivent des durées distinctes : les choix de consentement sont renouvelés après six mois ; les données Google Analytics de niveau utilisateur ou événement suivent le paramétrage de la propriété (2 ou 14 mois en standard, hors rapports agrégés) ; les enregistrements Clarity, si activé, sont conservés 30 jours en principe, et certaines sessions et données de clics jusqu’à 9 mois. Voir notre <Link to="/politique-cookies" className="text-primary underline">politique de cookies</Link>.
+                  Pour la mesure des ventes, lorsque activée, un repère local de réservation et un identifiant Analytics sont utilisables jusqu’à 180 jours, purgés lors d’une prochaine visite et supprimés lors du retrait du consentement. Le registre interne de déduplication conserve la référence aléatoire, le type d’événement et son état de transmission pour éviter les doubles comptages. Les données facultatives de mesure d’audience suivent des durées distinctes : les choix de consentement sont renouvelés après six mois ; les données Google Analytics de niveau utilisateur ou événement suivent le paramétrage de la propriété (2 ou 14 mois en standard, hors rapports agrégés) ; les enregistrements Clarity, si activé, sont conservés 30 jours en principe, et certaines sessions et données de clics jusqu’à 9 mois. Voir notre <Link to="/politique-cookies" className="text-primary underline">politique de cookies</Link>.
                 </p>
                 <p className="text-muted-foreground text-sm mt-4">
                   La relation prend fin si : vous résiliez les CGU, vous demandez la suppression de votre Compte, 
