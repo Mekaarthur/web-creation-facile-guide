@@ -1,3 +1,4 @@
+import { trackIndividualIntent } from "@/components/TrackingManager";
 import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -307,6 +308,8 @@ export const useBikawoCart = () => {
       generateSeparatedBookings(updatedItems);
       return updatedItems;
     });
+
+    trackIndividualIntent("add_to_cart", newItem.slug, newItem.price, newItem.isForfait ? 1 : newItem.quantity);
 
     toast({
       title: compatibility.isCompatible ? "✅ Service ajouté" : "⚠️ Service ajouté (réservation séparée)",

@@ -1,6 +1,7 @@
+import { trackIndividualIntent } from "@/components/TrackingManager";
 import { canEstimateIndividual } from "@/utils/sapEstimate";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { profileService } from "@/services/profileService";
@@ -51,6 +52,15 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
   const [notes, setNotes] = useState("");
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [showSuccessOptions, setShowSuccessOptions] = useState(false);
+  const trackedSelection = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isOpen) { trackedSelection.current = null; return; }
+    if (service.slug && trackedSelection.current !== service.slug) {
+      trackedSelection.current = service.slug;
+      trackIndividualIntent("select_item", service.slug);
+      trackIndividualIntent("view_item", service.slug);
+    }
+  }, [isOpen, service.slug]);
 
   // R-SEL-17: sous-services spéciaux avec règles dédiées
   const isAvailable24_7 = service.slug === "urgences-24-7";
@@ -294,6 +304,7 @@ const BikaServiceBooking = ({ isOpen, onClose, service, packageTitle }: BikaServ
   };
 
   const handleGoToCart = () => {
+    trackIndividualIntent("cart_open_requested", service.slug);
     onClose();
     navigate("/panier");
   };
