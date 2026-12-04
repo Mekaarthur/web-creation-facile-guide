@@ -33,50 +33,19 @@ const CookieConsentBanner = () => {
   });
 
   useEffect(() => {
-    // Initialiser Google Consent Mode en mode "denied" par défaut
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('consent', 'default', {
-        'analytics_storage': 'denied',
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied'
-      });
-    }
-
-    const consent = localStorage.getItem("cookie_consent");
-    const consentDate = localStorage.getItem("cookie_consent_date");
-    
-    if (!consent) {
-      setShowBanner(true);
-    } else {
-      // Vérifier si le consentement a expiré (6 mois)
-      if (consentDate) {
-        const sixMonthsAgo = new Date();
-        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-        const storedDate = new Date(consentDate);
-        
-        if (storedDate < sixMonthsAgo) {
-          // Le consentement a expiré, redemander
-          localStorage.removeItem("cookie_consent");
-          localStorage.removeItem("cookie_consent_date");
-          setShowBanner(true);
-        } else {
-          // Appliquer le consentement existant
-          const storedPrefs = JSON.parse(consent);
-          if (storedPrefs.analytics) {
-            (window as any).gtag?.('consent', 'update', {
-              'analytics_storage': 'granted'
-            });
-          }
-          if (storedPrefs.marketing) {
-            (window as any).gtag?.('consent', 'update', {
-              'ad_storage': 'granted',
-              'ad_user_data': 'granted',
-              'ad_personalization': 'granted'
-            });
-          }
-        }
+    try {
+      const prefs = JSON.parse(localStorage.getItem("cookie_consent") || "null");
+      const date = new Date(localStorage.getItem("cookie_consent_date") || "");
+      const threshold = new Date();
+      threshold.setMonth(threshold.getMonth() - 6);
+      if (!prefs || typeof prefs.analytics !== "boolean" || typeof prefs.marketing !== "boolean" ||
+          !Number.isFinite(date.getTime()) || date < threshold || date > new Date()) {
+        localStorage.removeItem("cookie_consent");
+        localStorage.removeItem("cookie_consent_date");
+        setShowBanner(true);
       }
+    } catch {
+      setShowBanner(true);
     }
 
     // Écouter l'événement pour ouvrir les paramètres de cookies
@@ -108,14 +77,16 @@ const CookieConsentBanner = () => {
     localStorage.setItem("cookie_consent", JSON.stringify(prefs));
     localStorage.setItem("cookie_consent_date", new Date().toISOString());
     
-    // Mettre à jour Google Consent Mode
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('consent', 'update', {
-        'analytics_storage': prefs.analytics ? 'granted' : 'denied',
-        'ad_storage': prefs.marketing ? 'granted' : 'denied',
-        'ad_user_data': prefs.marketing ? 'granted' : 'denied',
-        'ad_personalization': prefs.marketing ? 'granted' : 'denied'
-      });
+    // Apply consent immediately, before any asynchronous persistence.
+    window.dispatchEvent(new CustomEvent("cookieConsentUpdated", { detail: prefs }));
+    if (!prefs.analytics) {
+      for (const cookie of document.cookie.split(";")) {
+        const name = cookie.split("=")[0].trim();
+        if (name === "_ga" || name.startsWith("_ga_")) {
+          document.cookie = name + "=; Max-Age=0; path=/; Secure";
+          document.cookie = name + "=; Max-Age=0; path=/; domain=bikawo.com; Secure";
+        }
+      }
     }
 
     // Enregistrer les consentements en base de données si l'utilisateur est connecté
@@ -142,11 +113,6 @@ const CookieConsentBanner = () => {
         console.error('Erreur lors de l\'enregistrement du consentement:', error);
       }
     }
-    
-    // Notifier les autres composants du changement de consentement
-    window.dispatchEvent(new CustomEvent('cookieConsentUpdated', { 
-      detail: prefs 
-    }));
     
     setShowBanner(false);
     setShowCustomize(false);
