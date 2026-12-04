@@ -36,7 +36,7 @@ const PolitiqueConfidentialite = () => {
             Protection et gestion de vos données personnelles sur la plateforme Bikawo
           </p>
           <p className="text-sm text-muted-foreground mt-4">
-            Dernière mise à jour : 20 janvier 2026
+            Dernière mise à jour : 4 décembre 2026
           </p>
         </div>
       </div>
@@ -102,7 +102,7 @@ const PolitiqueConfidentialite = () => {
                         <p><strong className="text-primary">« Réglementation »</strong> : ensemble des textes applicables en matière de protection des données, notamment le RGPD (Règlement européen 2016/679) et la loi Informatique et Libertés du 6 janvier 1978.</p>
                       </div>
                       <div className="bg-muted/30 rounded-lg p-4">
-                        <p><strong className="text-primary">« Bikawo » ou « nous »</strong> : auto-entreprise Bikawo, responsable du traitement de vos données, SIRET n° 880 491 436, située au 231 rue Saint-Honoré, 75001 Paris.</p>
+                        <p><strong className="text-primary">« Bikawo » ou « nous »</strong> : auto-entreprise Bikawo, responsable du traitement de vos données, SIRET n° 880 491 436 00023, située au 231 rue Saint-Honoré, 75001 Paris.</p>
                       </div>
                     </div>
                   </AccordionContent>
@@ -370,6 +370,11 @@ const PolitiqueConfidentialite = () => {
                       <TableCell>Exécution du contrat (CGU)</TableCell>
                     </TableRow>
                     <TableRow>
+                      <TableCell>Mesure d’audience et analyse des interactions</TableCell>
+                      <TableCell>Pages publiques, données techniques, identifiants pseudonymes, interactions masquées pour Clarity si activé</TableCell>
+                      <TableCell>Consentements facultatifs et distincts</TableCell>
+                    </TableRow>
+                    <TableRow>
                       <TableCell>Communication et offres</TableCell>
                       <TableCell>Identité, Contact, Préférences</TableCell>
                       <TableCell>Consentement (opt-in)</TableCell>
@@ -399,14 +404,15 @@ const PolitiqueConfidentialite = () => {
 
               <div className="space-y-6">
                 <div className="bg-muted/30 rounded-xl p-6">
-                  <h3 className="font-semibold text-foreground mb-3">Sous-traitants techniques (Article 28 RGPD)</h3>
+                  <h3 className="font-semibold text-foreground mb-3">Prestataires techniques et fournisseurs de mesure</h3>
                   <ul className="space-y-3 text-muted-foreground text-sm">
                     <li><strong>Supabase Inc.</strong> (USA) — hébergement de la base de données et authentification. Transfert encadré par les Clauses Contractuelles Types de l'UE.</li>
                     <li><strong>Stripe Inc.</strong> (USA) — traitement des paiements. Certifié PCI-DSS. Transfert encadré par les Clauses Contractuelles Types de l'UE.</li>
-                    <li><strong>Google LLC</strong> (USA) — mesure d'audience via Google Analytics 4, uniquement avec votre consentement. Transfert encadré par les Clauses Contractuelles Types de l'UE.</li>
+                    <li><strong>Google</strong> — mesure d’audience via Google Analytics 4, avec votre consentement. Voir la <a href="https://policies.google.com/privacy?hl=fr" className="text-primary underline" target="_blank" rel="noopener noreferrer">politique Google</a>.</li>
+                    <li><strong>Microsoft</strong> — analyse d’interactions avec Clarity lorsque le service est activé, avec votre consentement distinct. Voir la <a href="https://privacy.microsoft.com/fr-fr/privacystatement" className="text-primary underline" target="_blank" rel="noopener noreferrer">politique Microsoft</a>.</li>
                   </ul>
                   <p className="text-sm text-muted-foreground mt-3">
-                    Ces sous-traitants agissent exclusivement sur instruction de Bikawo et sont soumis à des obligations contractuelles de confidentialité et de sécurité.
+                    Les traitements de ces prestataires sont régis par leurs conditions et accords applicables. Les services Google et Microsoft peuvent impliquer des transferts hors de l’Espace économique européen ; les garanties applicables dépendent des entités destinataires et des conditions contractuelles (décision d’adéquation lorsqu’applicable, ou clauses contractuelles types notamment). Vous pouvez demander des précisions et une copie des garanties applicables à contact@bikawo.com.
                   </p>
                 </div>
 
@@ -459,6 +465,9 @@ const PolitiqueConfidentialite = () => {
                   </div>
                 </div>
 
+                <p className="text-muted-foreground text-sm mt-4">
+                  Les données facultatives de mesure d’audience suivent des durées distinctes : les choix de consentement sont renouvelés après six mois ; les données Google Analytics de niveau utilisateur ou événement suivent le paramétrage de la propriété (2 ou 14 mois en standard, hors rapports agrégés) ; les enregistrements Clarity, si activé, sont conservés 30 jours en principe, et certaines sessions et données de clics jusqu’à 9 mois. Voir notre <Link to="/politique-cookies" className="text-primary underline">politique de cookies</Link>.
+                </p>
                 <p className="text-muted-foreground text-sm mt-4">
                   La relation prend fin si : vous résiliez les CGU, vous demandez la suppression de votre Compte, 
                   ou votre Compte reste inactif pendant 5 ans.
@@ -602,7 +611,7 @@ const PolitiqueConfidentialite = () => {
                     <h3 className="font-semibold text-foreground">Droit de retrait du consentement (art. 7(3) RGPD)</h3>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Lorsque le traitement est fondé sur votre consentement, vous pouvez le retirer à tout moment — aussi simplement qu'il a été donné — sans que cela remette en cause la licéité des traitements effectués avant ce retrait. Contactez-nous à <a href="mailto:contact@bikawo.com" className="text-primary hover:underline">contact@bikawo.com</a> ou gérez vos préférences depuis votre espace personnel.
+                    Lorsque le traitement est fondé sur votre consentement, vous pouvez le retirer à tout moment — aussi simplement qu'il a été donné — sans que cela remette en cause la licéité des traitements effectués avant ce retrait. Contactez-nous à <a href="mailto:contact@bikawo.com" className="text-primary hover:underline">contact@bikawo.com</a> ou gérez vos préférences depuis votre espace personnel. Pour les traceurs, modifiez vos choix à tout moment sans connexion dans notre politique de cookies : <Link to="/politique-cookies" className="text-primary underline">Gérer mes cookies</Link>.
                   </p>
                 </div>
               </div>
@@ -696,7 +705,7 @@ const PolitiqueConfidentialite = () => {
           {/* Date de mise à jour */}
           <div className="text-center pt-8 border-t border-border">
             <p className="text-sm text-muted-foreground">
-              Dernière mise à jour : 20 janvier 2026
+              Dernière mise à jour : 4 décembre 2026
             </p>
           </div>
         </div>
