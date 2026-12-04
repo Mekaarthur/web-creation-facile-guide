@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import seoRoutes from '@/utils/seoRoutes.json';
+import { familyPackages } from '@/utils/familyPackages';
 
 declare global {
   interface Window {
@@ -25,6 +26,43 @@ export function analyticsConsent(): boolean {
     return prefs?.analytics === true && Number.isFinite(date.getTime()) &&
       date >= threshold && date <= new Date();
   } catch { return false; }
+}
+
+const packageItem = (slug: string) => {
+  const offer = familyPackages.find(item => item.slug === slug);
+  return offer ? { item_id: offer.slug, item_name: offer.name, item_category: 'package', quantity: 1 } : null;
+};
+type PackageEvent = 'select_item' | 'package_configured' | 'begin_checkout';
+
+// Intention only. Never accepts identifiers, addresses, scheduling details or arbitrary parameters.
+export function trackPackageIntent(event: PackageEvent, slug: string, totalCents?: number) {
+  try {
+    if (!initialized || win[disabled] || !analyticsConsent() || window.location.hostname !== 'bikawo.com') return;
+    const path = window.location.pathname.replace(/\/$/, '') || '/';
+    if (path !== '/' && path !== '/packages' && path !== '/packages/' + slug) return;
+    const item = packageItem(slug);
+    if (!item) return;
+    const validAmount = typeof totalCents === 'number' && Number.isSafeInteger(totalCents) && totalCents > 0;
+    window.gtag('event', event, {
+      send_to: ID, page_location: 'https://bikawo.com' + path,
+      page_title: routes[path]?.title || 'Bikawô', page_referrer: '',
+      items: [validAmount ? { ...item, price: totalCents! / 100 } : item],
+      item_list_id: 'family_packages',
+      ...(validAmount ? { currency: 'EUR', value: totalCents! / 100 } : {})
+    });
+  } catch { /* Analytics must never block a reservation. */ }
+}
+
+function trackPackageView(route: string) {
+  if (route === '/' || route === '/packages') {
+    window.gtag('event', 'view_item_list', {
+      send_to: ID, item_list_id: 'family_packages', item_list_name: 'Packages Bikawô',
+      items: familyPackages.map(p => packageItem(p.slug)).filter(Boolean)
+    });
+  } else if (route.startsWith('/packages/')) {
+    const item = packageItem(route.slice('/packages/'.length));
+    if (item) window.gtag('event', 'view_item', { send_to: ID, items: [item] });
+  }
 }
 
 function disableTracking() {
@@ -74,6 +112,7 @@ function sync() {
   const page = { page_title: entry.title, page_location: 'https://bikawo.com' + route, page_referrer: referrer };
   window.gtag('set', page);
   window.gtag('event', 'page_view', page);
+  trackPackageView(route);
 }
 export default function TrackingManager() {
   const { pathname, search } = useLocation();

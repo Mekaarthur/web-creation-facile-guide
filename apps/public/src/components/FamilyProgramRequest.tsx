@@ -1,3 +1,4 @@
+import { trackPackageIntent } from "@/components/TrackingManager";
 import { FamilyQuoteFiscalEstimate } from "@/components/checkout/FamilyQuoteFiscalEstimate";
 import type { FiscalQuoteLine } from "@/utils/sapEstimate";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
@@ -59,6 +60,7 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
         const { data, error: responseError } = await database.rpc("quote_family_program", { p_offer: offer, p_visits });
         if (responseError) { setError(isEnglish?"Unable to validate your request. Please check your details or contact Bikawô.":responseError.message); return; }
         setQuote(data as Quote);
+        trackPackageIntent("package_configured",offer,(data as Quote).total_cents);
         return;
       }
       const { data: programId, error: responseError } = await database.rpc(
@@ -85,6 +87,7 @@ export default function FamilyProgramRequest({ offer, composition, prepaid }: {
           return;
         }
         clearPackageDraft(offer);
+        if (prepaid) trackPackageIntent("begin_checkout",offer,quote.total_cents);
         window.location.assign(data.url);
       } else {
         clearPackageDraft(offer);

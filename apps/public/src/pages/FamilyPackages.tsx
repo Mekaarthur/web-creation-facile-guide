@@ -1,3 +1,4 @@
+import { trackPackageIntent } from "@/components/TrackingManager";
 import {usePublicCopy} from "@/hooks/usePublicCopy";
 import {localizedService,localizedGroup,localizedLevel,localizedOffer} from "@/utils/packagePresentation";
 import { useState } from "react";
@@ -65,7 +66,7 @@ export function FamilyPackageCatalog() {
               const summary=first?summarizeComposition(first):null;
               const preview=first?Object.keys(first).map(code=>localizedService(code as PackageService,isEnglish)).join(" · "):copy("Selon vos priorités","Based on your priorities");
               return (
-                <Link key={offer.slug} to={`/packages/${offer.slug}`}
+                <Link key={offer.slug} to={`/packages/${offer.slug}`} onClick={()=>trackPackageIntent("select_item",offer.slug)}
                   className="group flex flex-col overflow-hidden rounded-[1.4rem] border border-border/70 bg-card text-card-foreground shadow-sm transition-shadow hover:border-primary/40 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                     <img src={visuals[offer.slug]} alt="" loading="lazy" decoding="async"
