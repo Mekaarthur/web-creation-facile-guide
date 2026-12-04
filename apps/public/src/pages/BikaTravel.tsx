@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Plane, MapPin, Luggage } from "lucide-react";
-import serviceTravelImage from "@/assets/service-travel.jpg";
+import serviceTravelImage from "@/assets/ux06/holiday.webp";
 
 const BikaTravel = () => {
   const benefits = [

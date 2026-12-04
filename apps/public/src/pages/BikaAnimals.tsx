@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Heart, Shield, Stethoscope } from "lucide-react";
-import serviceAnimalsImage from "@/assets/service-animals.jpg";
+import serviceAnimalsImage from "@/assets/ux06/animals.webp";
 
 const BikaAnimals = () => {
   const benefits = [

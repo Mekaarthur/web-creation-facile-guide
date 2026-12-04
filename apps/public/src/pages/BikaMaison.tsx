@@ -6,7 +6,7 @@ import ChatBot from "@/components/ChatBot";
 import ServiceSubgrid from "@/components/ServiceSubgrid";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { Home, Sparkles, CheckCircle } from "lucide-react";
-import serviceMaisonImage from "@/assets/service-maison.jpg";
+import serviceMaisonImage from "@/assets/ux06/active.webp";
 
 const BikaMaison = () => {
   const benefits = [
