@@ -11,7 +11,6 @@ import { DocumentCard, type Document, type DocumentRequirement } from '@/compone
 
 const DOCUMENT_REQUIREMENTS: DocumentRequirement[] = [
   { type: 'identity_document', label: 'Pièce d\'identité (CNI, passeport)', description: 'Carte d\'identité, passeport ou permis de conduire recto-verso', icon: UserIcon, required: true },
-  { type: 'criminal_record', label: 'Casier judiciaire (moins de 3 mois)', description: 'Extrait de casier judiciaire (bulletin n°3) — facultatif', icon: Shield, required: false },
   { type: 'siret_document', label: 'Justificatif auto-entrepreneur', description: 'Attestation URSSAF, extrait KBIS ou certificat d\'inscription', icon: Building, required: true },
   { type: 'rib_iban', label: 'RIB / IBAN', description: 'Relevé d\'identité bancaire pour recevoir vos paiements', icon: Building, required: true },
   { type: 'certification', label: 'Agrément NOVA (optionnel)', description: "Document professionnel complémentaire, si applicable", icon: Shield, required: false },

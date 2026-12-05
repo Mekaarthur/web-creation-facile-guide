@@ -50,7 +50,7 @@ const ProviderSignup = () => {
       first_name: '', last_name: '', email: '', phone: '',
       address: '', city: '', postal_code: '',
       services: [], coverage_zone: '', availability: '', motivation: '',
-      identity_document: null, criminal_record: null, criminal_record_date: undefined,
+      identity_document: null,
       siret_document: null, rib_iban: null, certification_nova: null, certifications: null,
     },
   });
@@ -69,7 +69,6 @@ const ProviderSignup = () => {
 
     const documentsToUpload = [
       { file: data.identity_document, key: 'identity_document_url', folder: 'identity' },
-      { file: data.criminal_record, key: 'criminal_record_url', folder: 'criminal_record' },
       { file: data.siret_document, key: 'siret_document_url', folder: 'siret_document' },
       { file: data.rib_iban, key: 'rib_iban_url', folder: 'rib' },
       { file: data.certification_nova, key: 'certification_nova_url', folder: 'certification_nova' },
@@ -110,10 +109,6 @@ const ProviderSignup = () => {
         coverage_radius: 20, status: 'pending', category: 'multi-services',
         siret_document_url: uploadedDocs.siret_document_url,
         identity_document_url: uploadedDocs.identity_document_url,
-        criminal_record_url: uploadedDocs.criminal_record_url,
-        criminal_record_date: data.criminal_record_date
-          ? data.criminal_record_date.toISOString().split('T')[0]
-          : null,
         rib_iban_url: uploadedDocs.rib_iban_url,
         certifications_url: uploadedDocs.certification_nova_url || uploadedDocs.certifications_url,
         documents_complete: true,

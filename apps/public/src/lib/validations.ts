@@ -95,8 +95,6 @@ export const providerCandidateSchema = z.object({
   siret_document: z.instanceof(File, { message: "Le justificatif SIRET est obligatoire" }),
   rib_iban: z.instanceof(File, { message: "Le RIB/IBAN est obligatoire" }),
   // Documents optionnels
-  criminal_record: z.instanceof(File).optional().nullable(),
-  criminal_record_date: z.date().optional(),
   certification_nova: z.instanceof(File).optional().nullable(),
   rc_pro: z.instanceof(File).optional().nullable(),
   certifications: z.instanceof(File).optional().nullable(),
