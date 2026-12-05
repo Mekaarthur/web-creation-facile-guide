@@ -65,7 +65,7 @@ Au moment de la création du Compte, le Client reconnaît avoir pris connaissanc
 
 Le Partenaire peut s'inscrire sur la Plateforme et créer un Compte via le Site, dans la section dédiée aux Prestataires.
 
-Lors de sa première connexion, le Partenaire doit obligatoirement fournir les informations suivantes : nom, prénom, numéro SIREN, casier judiciaire, adresse email, date de naissance, téléphone, adresse, ainsi que son domaine d'activité parmi les choix proposés.
+Lors de sa première connexion, le Partenaire doit obligatoirement fournir les informations suivantes : nom, prénom, numéro SIREN, adresse email, date de naissance, téléphone, adresse, ainsi que son domaine d'activité parmi les choix proposés.
 
 Le Partenaire garantit à Bikawo disposer du pouvoir et de la capacité nécessaires pour créer un Compte et utiliser les Services.
 
@@ -82,7 +82,7 @@ Après acceptation, le Partenaire reçoit un email confirmant la création du Co
 • fournir un document attestant de son statut légal (n° SIRET ou immatriculation RCS) ;
 • fournir une photographie destinée à être transmise aux Clients ;
 • fournir une attestation de vigilance URSSAF, à renouveler au maximum tous les six (6) mois ou, à défaut, tout document équivalent justifiant du respect des obligations de déclaration et de paiement ;
-• pour toute activité de Services à la Personne (ex. ménage, garde d'enfant) : fournir (i) un extrait de casier judiciaire et (ii) la déclaration de services à la personne.
+• pour toute activité de Services à la Personne (ex. ménage, garde d'enfant) : fournir la déclaration de services à la personne lorsqu’elle est requise. Les éventuelles vérifications d’honorabilité sont réalisées uniquement selon les règles applicables à l’activité ; ne transmettez pas d’extrait de casier judiciaire via la plateforme.
 
 Le Partenaire reconnaît et accepte que Bikawo peut organiser un entretien téléphonique et mettre en œuvre un processus de vérification des compétences, notamment via un test. Bikawo peut refuser une inscription sans avoir à en justifier.
 

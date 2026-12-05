@@ -9,7 +9,7 @@ interface Props {
   control: Control<ProviderCandidateForm>;
 }
 
-type DocFieldName = 'identity_document' | 'criminal_record' | 'siret_document' | 'rib_iban' | 'certification_nova' | 'rc_pro' | 'certifications';
+type DocFieldName = 'identity_document' | 'siret_document' | 'rib_iban' | 'certification_nova' | 'rc_pro' | 'certifications';
 
 interface DocField {
   name: DocFieldName;
@@ -22,7 +22,6 @@ const DOC_FIELDS: DocField[] = [
   { name: 'identity_document', label: "Pièce d'identité (CNI, passeport)", required: true },
   { name: 'siret_document', label: 'Justificatif auto-entrepreneur (SIREN/SIRET)', required: true, hint: "Attestation URSSAF, extrait KBIS ou certificat d'inscription auto-entrepreneur" },
   { name: 'rib_iban', label: 'RIB / IBAN', required: true },
-  { name: 'criminal_record', label: 'Casier judiciaire (facultatif)', required: false },
   { name: 'certification_nova', label: 'Agrément NOVA (optionnel)', required: false, hint: "Document professionnel complémentaire, si applicable" },
   { name: 'rc_pro', label: 'Assurance RC Pro (optionnel)', required: false },
   { name: 'certifications', label: 'Certifications (optionnel)', required: false, hint: 'Diplômes, formations, certificats professionnels...' },
@@ -37,7 +36,7 @@ export function SignupDocumentsCard({ control }: Props) {
           Documents obligatoires
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Documents obligatoires pour traiter votre candidature
+          Documents nécessaires à votre candidature. Ne transmettez pas de casier judiciaire ni de données pénales.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
