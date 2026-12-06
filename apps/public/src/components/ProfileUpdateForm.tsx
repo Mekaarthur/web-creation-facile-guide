@@ -1,3 +1,4 @@
+import PrivacyRequests from "@/components/PrivacyRequests";
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -175,6 +176,7 @@ const ProfileUpdateForm = ({ userType = 'client' }: ProfileUpdateFormProps) => {
   }
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
@@ -338,6 +340,8 @@ const ProfileUpdateForm = ({ userType = 'client' }: ProfileUpdateFormProps) => {
         </div>
       </CardContent>
     </Card>
+    <PrivacyRequests/>
+    </>
   );
 };
 
