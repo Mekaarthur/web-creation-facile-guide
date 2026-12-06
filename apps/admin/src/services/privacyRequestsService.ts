@@ -72,3 +72,27 @@ export async function previewErasure(id:string):Promise<ErasureDiagnostic>{
   if(!data||data.request_id!==id||data.execution_enabled!==false)throw new Error("Invalid diagnostic");
   return data;
 }
+
+export interface ErasureReview {
+ request_id:string;revision:number;state:"reviewing"|"blocked"|"plan_prepared";
+ identity_checked:boolean;dependencies_checked:boolean;finance_checked:boolean;
+ retention_checked:boolean;documents_checked:boolean;notes:string;next_review_on:string|null;
+ updated_at?:string;execution_enabled:false;
+}
+function verifyErasureReview(data:any,id:string):ErasureReview{
+ if(!data||data.request_id!==id||data.execution_enabled!==false)throw new Error("Invalid review");
+ return data;
+}
+export async function getErasureReview(id:string):Promise<ErasureReview>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_erasure_review",{p_request_id:id});
+ if(error)throw error;
+ return verifyErasureReview(data,id);
+}
+export async function saveErasureReview(r:ErasureReview):Promise<ErasureReview>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_save_erasure_review",{
+ p_request_id:r.request_id,p_revision:r.revision,p_state:r.state,p_identity:r.identity_checked,
+ p_dependencies:r.dependencies_checked,p_finance:r.finance_checked,p_retention:r.retention_checked,
+ p_documents:r.documents_checked,p_notes:r.notes,p_next_review:r.next_review_on||null});
+ if(error)throw error;
+ return verifyErasureReview(data,r.request_id);
+}
