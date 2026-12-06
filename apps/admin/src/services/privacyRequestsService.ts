@@ -57,3 +57,18 @@ export async function revokePrivacyDelivery(id:string){
   const {error}=await (supabase as any).rpc("bikawo_admin_revoke_privacy_delivery",{p_request_id:id});
   if(error)throw error;
 }
+
+export interface ErasureDiagnostic {
+  request_id:string;
+  generated_at:string;
+  execution_enabled:false;
+  counts:Record<string,number>;
+  dependencies:{table:string;reference:string;constraint:string;rows:number;on_delete:string}[];
+  warnings:string[];
+}
+export async function previewErasure(id:string):Promise<ErasureDiagnostic>{
+  const {data,error}=await (supabase as any).rpc("bikawo_admin_erasure_diagnostic",{p_request_id:id});
+  if(error)throw error;
+  if(!data||data.request_id!==id||data.execution_enabled!==false)throw new Error("Invalid diagnostic");
+  return data;
+}
