@@ -1,27 +1,12 @@
+import { useState } from 'react';
+import { listPrivacyRequests, updatePrivacyStatus, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
+import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ShieldCheck, Clock, User, AlertTriangle } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
-
-interface DeletionRequest {
-  id: string;
-  user_id: string;
-  requested_at: string;
-  scheduled_at: string;
-  reason: string | null;
-  first_name: string | null;
-  last_name: string | null;
-}
-
-async function fetchDeletionRequests(): Promise<DeletionRequest[]> {
-  const { data, error } = await supabase
-    .rpc('bikawo_admin_pending_deletions' as any);
-  if (error) throw error;
-  return (data as unknown as DeletionRequest[]) || [];
-}
 
 const REQUESTS_KEY = ['rgpd-deletion-requests'] as const;
 
@@ -32,14 +17,27 @@ const RgpdDeletions = () => {
     queryFn: fetchDeletionRequests,
   });
 
+  const [page,setPage]=useState(0);
+  const [filter,setFilter]=useState("pending");
+  const [busy,setBusy]=useState(false);
+  const [feedback,setFeedback]=useState("");
   const privacy = useQuery({
-    queryKey: ["bikawo-admin-privacy-requests"],
-    queryFn: async () => {
-      const {data,error}=await (supabase as any).from("bikawo_privacy_requests").select("id,user_id,request_type,details,requested_at,due_at,status").order("due_at",{ascending:true});
-      if(error)throw error;
-      return (data||[]) as {id:string;user_id:string;request_type:string;details:string|null;requested_at:string;due_at:string;status:string}[];
-    }
+    queryKey: ["bikawo-admin-privacy-requests",page,filter],
+    queryFn: () => listPrivacyRequests(page,filter),
+    refetchInterval: 30000,
   });
+  const changeStatus=async(id:string,expected:string,status:string)=>{
+    if(busy)return;
+    if(status!=="processing" && !window.confirm("Confirmez-vous avoir transmis la réponse motivée au demandeur ?"))return;
+    setBusy(true);setFeedback("");
+    try {
+      await updatePrivacyStatus(id,expected,status);
+      setFeedback("Statut enregistré.");
+      await privacy.refetch();
+    } catch {setFeedback("Modification impossible. Actualisez la liste et réessayez.");}
+    finally {setBusy(false);}
+  };
+  const statusLabels:Record<string,string>={pending:"En attente",processing:"En cours",completed:"Traitée",refused:"Refusée"};
 
   const daysUntilDeletion = (scheduledAt: string) =>
     differenceInDays(new Date(scheduledAt), new Date());
@@ -75,7 +73,24 @@ const RgpdDeletions = () => {
       <Card>
         <CardHeader><CardTitle>Autres demandes RGPD</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          {privacy.isError ? <p role="alert">Impossible de charger les demandes.</p> : privacy.isLoading ? <p>Chargement…</p> : !privacy.data?.length ? <p>Aucune demande enregistrée.</p> : privacy.data.map(r=><div key={r.id} className="border rounded-lg p-3 text-sm space-y-1"><strong>{({access:"Accès / copie",rectification:"Rectification",portability:"Portabilité",objection:"Opposition",restriction:"Limitation",withdrawal:"Retrait du consentement"} as Record<string,string>)[r.request_type]||r.request_type}</strong> · {r.status}<p>Compte : {r.user_id}</p><p>Échéance : {new Date(r.due_at).toLocaleDateString("fr-FR")}</p>{r.details&&<p className="whitespace-pre-wrap break-words">{r.details}</p>}</div>)}
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="privacy-filter">Statut</label>
+            <select id="privacy-filter" value={filter} disabled={busy} onChange={e=>{setFilter(e.target.value);setPage(0);}} className="border rounded p-2 bg-background">
+              <option value="all">Tous</option>{Object.entries(statusLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+            </select>
+            <Button variant="outline" disabled={busy} onClick={()=>void privacy.refetch()}>Actualiser</Button>
+          </div>
+          {feedback&&<p role="status">{feedback}</p>}
+          {privacy.isError ? <p role="alert">Impossible de charger les demandes.</p> : privacy.isLoading ? <p>Chargement…</p> : !privacy.data?.rows.length ? <p>Aucune demande enregistrée.</p> : privacy.data.rows.map(r=><div key={r.id} className="border rounded-lg p-3 text-sm space-y-1"><strong>{({access:"Accès / copie",rectification:"Rectification",portability:"Portabilité",objection:"Opposition",restriction:"Limitation",withdrawal:"Retrait du consentement"} as Record<string,string>)[r.request_type]||r.request_type}</strong> · {statusLabels[r.status]||r.status}<p>Compte : {r.user_id}</p><p>Échéance : {new Date(r.due_at).toLocaleDateString("fr-FR")}</p>{r.details&&<p className="whitespace-pre-wrap break-words">{r.details}</p>}
+            <div className="flex flex-wrap gap-2">
+              {r.status==="pending"&&<Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"processing")}>Prendre en charge</Button>}
+              {r.status==="processing"&&<><Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"completed")}>Marquer traitée</Button><Button disabled={busy} variant="outline" size="sm" onClick={()=>void changeStatus(r.id,r.status,"refused")}>Marquer refusée</Button></>}
+            </div></div>)}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" disabled={busy||page===0} onClick={()=>setPage(p=>p-1)}>Précédent</Button>
+            <span>Page {page+1} · {privacy.data?.total??0} demande(s)</span>
+            <Button variant="outline" disabled={busy||!privacy.data||(page+1)*PRIVACY_PAGE_SIZE>=privacy.data.total} onClick={()=>setPage(p=>p+1)}>Suivant</Button>
+          </div>
           <p className="text-xs text-muted-foreground">Examen et réponse manuels ; aucune exportation automatique.</p>
         </CardContent>
       </Card>
