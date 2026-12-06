@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PrivacyDelivery from '@/components/admin/PrivacyDelivery';
+import ErasureDiagnostic from '@/components/admin/ErasureDiagnostic';
 import { listPrivacyRequests, updatePrivacyStatus, preparePrivacyExport, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
@@ -167,7 +168,7 @@ const RgpdDeletions = () => {
                 return (
                   <div
                     key={req.id}
-                    className={`flex items-center justify-between p-4 border rounded-lg ${isOverdue ? 'border-destructive/50 bg-destructive/5' : ''}`}
+                    className={`flex flex-wrap items-center justify-between gap-3 p-4 border rounded-lg ${isOverdue ? 'border-destructive/50 bg-destructive/5' : ''}`}
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
@@ -189,6 +190,7 @@ const RgpdDeletions = () => {
                     </div>
 
                     <Badge variant="outline">Examen manuel</Badge>
+                    <ErasureDiagnostic id={req.id}/>
                   </div>
                 );
               })}
