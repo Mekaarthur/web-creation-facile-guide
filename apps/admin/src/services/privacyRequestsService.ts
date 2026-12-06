@@ -38,3 +38,22 @@ export async function preparePrivacyExport(requestId: string): Promise<unknown> 
   }
   return data;
 }
+
+export interface DeliveryInfo {enabled:boolean;state:string;expires_at:string|null;first_download_at:string|null}
+export async function privacyDeliveryInfo(id:string):Promise<DeliveryInfo>{
+  const {data,error}=await (supabase as any).rpc("bikawo_admin_privacy_delivery_info",{p_request_id:id});
+  if(error)throw error;
+  return data;
+}
+export async function stagePrivacyDelivery(id:string,payload:unknown){
+  const {error}=await (supabase as any).rpc("bikawo_admin_stage_privacy_delivery",{p_request_id:id,p_payload:payload});
+  if(error)throw error;
+}
+export async function publishPrivacyDelivery(id:string){
+  const {error}=await (supabase as any).rpc("bikawo_admin_publish_privacy_delivery",{p_request_id:id});
+  if(error)throw error;
+}
+export async function revokePrivacyDelivery(id:string){
+  const {error}=await (supabase as any).rpc("bikawo_admin_revoke_privacy_delivery",{p_request_id:id});
+  if(error)throw error;
+}
