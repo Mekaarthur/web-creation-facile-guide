@@ -8,13 +8,15 @@ import { useAuth } from "@/hooks/useAuth";
 import { SecureLogout } from "@/components/SecureLogout";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { publicNavigation } from "@/utils/publicNavigation";
+import { secondaryNavigation } from "@/utils/secondaryNavigation";
 import { cn } from "@/lib/utils";
 
 const mainIcons = [Briefcase,Home,CalendarDays,User];
 
 export function MobileNavigation() {
   const [open,setOpen] = useState(false);
-  const { t,i18n } = useTranslation();const en=i18n.language.startsWith("en");
+  const { t,i18n } = useTranslation();const en=(i18n.resolvedLanguage||i18n.language||"fr").startsWith("en");
+  const language=en?"en":"fr";
   const { user,primaryRole } = useAuth();
   const close = () => setOpen(false);
   const accountPath = user ? primaryRole === "provider" ? "/espace-prestataire" : "/espace-personnel" : "/auth";
@@ -22,13 +24,13 @@ export function MobileNavigation() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl xl:hidden" aria-label={en?"Open menu":"Ouvrir le menu"}>
+        <Button variant="ghost" size="icon" className={cn("h-10 w-10 rounded-xl",user?"2xl:hidden":"xl:hidden")} aria-label={en?"Open menu":"Ouvrir le menu"}>
           <Menu className="h-6 w-6" aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full max-w-sm flex-col gap-0 p-0">
-        <SheetTitle className="sr-only">Navigation Bikawô</SheetTitle>
-        <SheetDescription className="sr-only">Packages, services et espace personnel</SheetDescription>
+        <SheetTitle className="sr-only">{en?"Bikawô navigation":"Navigation Bikawô"}</SheetTitle>
+        <SheetDescription className="sr-only">{en?"Packages, services, help and account":"Packages, services, aide et espace personnel"}</SheetDescription>
         <div className="border-b border-border px-5 py-5">
           <Link to="/" onClick={close} className="inline-flex items-center gap-3">
             <img src="/images/bikawo-logo.png" alt="" className="h-10 w-auto" />
@@ -47,18 +49,10 @@ export function MobileNavigation() {
               </NavLink>;
             })}
           </div>
-          <div className="mt-6 space-y-1 border-t border-border pt-4">
-            {[
-              {label:t("nav.contact"),href:"/contact"},
-              {label:t("nav.about"),href:"/a-propos-de-nous"},
-              {label:t("nav.blog"),href:"/blog"},
-              {label:"Bikawô Pro",href:"/bika-pro"},
-              {label:en?"Tax credit":"Crédit d’impôt",href:"/credit-impot"},
-              {label:en?"Help centre":"Centre d’aide",href:"/aide"},
-            ].map(({label,href})=>(
-              <Link key={href} to={href} onClick={close} className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">{label}</Link>
-            ))}
-          </div>
+          {secondaryNavigation.map(group=><section key={group.id} className="mt-5 border-t border-border pt-4">
+            <h2 className="px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group[language]}</h2>
+            <div className="mt-2 space-y-1">{group.links.filter(l=>l.href!=="/nous-recrutons").map(l=><Link key={l.href} to={l.href} onClick={close} className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted">{l[language]}<ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/></Link>)}</div>
+          </section>)}
         </div>
         <div className="space-y-3 border-t border-border p-5">
           <div className="flex items-center justify-between gap-2">
