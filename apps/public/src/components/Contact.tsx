@@ -1,369 +1,128 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Clock,
-  MessageSquare,
-  Send,
-  Star,
-  ArrowRight,
-  Sparkles,
-  CheckCircle,
-  Zap,
-  AlertCircle
-} from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Phone, Mail, MapPin, Clock, ArrowRight, HelpCircle, CalendarDays, Briefcase, HeartHandshake, MessageCircle, ReceiptText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import { useSecureForm } from "@/hooks/useSecureForm";
 import { contactFormSchema, type ContactFormData } from "@/lib/security-validation";
+import EditorialPageHero from "@/components/editorial/EditorialPageHero";
 
-const Contact = () => {
-  const [formData, setFormData] = useState<ContactFormData>({
-    name: "",
-    email: "",
-    phone: "",
-    message: ""
-  });
-  const { toast } = useToast();
-  const { t } = useTranslation();
+const emptyForm: ContactFormData = {name:"",email:"",phone:"",message:""};
 
-  // 🔒 Hook sécurisé avec validation Zod + Rate limiting
-  const { handleSubmit, isSubmitting, errors } = useSecureForm({
-    schema: contactFormSchema,
-    onSubmit: async (validatedData) => {
-      try {
-        const { data, error } = await supabase.functions.invoke('send-contact-email', {
-          body: validatedData
+export default function Contact(){
+  const {t,i18n}=useTranslation();
+  const en=(i18n.resolvedLanguage||i18n.language||"fr").startsWith("en");
+  const copy=(fr:string,english:string)=>en?english:fr;
+  const [formData,setFormData]=useState<ContactFormData>(emptyForm);
+  const [topic,setTopic]=useState("general");
+  const [feedback,setFeedback]=useState("");
+  const {toast}=useToast();
+  const topics=[
+    {key:"general",fr:"Autre question",en:"Other question",hint:copy("Expliquez-nous simplement ce dont vous avez besoin.","Tell us what you need help with.")},
+    {key:"package",fr:"Composer un package",en:"Build a package",hint:copy("Indiquez les tâches à déléguer et les moments où vous avez besoin d'aide.","Tell us the tasks you need help with and the times that suit you.")},
+    {key:"individual",fr:"Service à l'unité",en:"One-off service",hint:copy("Précisez le type de service et votre commune.","Tell us the service type and your town.")},
+    {key:"booking",fr:"Réservation ou intervention",en:"Booking or visit",hint:copy("Si vous en avez une, indiquez uniquement votre référence de réservation.","If available, include your booking reference only.")},
+    {key:"tax",fr:"Paiement, facture ou crédit d'impôt",en:"Payment, invoice or tax credit",hint:copy("Précisez votre question, sans numéro de carte ni document fiscal.","Describe your question without card numbers or tax documents.")},
+    {key:"provider",fr:"Devenir intervenant",en:"Become a provider",hint:copy("Précisez votre activité et vos questions, sans joindre de justificatifs.","Tell us about your activity and questions without attaching documents.")},
+    {key:"business",fr:"Besoin professionnel",en:"Business enquiry",hint:copy("Décrivez le besoin de votre entreprise.","Describe your business needs.")},
+    {key:"privacy",fr:"Données personnelles",en:"Personal data",hint:copy("Décrivez votre demande sans pièce d'identité ni donnée sensible.","Describe your request without ID documents or sensitive information.")}
+  ];
+  const selected=topics.find(x=>x.key===topic)||topics[0];
+  const {handleSubmit,isSubmitting,errors}=useSecureForm({
+    schema:contactFormSchema,
+    onSubmit:async(validatedData)=>{
+      // Preserve the existing API contract; the selected topic is included in
+      // the message sent to the support team rather than a new backend field.
+      try{
+        const {data,error}=await supabase.functions.invoke("send-contact-email",{
+          body:{...validatedData,message:"Motif / Topic : "+selected.fr+"\n\n"+validatedData.message}
         });
-
-        if (error) throw error;
-
-        toast({
-          title: "Message envoyé ! 📧",
-          description: "Nous vous répondrons dans les plus brefs délais.",
-        });
-        
-        // Reset form on success
-        setFormData({ name: "", email: "", phone: "", message: "" });
-      } catch (error: any) {
-        toast({
-          title: "Erreur d'envoi",
-          description: error.message || "Une erreur s'est produite",
-          variant: "destructive",
-        });
+        if(error||data?.success===false||data?.error)throw new Error("Contact delivery failed");
+        setFormData(emptyForm);setTopic("general");
+        const message=copy("Votre message a été envoyé à notre équipe.","Your message has been sent to our team.");
+        setFeedback(message);
+        toast({title:copy("Message envoyé","Message sent"),description:message});
+      }catch{
+        const message=copy("L’envoi n’a pas abouti. Votre texte est conservé ; réessayez ou écrivez à contact@bikawo.com.","Your message could not be sent. Your text is preserved; try again or email contact@bikawo.com.");
+        setFeedback(message);toast({title:copy("Envoi impossible","Unable to send"),description:message,variant:"destructive"});
       }
     },
-    rateLimitKey: formData.email || 'anonymous',
-    rateLimitAction: 'contact_form'
+    rateLimitKey:formData.email||"anonymous",rateLimitAction:"contact_form"
   });
-
-  const contactMethods = [
-    {
-      icon: Phone,
-      title: t('contact.phone'),
-      content: "0609085390",
-      description: t('contact.phoneTime'),
-      color: "from-success/80 to-success",
-      bgColor: "from-success/5 to-success/10"
-    },
-    {
-      icon: Mail,
-      title: t('contact.email'),
-      content: "contact@bikawo.com",
-      description: t('contact.emailTime'),
-      color: "from-info/80 to-info",
-      bgColor: "from-info/5 to-info/10"
-    },
-    {
-      icon: MessageSquare,
-      title: t('contact.chat'),
-      content: t('contact.chatStatus'),
-      description: t('contact.chatTime'),
-      color: "from-accent/80 to-accent",
-      bgColor: "from-accent/5 to-accent/10"
-    },
-    {
-      icon: MapPin,
-      title: t('contact.address'),
-      content: t('contact.addressDetails'),
-      description: t('contact.addressTime'),
-      color: "from-warning/80 to-warning",
-      bgColor: "from-warning/5 to-warning/10"
-    }
+  const change=(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>setFormData(p=>({...p,[e.target.name]:e.target.value}));
+  const shortcuts=[
+    {icon:HeartHandshake,title:copy("Trouver le bon package","Find the right package"),text:copy("Comparez les huit formules personnalisables.","Compare eight customisable packages."),to:"/packages"},
+    {icon:CalendarDays,title:copy("Réserver à l’unité","Book a one-off service"),text:copy("Découvrez les prestations ponctuelles.","Explore one-off services."),to:"/services"},
+    {icon:ReceiptText,title:copy("Comprendre le crédit d’impôt","Understand the tax credit"),text:copy("Conditions et démarches à connaître.","Conditions and steps to know."),to:"/credit-impot"},
+    {icon:Briefcase,title:copy("Devenir intervenant","Become a provider"),text:copy("Retrouvez les informations de candidature.","Find application information."),to:"/nous-recrutons"}
   ];
-
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await handleSubmit(formData);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }));
-  };
-
-  return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-background via-primary/5 to-secondary/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center space-y-8 mb-20 animate-fade-in">
-          <div className="relative">
-            {/* Floating elements */}
-            <div className="absolute -top-10 left-1/4 w-20 h-20 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-full blur-xl animate-pulse" />
-            <div className="absolute -top-5 right-1/3 w-16 h-16 bg-gradient-to-r from-accent/20 to-primary/20 rounded-full blur-lg animate-bounce" style={{ animationDelay: '1s', animationDuration: '3s' }} />
-            
-            <div className="inline-flex items-center space-x-3 bg-gradient-to-r from-primary/10 to-secondary/10 backdrop-blur-sm text-primary px-6 py-3 rounded-full text-sm font-medium border border-primary/20 shadow-lg">
-              <Sparkles className="w-5 h-5" />
-              <span>{t('contact.badge')}</span>
+  const fieldClass="min-h-12 rounded-xl border-border bg-background text-base";
+  return <section id="contact" className="bg-background">
+    <EditorialPageHero eyebrow={copy("Nous contacter","Contact Bikawô")} title={copy("Parlons de votre","Let’s talk about your")} accent={copy("quotidien.","everyday life.")} description={copy("Une question avant de réserver, un programme à organiser ou besoin d’aide avec votre compte ? Nous vous orientons vers la bonne solution.","A question before booking, a programme to organise or help with your account? We’ll help you find the right next step.")}>
+      <a href="#contact-message" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{copy("Écrire à l’équipe","Write to our team")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></a>
+    </EditorialPageHero>
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <section aria-labelledby="contact-shortcuts">
+        <h2 id="contact-shortcuts" className="text-2xl font-bold tracking-tight sm:text-3xl">{copy("Que souhaitez-vous faire ?","What would you like to do?")}</h2>
+        <p className="mt-2 text-muted-foreground">{copy("Retrouvez directement les informations utiles à votre situation.","Find the information relevant to your situation.")}</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {shortcuts.map(({icon:Icon,title,text,to})=><Link key={to} to={to} className="group flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Icon className="mb-4 h-6 w-6 text-primary" aria-hidden="true"/><h3 className="font-semibold">{title}</h3><p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{text}</p><ArrowRight className="mt-4 h-4 w-4 text-primary" aria-hidden="true"/>
+          </Link>)}
+        </div>
+      </section>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-8">
+        <section id="contact-message" aria-labelledby="contact-form-heading" data-clarity-mask="true" className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-8">
+          <h2 id="contact-form-heading" className="text-2xl font-bold tracking-tight">{copy("Écrivez-nous","Write to us")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{copy("Choisissez le motif de votre demande. Les champs marqués d’un astérisque sont obligatoires.","Choose your reason for contacting us. Fields marked with an asterisk are required.")}</p>
+          <form className="mt-6 space-y-5" onSubmit={async e=>{e.preventDefault();setFeedback("");await handleSubmit(formData);}}>
+            <div className="space-y-2">
+              <label htmlFor="contact-topic" className="text-sm font-semibold">{copy("Motif de votre demande","Reason for contacting us")}</label>
+              <select id="contact-topic" value={topic} disabled={isSubmitting} onChange={e=>setTopic(e.target.value)} className="block min-h-12 w-full rounded-xl border border-border bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{topics.map(x=><option key={x.key} value={x.key}>{en?x.en:x.fr}</option>)}</select>
             </div>
-            
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mt-6 leading-tight">
-              {t('contact.title')}
-              <span className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-pulse">
-                {t('contact.titleHighlight')}
-              </span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto mt-6 leading-relaxed">
-              {t('contact.subtitle')}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-12">
-          {/* Contact Methods */}
-          <div className="space-y-8 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            <h3 className="text-2xl font-bold text-foreground mb-8 flex items-center gap-3">
-              <Zap className="w-7 h-7 text-primary" />
-              {t('contact.methodsTitle')}
-            </h3>
-            
-            {contactMethods.map((method, index) => {
-              const IconComponent = method.icon;
-              const isChat = method.icon === MessageSquare;
-              return (
-                <Card
-                  key={method.title}
-                  className="group p-8 hover:shadow-2xl transition-all duration-500 hover:scale-105 border-0 bg-card/80 backdrop-blur-sm cursor-pointer relative overflow-hidden"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                  onClick={isChat ? () => window.dispatchEvent(new CustomEvent('open-chatbot')) : undefined}
-                >
-                  {/* Background gradient effect */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${method.bgColor} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                  
-                  <div className="flex items-center space-x-6 relative">
-                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${method.color} flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-lg`}>
-                      <IconComponent className="w-8 h-8 text-primary-foreground" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-bold text-xl text-foreground mb-1 group-hover:text-primary transition-colors duration-300">
-                        {method.title}
-                      </h4>
-                      <p className="text-primary font-semibold text-lg mb-1">{method.content}</p>
-                      <p className="text-sm text-muted-foreground">{method.description}</p>
-                    </div>
-                    <ArrowRight className="w-6 h-6 text-muted-foreground group-hover:text-primary group-hover:translate-x-2 transition-all duration-300" />
-                  </div>
-                </Card>
-              );
-            })}
-
-            {/* Hours */}
-            <Card className="p-8 bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20 backdrop-blur-sm">
-              <div className="flex items-center space-x-6 mb-6">
-                <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-lg">
-                  <Clock className="w-8 h-8 text-primary-foreground" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-xl text-foreground">{t('contact.hoursTitle')}</h4>
-                  <p className="text-muted-foreground">{t('contact.hoursSubtitle')}</p>
-                </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="min-w-0 space-y-2">
+                <label htmlFor="name" className="text-sm font-semibold">{t("contact.fullName")} *</label><Input className={fieldClass} id="name" name="name" autoComplete="name" value={formData.name} onChange={change} disabled={isSubmitting} required maxLength={100} aria-invalid={!!errors.name} aria-describedby={errors.name?"contact-error-name":undefined}/>
+                {errors.name&&<p id="contact-error-name" className="text-sm text-destructive">{copy("Vérifiez votre nom.","Check your name.")}</p>}
               </div>
-              <div className="space-y-3 text-lg">
-                <div className="flex justify-between items-center gap-3 p-3 bg-card/50 rounded-xl">
-                  <span className="text-muted-foreground">{t('contact.phone')}</span>
-                  <span className="text-foreground font-bold">{t('contact.phoneTime')}</span>
-                </div>
-                <div className="flex justify-between items-center gap-3 p-3 bg-card/50 rounded-xl">
-                  <span className="text-muted-foreground">{t('contact.chat')}</span>
-                  <span className="text-foreground font-medium">{t('contact.chatStatus')}</span>
-                </div>
+              <div className="min-w-0 space-y-2">
+                <label htmlFor="email" className="text-sm font-semibold">{t("contact.emailLabel")} *</label><Input className={fieldClass} id="email" name="email" type="email" autoComplete="email" value={formData.email} onChange={change} disabled={isSubmitting} required aria-invalid={!!errors.email} aria-describedby={errors.email?"contact-error-email":undefined}/>
+                {errors.email&&<p id="contact-error-email" className="text-sm text-destructive">{copy("Vérifiez votre adresse email.","Check your email address.")}</p>}
               </div>
-            </Card>
-          </div>
-
-          {/* Contact Form */}
-          <div className="lg:col-span-2 animate-fade-in" style={{ animationDelay: '0.4s' }}>
-            <Card className="p-10 border-0 bg-card/90 backdrop-blur-sm shadow-2xl">
-              <div className="space-y-8">
-                <div className="text-center">
-                  <h3 className="text-3xl font-bold text-foreground mb-4 flex items-center justify-center gap-3">
-                    <Send className="w-8 h-8 text-primary" />
-                    {t('contact.formTitle')}
-                  </h3>
-                  <p className="text-lg text-muted-foreground">
-                    {t('contact.formSubtitle')}
-                  </p>
-                </div>
-
-                <form onSubmit={handleFormSubmit} className="space-y-8">
-                  <div className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
-                        <label htmlFor="name" className="text-lg font-semibold text-foreground">
-                          {t('contact.fullName')} *
-                        </label>
-                        <Input
-                          id="name"
-                          name="name"
-                          value={formData.name}
-                          onChange={handleChange}
-                          placeholder={t('contact.yourName')}
-                          className={`h-14 text-lg border-2 hover:border-primary/50 focus:border-primary transition-colors duration-300 ${errors.name ? 'border-destructive' : ''}`}
-                        />
-                        {errors.name && (
-                          <p className="text-destructive text-sm flex items-center gap-2">
-                            <AlertCircle className="w-4 h-4" />
-                            {errors.name}
-                          </p>
-                        )}
-                      </div>
-                      
-                      <div className="space-y-3">
-                        <label htmlFor="email" className="text-lg font-semibold text-foreground">
-                          {t('contact.emailLabel')} *
-                        </label>
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          placeholder={t('contact.yourEmail')}
-                          className={`h-14 text-lg border-2 hover:border-primary/50 focus:border-primary transition-colors duration-300 ${errors.email ? 'border-destructive' : ''}`}
-                        />
-                        {errors.email && (
-                          <p className="text-destructive text-sm flex items-center gap-2">
-                            <AlertCircle className="w-4 h-4" />
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <label htmlFor="phone" className="text-lg font-semibold text-foreground">
-                        {t('contact.phone') || 'Téléphone'} (optionnel)
-                      </label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="+33 6 12 34 56 78"
-                        className={`h-14 text-lg border-2 hover:border-primary/50 focus:border-primary transition-colors duration-300 ${errors.phone ? 'border-destructive' : ''}`}
-                      />
-                      {errors.phone && (
-                        <p className="text-destructive text-sm flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4" />
-                          {errors.phone}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <label htmlFor="message" className="text-lg font-semibold text-foreground">
-                      {t('contact.message')} *
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder={t('contact.messagePlaceholder')}
-                      rows={6}
-                      className={`resize-none text-lg border-2 hover:border-primary/50 focus:border-primary transition-colors duration-300 ${errors.message ? 'border-destructive' : ''}`}
-                    />
-                    {errors.message && (
-                      <p className="text-destructive text-sm flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4" />
-                        {errors.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button 
-                    type="submit" 
-                    disabled={isSubmitting}
-                    className="w-full h-16 text-xl bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group relative overflow-hidden"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-3" />
-                        {t('contact.sending')}
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-6 h-6 mr-3" />
-                        {t('contact.send')}
-                        <ArrowRight className="w-6 h-6 ml-3 transition-transform group-hover:translate-x-1" />
-                      </>
-                    )}
-                  </Button>
-                </form>
-
-                <div className="flex items-center justify-center space-x-3 text-lg text-muted-foreground bg-gradient-to-r from-primary/5 to-secondary/5 p-6 rounded-2xl border border-primary/20">
-                  <CheckCircle className="w-6 h-6 text-primary" />
-                  <span>{t('contact.privacy')}</span>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        {/* FAQ CTA */}
-        <div className="text-center mt-20 animate-fade-in" style={{ animationDelay: '0.6s' }}>
-          <Card className="p-12 md:p-16 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 border border-primary/20 backdrop-blur-sm relative overflow-hidden">
-            {/* Background decorative elements */}
-            <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-40 h-40 bg-gradient-to-br from-accent/20 to-primary/20 rounded-full blur-3xl" />
-            
-            <div className="max-w-4xl mx-auto space-y-8 relative">
-              <h3 className="text-3xl md:text-4xl font-bold text-foreground flex items-center justify-center gap-3">
-                <MessageSquare className="w-10 h-10 text-primary" />
-                {t('contact.faqTitle')}
-              </h3>
-              <p className="text-xl text-muted-foreground leading-relaxed">
-                {t('contact.faqSubtitle')}
-              </p>
-              <Link to="/aide" className="group inline-block">
-                <Button 
-                  size="lg"
-                  className="px-10 py-4 text-lg bg-card text-primary hover:bg-primary hover:text-primary-foreground border-2 border-primary transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl"
-                >
-                  <Star className="w-6 h-6 mr-3" />
-                  {t('contact.faqButton')}
-                  <ArrowRight className="w-6 h-6 ml-3 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
             </div>
-          </Card>
-        </div>
+            <div className="space-y-2">
+              <label htmlFor="phone" className="text-sm font-semibold">{t("contact.phone")} {copy("(facultatif)","(optional)")}</label><Input className={fieldClass} id="phone" name="phone" type="tel" autoComplete="tel" value={formData.phone||""} onChange={change} disabled={isSubmitting} maxLength={20} aria-invalid={!!errors.phone} aria-describedby={errors.phone?"contact-error-phone":undefined}/>
+              {errors.phone&&<p id="contact-error-phone" className="text-sm text-destructive">{copy("Vérifiez votre numéro de téléphone.","Check your phone number.")}</p>}
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="message" className="text-sm font-semibold">{t("contact.message")} *</label>
+              <p id="contact-message-hint" className="text-sm text-muted-foreground">{selected.hint}</p>
+              <Textarea id="message" name="message" className="min-h-36 rounded-xl border-border bg-background text-base" value={formData.message} onChange={change} disabled={isSubmitting} required minLength={10} maxLength={4800} aria-invalid={!!errors.message} aria-describedby={"contact-message-hint"+(errors.message?" contact-error-message":"")}/>
+              {errors.message&&<p id="contact-error-message" className="text-sm text-destructive">{copy("Votre message doit contenir entre 10 et 4 800 caractères.","Your message must contain 10 to 4,800 characters.")}</p>}
+            </div>
+            <p className="rounded-xl bg-muted/60 p-3 text-sm leading-relaxed text-muted-foreground">{copy("Ne communiquez pas de données médicales, de pièces d’identité, de mots de passe ou de coordonnées bancaires. Consultez notre ","Do not include medical data, ID documents, passwords or bank details. Read our ")}<Link to="/politique-confidentialite" className="font-semibold text-primary underline">{copy("politique de confidentialité","privacy policy")}</Link>.</p>
+            <Button type="submit" disabled={isSubmitting} className="min-h-12 w-full rounded-xl bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90 sm:w-auto">{isSubmitting?copy("Envoi en cours…","Sending…"):copy("Envoyer mon message","Send my message")}</Button>
+            {feedback&&<p role="status" className="text-sm">{feedback}</p>}
+          </form>
+        </section>
+        <aside className="space-y-4" aria-label={copy("Autres moyens de nous joindre","Other ways to reach us")}>
+          <div className="rounded-2xl bg-[#fbf8f3] p-5 dark:bg-card sm:p-6">
+            <h2 className="text-xl font-bold">{copy("Une équipe à votre écoute","A team here to help")}</h2>
+            <ul className="mt-5 space-y-5 text-sm">
+              <li className="flex gap-3"><Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div><p className="font-semibold">{copy("Par téléphone","By phone")}</p><a href="tel:+33609085390" className="mt-1 inline-block font-semibold text-primary underline-offset-4 hover:underline">06 09 08 53 90</a></div></li>
+              <li className="flex gap-3"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div className="min-w-0"><p className="font-semibold">{copy("Par email","By email")}</p><a href="mailto:contact@bikawo.com" className="mt-1 inline-block break-all font-semibold text-primary underline-offset-4 hover:underline">contact@bikawo.com</a></div></li>
+              <li className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div><p className="font-semibold">{copy("Horaires de traitement","Support hours")}</p><p className="mt-1 text-muted-foreground">{copy("9 h–18 h, heures ouvrées","9 am–6 pm, business hours")}</p></div></li>
+              <li className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div><p className="font-semibold">{copy("Adresse administrative","Registered address")}</p><p className="mt-1 text-muted-foreground">231 rue Saint-Honoré, 75001 Paris</p><p className="text-muted-foreground">{copy("Rendez-vous sur demande.","Appointments on request.")}</p></div></li>
+            </ul>
+          </div>
+          <Link to="/aide" className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 hover:border-primary/60"><HelpCircle className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div><h3 className="font-semibold">{copy("Consulter le centre d’aide","Visit the help centre")}</h3><p className="mt-1 text-sm text-muted-foreground">{copy("Retrouvez nos réponses aux questions courantes.","Find answers to common questions.")}</p></div><ArrowRight className="ml-auto h-4 w-4 shrink-0 text-primary" aria-hidden="true"/></Link>
+          <Link to="/espace-personnel" className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 hover:border-primary/60"><MessageCircle className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/><div><h3 className="font-semibold">{copy("Suivre mes réservations","Track my bookings")}</h3><p className="mt-1 text-sm text-muted-foreground">{copy("Accédez à votre espace personnel.","Go to your personal account.")}</p></div><ArrowRight className="ml-auto h-4 w-4 shrink-0 text-primary" aria-hidden="true"/></Link>
+        </aside>
       </div>
-    </section>
-  );
-};
-
-export default Contact;
+    </div>
+  </section>;
+}
