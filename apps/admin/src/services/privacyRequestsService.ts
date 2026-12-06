@@ -96,3 +96,13 @@ export async function saveErasureReview(r:ErasureReview):Promise<ErasureReview>{
  if(error)throw error;
  return verifyErasureReview(data,r.request_id);
 }
+
+export interface RightsEvidence {
+ id:string;request_id:string;category:"privacy"|"erasure";event_name:string;occurred_at:string;
+}
+export async function listRightsEvidence(page:number):Promise<{rows:RightsEvidence[];total:number}>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_rights_evidence",{p_page:page});
+ if(error)throw error;
+ if(!data||!Array.isArray(data.rows))throw new Error("Invalid evidence");
+ return data;
+}
