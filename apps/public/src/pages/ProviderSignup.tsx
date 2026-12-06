@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,11 @@ const AVAILABILITY_OPTIONS = [
 const ProviderSignup = () => {
   const { toast } = useToast();
   const [submittedEmail, setSubmittedEmail] = useState('');
+  const [verifiedEmail, setVerifiedEmail] = useState('');
+  const [verificationEmail, setVerificationEmail] = useState('');
+  const [sendingLink, setSendingLink] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
 
   const form = useForm<ProviderCandidateForm>({
     resolver: zodResolver(providerCandidateSchema),
@@ -55,6 +60,43 @@ const ProviderSignup = () => {
     },
   });
 
+  useEffect(() => {
+    let mounted = true;
+    const refresh = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!mounted) return;
+      const email = user?.email_confirmed_at ? user.email || '' : '';
+      setVerifiedEmail(email);
+      if (email) form.setValue('email', email);
+      setCheckingSession(false);
+    };
+    void refresh();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user.email_confirmed_at ? session.user.email || '' : '';
+      if (mounted) {
+        setVerifiedEmail(email);
+        if (email) form.setValue('email', email);
+      }
+    });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, [form]);
+
+  const requestVerification = async () => {
+    const email = verificationEmail.trim();
+    if (!email || sendingLink) return;
+    setSendingLink(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + '/candidature-prestataire' }
+      });
+      if (error) throw error;
+      setLinkSent(true);
+    } catch {
+      toast({ title: "Impossible d’envoyer le lien", description: "Réessayez plus tard ou contactez notre équipe.", variant: "destructive" });
+    } finally { setSendingLink(false); }
+  };
+
   const toggleService = (serviceId: string) => {
     const current = form.getValues('services');
     form.setValue('services', current.includes(serviceId)
@@ -63,6 +105,11 @@ const ProviderSignup = () => {
   };
 
   const onSubmit = async (data: ProviderCandidateForm) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user?.email_confirmed_at || !user.email || user.email.toLowerCase() !== data.email.trim().toLowerCase()) {
+      toast({ title: "Adresse email à vérifier", variant: "destructive" });
+      return;
+    }
     // FIX 3 — Upload phase (isolated: failure shows specific message)
     const applicationId = crypto.randomUUID();
     const uploadedDocs: Record<string, string> = {};
@@ -77,9 +124,14 @@ const ProviderSignup = () => {
 
     try {
       for (const doc of documentsToUpload) {
+        if (doc.file instanceof File && (doc.file.size > 10485760 || !['application/pdf','image/jpeg','image/png','image/webp'].includes(doc.file.type))) {
+          throw new Error('Format ou taille non autorisé');
+        }
+      }
+      for (const doc of documentsToUpload) {
         if (doc.file instanceof File) {
           const fileExt = doc.file.name.split('.').pop()?.toLowerCase() || 'pdf';
-          const safeFileName = `${applicationId}/${doc.folder}/${Date.now()}.${fileExt}`;
+          const safeFileName = `${user.id}/${applicationId}/${doc.folder}/${Date.now()}.${fileExt}`;
           const { error: uploadError } = await supabase.storage
             .from('provider-applications')
             .upload(safeFileName, doc.file, { cacheControl: '3600', upsert: false, contentType: doc.file.type || 'application/octet-stream' });
@@ -158,7 +210,20 @@ const ProviderSignup = () => {
             <p className="text-xl text-muted-foreground">Devenez prestataire et aidez les familles au quotidien</p>
           </div>
 
-          <Form {...form}>
+          {checkingSession ? <p>Vérification de votre session…</p> : !verifiedEmail ? (
+            <Card className="max-w-xl mx-auto">
+              <CardHeader><CardTitle>Vérifiez votre adresse email</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground">Avant de transmettre vos justificatifs, confirmez votre adresse par un lien sécurisé. Aucun fichier n’est demandé à cette étape.</p>
+                <form className="space-y-3" onSubmit={e => { e.preventDefault(); void requestVerification(); }}>
+                  <Label htmlFor="candidate-email">Adresse email</Label>
+                  <Input id="candidate-email" type="email" required value={verificationEmail} onChange={e => setVerificationEmail(e.target.value)} />
+                  <Button type="submit" disabled={sendingLink || linkSent}>{sendingLink ? "Envoi…" : "Recevoir mon lien"}</Button>
+                </form>
+                {linkSent && <p role="status">Consultez votre messagerie et ouvrez le lien pour revenir à votre candidature. Si nécessaire, contactez notre équipe.</p>}
+              </CardContent>
+            </Card>
+          ) : <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <Card>
                 <CardHeader>
@@ -178,7 +243,7 @@ const ProviderSignup = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="email" render={({ field }) => (
-                      <FormItem><FormLabel>Email *</FormLabel><FormControl><Input {...field} type="email" placeholder="email@exemple.com" autoComplete="email" /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>Email *</FormLabel><FormControl><Input {...field} type="email" readOnly autoComplete="email" /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="phone" render={({ field }) => (
                       <FormItem><FormLabel>Téléphone *</FormLabel><FormControl><Input {...field} type="tel" placeholder="+33 6 12 34 56 78" /></FormControl><FormMessage /></FormItem>
@@ -297,7 +362,7 @@ const ProviderSignup = () => {
                 </p>
               </div>
             </form>
-          </Form>
+          </Form>}
         </div>
       </div>
       <Footer />
