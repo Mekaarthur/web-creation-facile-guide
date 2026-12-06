@@ -1,139 +1,87 @@
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { ChevronDown, ChevronUp, HelpCircle, Heart } from "lucide-react";
-import { useTranslation } from 'react-i18next';
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowRight, ChevronDown, Search, X, MessageCircle, Phone } from "lucide-react";
+import EditorialPageHero from "@/components/editorial/EditorialPageHero";
+import { helpCategories, helpQuestions } from "@/data/helpCenter";
 
-const FAQ = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const { t, i18n } = useTranslation();
-  const en = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
-  const copy = (fr: string, english: string) => en ? english : fr;
-
-  const faqs = [
-    { category: copy("Découvrir Bikawô", "Discover Bikawô"), questions: [
-      { question: copy("Que propose Bikawô ?", "What does Bikawô offer?"), answer: copy("Huit packages personnalisables et des services à l’unité pour organiser votre quotidien, selon vos besoins et votre budget.", "Eight customisable packages and individual services to organise your daily life around your needs and budget.") },
-      { question: copy("Où intervenez-vous ?", "Where do you operate?"), answer: copy("Nous intervenons dans les huit départements d’Île-de-France. La recherche d’un intervenant adapté se fait après réservation.", "We operate across all eight departments of Île-de-France. We look for a suitable provider after booking.") },
-      { question: copy("Package ou service à l’unité ?", "Package or individual service?"), answer: copy("Pour un besoin ponctuel, choisissez un service à l’unité. Pour plusieurs besoins, composez un programme à partir des packages.", "Choose an individual service for occasional needs. For multiple needs, build a programme from our packages.") }
-    ] },
-    { category: copy("Réservation et paiement", "Booking and payment"), questions: [
-      { question: copy("Comment réserver ?", "How do I book?"), answer: copy("Choisissez votre prestation, votre créneau et votre adresse. Vérifiez le prix avant de payer. Bikawô recherche ensuite un intervenant adapté.", "Choose your service, time and address. Review the price before paying. Bikawô then looks for a suitable provider.") },
-      { question: copy("Combien de temps à l’avance ?", "How far in advance?"), answer: copy("Pour une réservation ordinaire, prévoyez au moins 12 heures ouvrées (9 h–18 h). Certaines prestations de nuit ou d’urgence suivent des règles particulières.", "For standard bookings, allow at least 12 business hours (9 am–6 pm). Some night or urgent services have specific rules.") },
-      { question: copy("Comment connaître le prix ?", "How do I find the price?"), answer: copy("Le montant dépend de la prestation, de la durée et des options. Le total est présenté avant règlement.", "The amount depends on the service, duration and options. The total is shown before payment.") },
-      { question: copy("Puis-je bénéficier d’un crédit d’impôt ?", "Can I get a tax credit?"), answer: copy("Certaines prestations peuvent ouvrir droit à un avantage fiscal annuel, sous conditions. L’avance immédiate n’est pas disponible : le montant total reste à régler.", "Some services may qualify for an annual tax credit, subject to conditions. Immediate tax credit is not available: the full amount remains payable.") },
-      { question: copy("Comment modifier ou annuler ?", "How do I change or cancel?"), answer: copy("Consultez votre espace personnel et les conditions applicables à votre commande. Contactez notre équipe si vous avez besoin d’aide.", "Check your account and the terms applicable to your order. Contact our team if you need help.") }
-    ] },
-    { category: copy("Vos besoins au quotidien", "Your everyday needs"), questions: [
-      { question: copy("Quels services pour mon foyer ?", "What services are available for my home?"), answer: copy("Bika Maison regroupe notamment les prestations d’entretien du foyer, de repassage et de préparation des repas. Consultez le catalogue pour les prestations proposées.", "Bika Maison includes home cleaning, ironing and meal preparation. See the catalogue for the available services.") },
-      { question: copy("Comment organiser la garde d’enfants ?", "How do I organise childcare?"), answer: copy("Consultez Bika Kids et précisez vos besoins dans le formulaire. Les conditions d’âge et les prestations proposées doivent être vérifiées avant réservation.", "Explore Bika Kids and state your needs in the form. Check age requirements and available services before booking.") },
-      { question: copy("Puis-je demander le même intervenant ?", "Can I request the same provider?"), answer: copy("Nous favorisons la continuité lorsque les compétences et disponibilités le permettent. Un package peut mobiliser plusieurs intervenants.", "We aim for continuity where skills and availability allow. A package may involve several providers.") },
-      { question: copy("Et pour les autres besoins ?", "What about other needs?"), answer: copy("Explorez les univers Bika Vie, Travel, Animals, Seniors, Pro et Plus. Le détail de chaque prestation est présenté dans le catalogue.", "Explore Bika Vie, Travel, Animals, Seniors, Pro and Plus. The catalogue describes each service.") }
-    ] },
-    { category: copy("Accompagnement et confidentialité", "Support and privacy"), questions: [
-      { question: copy("Comment joindre Bikawô ?", "How do I contact Bikawô?"), answer: copy("Écrivez à contact@bikawo.com ou appelez le 06 09 08 53 90. Le guide automatique du site répond aux questions courantes sans garantir une réponse humaine immédiate.", "Write to contact@bikawo.com or call +33 6 09 08 53 90. The automated guide answers common questions without promising an immediate human response.") },
-      { question: copy("Comment mes données sont-elles utilisées ?", "How is my information used?"), answer: copy("Consultez notre politique de confidentialité et vos préférences de cookies. Ne communiquez pas de données personnelles dans le guide automatique.", "Read our privacy policy and your cookie preferences. Do not share personal data in the automated guide.") }
-    ] }
-  ];
-
-  const toggleQuestion = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
-  let questionIndex = 0;
-
-  return (
-    <section className="py-20 bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center space-y-4 mb-16 animate-fade-in-up">
-          <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">
-            <HelpCircle className="w-4 h-4" />
-            <span>{t('faq.badge')}</span>
-          </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
-            {t('faq.title')}
-            <span className="block bg-gradient-hero bg-clip-text text-transparent">
-              {t('faq.titleHighlight')}
-            </span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            {t('faq.subtitle')}
-          </p>
-        </div>
-
-        {/* FAQ Categories */}
-        <div className="space-y-8">
-          {faqs.map((category, categoryIndex) => (
-            <div key={categoryIndex} className="animate-fade-in-up" style={{ animationDelay: `${categoryIndex * 0.1}s` }}>
-              <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-primary" />
-                {category.category}
-              </h3>
-              
-              <div className="space-y-3">
-                {category.questions.map((faq, index) => {
-                  const currentQuestionIndex = questionIndex++;
-                  return (
-                    <Card 
-                      key={index}
-                      className="overflow-hidden border-primary/10 hover:shadow-soft transition-all duration-300"
-                    >
-                      <button
-                        aria-expanded={openIndex === currentQuestionIndex}
-                        onClick={() => toggleQuestion(currentQuestionIndex)}
-                        className="w-full p-6 text-left flex justify-between items-center hover:bg-muted/30 transition-colors"
-                      >
-                        <span className="font-medium text-foreground pr-4">
-                          {faq.question}
-                        </span>
-                        {openIndex === currentQuestionIndex ? (
-                          <ChevronUp className="w-5 h-5 text-primary flex-shrink-0" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5 text-primary flex-shrink-0" />
-                        )}
-                      </button>
-                      
-                      {openIndex === currentQuestionIndex && (
-                        <div className="px-6 pb-6 pt-0 border-t border-border animate-fade-in">
-                          <p className="text-muted-foreground leading-relaxed">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Contact CTA */}
-        <div className="text-center mt-16 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-          <Card className="p-8 bg-gradient-cocon border-primary/10">
-            <h3 className="text-2xl font-bold text-foreground mb-4">
-              {t('faq.ctaTitle')}
-            </h3>
-            <p className="text-muted-foreground mb-6">
-              {t('faq.ctaSubtitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/contact">
-                <button className="px-6 py-3 bg-gradient-primary text-white rounded-lg font-medium hover:shadow-glow transition-all">
-                  {t('faq.ctaContact')}
-                </button>
-              </Link>
-              <a href="tel:+33609085390">
-                <button className="px-6 py-3 border border-primary text-primary rounded-lg font-medium hover:bg-primary/5 transition-all">
-                  {t('faq.ctaAppointment')}
-                </button>
-              </a>
-            </div>
-          </Card>
-        </div>
-      </div>
+const normalize=(text:string)=>text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+export default function FAQ(){
+ const {i18n}=useTranslation();
+ const language=(i18n.resolvedLanguage||i18n.language||"fr").startsWith("en")?"en":"fr";
+ const copy=(fr:string,en:string)=>language==="en"?en:fr;
+ const [search,setSearch]=useState("");
+ const [category,setCategory]=useState("all");
+ const [openId,setOpenId]=useState<string|null>(null);
+ const tokens=normalize(search).split(" ").filter(Boolean);
+ const filtered=helpQuestions.filter(q=>{
+  if(category!=="all"&&q.category!==category)return false;
+  const group=helpCategories.find(c=>c.id===q.category);
+  const haystack=normalize([q.question.fr,q.question.en,q.answer.fr,q.answer.en,q.keywords,group?.label.fr||"",group?.label.en||""].join(" "));
+  return tokens.every(token=>haystack.includes(token));
+ });
+ const reset=()=>{setSearch("");setCategory("all");setOpenId(null);};
+ const choose=(id:string)=>{setCategory(id);setOpenId(null);};
+ const button="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+ return <section className="bg-background">
+  <EditorialPageHero eyebrow={copy("Centre d’aide Bikawô","Bikawô help centre")} title={copy("Comment pouvons-nous","How can we")} accent={copy("vous aider ?","help you?")} description={copy("Retrouvez les réponses à vos questions, avant, pendant et après une réservation.","Find answers to your questions before, during and after a booking.")}>
+   <div role="search" aria-label={copy("Rechercher dans le centre d’aide","Search help centre")} className="max-w-2xl" data-clarity-mask="true">
+    <label htmlFor="help-search" className="block text-sm font-semibold">{copy("Rechercher une réponse","Search for an answer")}</label>
+    <div className="mt-2 flex min-h-14 items-center gap-3 rounded-xl border border-border bg-background px-4 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+     <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>
+     <input id="help-search" type="search" value={search} maxLength={150} autoComplete="off" onChange={e=>{setSearch(e.target.value);setOpenId(null);}} placeholder={copy("Ex. remboursement, package, mot de passe…","E.g. refund, package, password…")} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" aria-describedby="help-search-hint"/>
+     {search&&<button type="button" onClick={()=>{setSearch("");setOpenId(null);}} className="rounded-lg p-2 text-muted-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={copy("Effacer la recherche","Clear search")}><X className="h-5 w-5" aria-hidden="true"/></button>}
+    </div>
+    <p id="help-search-hint" className="mt-2 text-xs text-muted-foreground">{copy("Recherche locale, sans envoi de votre texte. N’y saisissez aucune donnée personnelle.","Local search without sending your text. Do not enter personal data.")}</p>
+   </div>
+  </EditorialPageHero>
+  <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+   <section aria-labelledby="help-topics">
+    <h2 id="help-topics" className="text-2xl font-bold tracking-tight">{copy("Choisissez votre sujet","Choose your topic")}</h2>
+    <div className="mt-4 flex flex-wrap gap-2" aria-label={copy("Filtrer les questions","Filter questions")}>
+     {[{id:"all",label:{fr:"Tous les sujets",en:"All topics"}},...helpCategories].map(c=><button key={c.id} type="button" aria-pressed={category===c.id} onClick={()=>choose(c.id)} className={"min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary "+(category===c.id?"border-primary bg-primary text-primary-foreground":"border-border bg-background text-foreground hover:border-primary/60")}>{c.label[language]}</button>)}
+    </div>
+   </section>
+   <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <section aria-labelledby="help-results" className="min-w-0">
+     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+      <h2 id="help-results" className="text-xl font-bold">{copy("Questions et réponses","Questions and answers")}</h2>
+      <p role="status" className="text-sm text-muted-foreground">{filtered.length} {copy(filtered.length===1?"réponse":"réponses",filtered.length===1?"answer":"answers")}</p>
+     </div>
+     {!filtered.length?<div className="mt-5 rounded-2xl border border-border bg-card p-6">
+      <h3 className="text-lg font-bold">{copy("Nous n’avons pas trouvé de réponse.","We couldn’t find an answer.")}</h3>
+      <p className="mt-2 text-sm text-muted-foreground">{copy("Essayez un autre mot-clé, changez de sujet ou contactez notre équipe.","Try another keyword, change the topic or contact our team.")}</p>
+      <button type="button" onClick={reset} className="mt-4 min-h-11 rounded-xl border border-border px-4 font-semibold text-primary hover:border-primary">{copy("Afficher tous les sujets","Show all topics")}</button>
+     </div>:helpCategories.map(group=>{
+      const rows=filtered.filter(q=>q.category===group.id);
+      if(!rows.length)return null;
+      return <div key={group.id} className="mt-7">
+       <h3 className="mb-3 text-lg font-bold">{group.label[language]}</h3>
+       <div className="space-y-2">{rows.map(q=>{
+        const open=openId===q.id;
+        return <article key={q.id} className="overflow-hidden rounded-xl border border-border bg-card">
+         <h4><button id={"help-question-"+q.id} type="button" aria-expanded={open} aria-controls={"help-answer-"+q.id} onClick={()=>setOpenId(open?null:q.id)} className="flex min-h-14 w-full items-center justify-between gap-4 px-4 py-4 text-left text-sm font-semibold hover:bg-muted/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary sm:px-5 sm:text-base">
+          <span>{q.question[language]}</span><ChevronDown className={"h-5 w-5 shrink-0 text-primary transition-transform motion-reduce:transition-none "+(open?"rotate-180":"")} aria-hidden="true"/>
+         </button></h4>
+         <div id={"help-answer-"+q.id} aria-labelledby={"help-question-"+q.id} hidden={!open} className="border-t border-border px-4 py-4 sm:px-5">
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{q.answer[language]}</p>
+          {!!q.links?.length&&<div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">{q.links.map(l=><Link key={l.to} to={l.to} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{l.label[language]}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>)}</div>}
+         </div>
+        </article>;
+       })}</div>
+      </div>;
+     })}
     </section>
-  );
-};
-
-export default FAQ;
+    <aside className="space-y-4 rounded-2xl bg-[#fbf8f3] p-5 dark:bg-card sm:p-6" aria-label={copy("Assistance humaine","Human support")}>
+     <MessageCircle className="h-7 w-7 text-primary" aria-hidden="true"/>
+     <h2 className="text-xl font-bold">{copy("Vous ne trouvez pas votre réponse ?","Can’t find your answer?")}</h2>
+     <p className="text-sm leading-relaxed text-muted-foreground">{copy("Décrivez-nous votre besoin ou votre situation. Notre équipe peut vous accompagner.","Tell us about your needs or situation. Our team can help.")}</p>
+     <Link to="/contact" className={button+" w-full"}>{copy("Écrire à l’équipe","Write to our team")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+     <a href="tel:+33609085390" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"><Phone className="h-4 w-4" aria-hidden="true"/>06 09 08 53 90</a>
+     <p className="text-xs text-muted-foreground">{copy("9 h–18 h, heures ouvrées.","9 am–6 pm, business hours.")}</p>
+     <div className="space-y-2 border-t border-border pt-4"><Link to="/espace-personnel" className="block font-semibold text-primary hover:underline">{copy("Mon espace personnel","My account")}</Link><Link to="/espace-prestataire" className="block font-semibold text-primary hover:underline">{copy("Mon espace intervenant","My provider account")}</Link></div>
+    </aside>
+   </div>
+  </div>
+ </section>;
+}
