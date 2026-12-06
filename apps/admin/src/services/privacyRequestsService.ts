@@ -106,3 +106,17 @@ export async function listRightsEvidence(page:number):Promise<{rows:RightsEviden
  if(!data||!Array.isArray(data.rows))throw new Error("Invalid evidence");
  return data;
 }
+
+export interface RetentionRule {
+ code:string;data_category:string;purpose:string;trigger_point:string;target_period:string;
+ qualification:string;handling:string;source_reference:string;
+}
+export interface RetentionOverview {
+ generated_at:string;automatic_purge_enabled:false;rules:RetentionRule[];signals:Record<string,number>;
+}
+export async function getRetentionOverview():Promise<RetentionOverview>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_retention_overview");
+ if(error)throw error;
+ if(!data||data.automatic_purge_enabled!==false||!Array.isArray(data.rules))throw new Error("Invalid retention overview");
+ return data;
+}
