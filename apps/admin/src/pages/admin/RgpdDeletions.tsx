@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PrivacyDelivery from '@/components/admin/PrivacyDelivery';
 import { listPrivacyRequests, updatePrivacyStatus, preparePrivacyExport, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
@@ -101,7 +102,9 @@ const RgpdDeletions = () => {
               {r.status==="pending"&&<Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"processing")}>Prendre en charge</Button>}
               {r.status==="processing"&&["access","portability"].includes(r.request_type)&&<Button disabled={busy} variant="outline" size="sm" onClick={()=>void downloadDraft(r.id)}>Générer un brouillon JSON</Button>}
               {r.status==="processing"&&<><Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"completed")}>Marquer traitée</Button><Button disabled={busy} variant="outline" size="sm" onClick={()=>void changeStatus(r.id,r.status,"refused")}>Marquer refusée</Button></>}
-            </div></div>)}
+            </div>
+            {["access","portability"].includes(r.request_type)&&r.status!=="pending"&&<PrivacyDelivery id={r.id} status={r.status}/>}
+          </div>)}
           <div className="flex items-center gap-2">
             <Button variant="outline" disabled={busy||page===0} onClick={()=>setPage(p=>p-1)}>Précédent</Button>
             <span>Page {page+1} · {privacy.data?.total??0} demande(s)</span>
