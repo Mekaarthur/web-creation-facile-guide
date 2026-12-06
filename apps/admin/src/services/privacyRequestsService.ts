@@ -29,3 +29,12 @@ export async function fetchDeletionRequests(): Promise<DeletionRequest[]> {
   if (error) throw error;
   return (data as unknown as DeletionRequest[]) || [];
 }
+
+export async function preparePrivacyExport(requestId: string): Promise<unknown> {
+  const {data,error}=await (supabase as any).rpc("bikawo_admin_prepare_privacy_export",{p_request_id:requestId});
+  if(error)throw error;
+  if(!data || typeof data!=="object" || data.draft!==true || data.request_id!==requestId) {
+    throw new Error("Invalid export draft");
+  }
+  return data;
+}
