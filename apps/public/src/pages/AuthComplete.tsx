@@ -1,3 +1,4 @@
+import AccountPageShell,{accountCardClass,accountButtonClass,accountFieldClass,useAccountCopy} from "@/components/auth/AccountPageShell";
 import { packageReturnPath,getPackageSignupReturn,savePackageSignupReturn } from "@/utils/packageDraft";
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -17,6 +18,7 @@ const AuthComplete = () => {
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
   const navigate = useNavigate();
+  const copy=useAccountCopy();
   const { toast } = useToast();
 
   const handleResend = async () => {
@@ -97,11 +99,11 @@ const AuthComplete = () => {
         // Si pas de session, vérifier les paramètres d'URL pour confirmation manuelle
         const email = searchParams.get('email');
         const urlType = searchParams.get('type');
-        
+
         if (email && urlType === 'signup') {
           setStatus('success');
           setMessage(`Votre email ${email} est maintenant confirmé. Vous pouvez vous connecter.`);
-          
+
           toast({
             title: "Email confirmé ! ✅",
             description: "Votre compte est activé. Vous pouvez maintenant vous connecter.",
@@ -136,17 +138,17 @@ const AuthComplete = () => {
   const getStatusTitle = () => {
     switch (status) {
       case 'loading':
-        return 'Confirmation en cours...';
+        return copy('Confirmation en cours…','Confirming…');
       case 'success':
-        return message.includes('envoyé') ? 'Vérifiez vos emails !' : 'Email confirmé !';
+        return message.includes('envoyé') ? copy('Vérifiez vos emails !','Check your email!') : copy('Email confirmé !','Email confirmed!');
       case 'error':
-        return 'Erreur de confirmation';
+        return copy('Erreur de confirmation','Confirmation error');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <Card className="w-full max-w-md text-center">
+    <AccountPageShell>
+      <Card className={accountCardClass+" w-full text-center"}>
         <CardHeader className="space-y-4">
           <div className="flex justify-center">
             {getStatusIcon()}
@@ -155,10 +157,10 @@ const AuthComplete = () => {
             {getStatusTitle()}
           </CardTitle>
           <CardDescription className="text-base">
-            {message}
+            {status==="error"?copy("Vérifiez le lien ou demandez un nouvel email.","Check the link or request a new email."):status==="loading"?copy("Vérification en cours.","Checking your confirmation."):message.includes("envoyé")?copy("Vérifiez votre boîte de réception.","Check your inbox."):copy("Consultez les prochaines étapes ci-dessous.","See the next steps below.")}
           </CardDescription>
         </CardHeader>
-        
+
         <CardContent className="space-y-4">
           {status === 'success' && (
             <div className="space-y-4">
@@ -168,19 +170,19 @@ const AuthComplete = () => {
                   <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                     <div className="flex items-center justify-center space-x-2 text-blue-700 mb-2">
                       <Mail className="w-5 h-5" />
-                      <p className="font-medium">Vérifiez votre boîte mail</p>
+                      <p className="font-medium">{copy('Vérifiez votre boîte mail','Check your inbox')}</p>
                     </div>
                     <p className="text-sm text-blue-600">
-                      Un email de confirmation vous a été envoyé. Cliquez sur le lien dans l'email pour activer votre compte.
+                      {copy("Un email de confirmation vous a été envoyé. Cliquez sur le lien dans l'email pour activer votre compte.",'A confirmation email was requested. Follow the link in your email to activate your account.')}
                     </p>
                   </div>
-                  
-                  <Button 
+
+                  <Button
                     variant="outline"
                     onClick={() => navigate('/auth')}
-                    className="w-full"
+                    className={accountButtonClass}
                   >
-                    Retour à la connexion
+                    {copy('Retour à la connexion','Back to sign in')}
                   </Button>
                 </>
               ) : (
@@ -188,15 +190,15 @@ const AuthComplete = () => {
                 <>
                   <div className="bg-green-50 p-4 rounded-lg border border-green-200">
                     <p className="text-sm text-green-700">
-                      Vous allez être automatiquement redirigé vers votre espace personnel dans quelques secondes...
+                      {copy('Vous allez être automatiquement redirigé vers votre espace personnel dans quelques secondes...','You will be redirected to your account shortly.')}
                     </p>
                   </div>
-                  
-                  <Button 
+
+                  <Button
                     onClick={() => {savePackageSignupReturn(null);navigate(clientDestination);}}
-                    className="w-full"
+                    className={accountButtonClass}
                   >
-                    Accéder à mon espace personnel
+                    {copy('Accéder à mon espace personnel','Open my account')}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </>
@@ -210,47 +212,49 @@ const AuthComplete = () => {
                 <div className="flex items-center justify-center space-x-2 text-red-700">
                   <Mail className="w-4 h-4" />
                   <p className="text-sm">
-                    Problème avec votre confirmation d'email
+                    {copy("Problème avec votre confirmation d'email",'Problem confirming your email')}
                   </p>
                 </div>
               </div>
-              
+
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Le lien peut expirer ou etre utilise une seule fois. Renvoyez un nouveau lien :
+                  {copy('Le lien peut expirer ou etre utilise une seule fois. Renvoyez un nouveau lien :','The link may expire or be used only once. Request a new link:')}
                 </p>
                 <div className="flex gap-2">
                   <Input
                     type="email"
-                    placeholder="Votre email"
+                    autoComplete="email"
+                    aria-label={copy("Adresse email","Email address")}
+                    placeholder={copy("Votre email","Your email")}
                     value={resendEmail}
                     onChange={(e) => setResendEmail(e.target.value)}
                   />
                   <Button onClick={handleResend} disabled={resending}>
-                    {resending ? 'Envoi...' : 'Renvoyer le lien'}
+                    {resending ? copy('Envoi…','Sending…') : copy('Renvoyer le lien','Resend link')}
                   </Button>
                 </div>
                 {resendSuccess && (
                   <div className="bg-green-50 p-3 rounded-md border border-green-200 text-green-700 text-sm">
-                    Nouveau lien envoye. Verifiez votre boite mail.
+                    {copy('Nouveau lien envoye. Verifiez votre boite mail.','New link requested. Check your inbox.')}
                   </div>
                 )}
               </div>
-              
+
               <div className="space-y-2">
-                <Button 
+                <Button
                   onClick={() => navigate('/auth')}
-                  className="w-full"
+                  className={accountButtonClass}
                 >
-                  Retour a la connexion
+                  {copy('Retour a la connexion','Back to sign in')}
                 </Button>
-                
-                <Button 
+
+                <Button
                   variant="outline"
                   onClick={() => navigate('/')}
-                  className="w-full"
+                  className={accountButtonClass}
                 >
-                  Retour a l'accueil
+                  {copy("Retour a l'accueil",'Back to home')}
                 </Button>
               </div>
             </div>
@@ -259,14 +263,14 @@ const AuthComplete = () => {
           {status === 'loading' && (
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
               <p className="text-sm text-blue-700">
-                Veuillez patienter pendant que nous vérifions votre email...
+                {copy('Veuillez patienter pendant que nous vérifions votre email...','Please wait while we check your email…')}
               </p>
             </div>
           )}
         </CardContent>
       </Card>
-    </div>
-  );
+      </AccountPageShell>
+    );
 };
 
 export default AuthComplete;

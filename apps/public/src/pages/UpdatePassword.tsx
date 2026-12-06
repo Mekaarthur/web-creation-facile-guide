@@ -1,3 +1,4 @@
+import AccountPageShell,{accountCardClass,accountButtonClass,accountFieldClass,useAccountCopy} from "@/components/auth/AccountPageShell";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +16,7 @@ const UpdatePassword = () => {
   const [loading, setLoading] = useState(false);
   const [validToken, setValidToken] = useState<boolean | null>(null);
   const navigate = useNavigate();
+  const copy=useAccountCopy();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -31,9 +33,9 @@ const UpdatePassword = () => {
     const checkExistingSession = async () => {
       // Give Supabase a moment to process hash fragments
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       // If we still don't know the token status after waiting
       if (validToken === null) {
         if (session) {
@@ -41,7 +43,7 @@ const UpdatePassword = () => {
           const hash = window.location.hash;
           const params = new URLSearchParams(hash.replace('#', ''));
           const type = params.get('type');
-          
+
           if (type === 'recovery' || session) {
             setValidToken(true);
           }
@@ -69,7 +71,7 @@ const UpdatePassword = () => {
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!isPasswordValid) {
       toast({
         title: "Mot de passe non conforme",
@@ -118,73 +120,73 @@ const UpdatePassword = () => {
 
   if (validToken === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-        <Card className="w-full max-w-md text-center">
+      <AccountPageShell>
+        <Card className={accountCardClass+" w-full text-center"}>
           <CardContent className="pt-6">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Vérification du lien...</p>
+            <p className="mt-4 text-muted-foreground">{copy('Vérification du lien...','Checking the link…')}</p>
           </CardContent>
         </Card>
-      </div>
+      </AccountPageShell>
     );
   }
 
   if (validToken === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-        <Card className="w-full max-w-md text-center">
+      <AccountPageShell>
+        <Card className={accountCardClass+" w-full text-center"}>
           <CardHeader className="space-y-4">
             <div className="flex justify-center">
               <XCircle className="w-16 h-16 text-red-500" />
             </div>
             <CardTitle className="text-2xl font-bold">
-              Lien invalide
+              {copy('Lien invalide','Invalid link')}
             </CardTitle>
             <CardDescription className="text-base">
-              Ce lien de réinitialisation est invalide ou a expiré
+              {copy('Ce lien de réinitialisation est invalide ou a expiré','This reset link is invalid or expired')}
             </CardDescription>
           </CardHeader>
-          
+
           <CardContent className="space-y-4">
             <div className="bg-red-50 p-4 rounded-lg border border-red-200">
               <p className="text-sm text-red-700">
-                ⏱️ Les liens de réinitialisation expirent après 24h.
+                {copy("Les liens de réinitialisation sont temporaires.","Password reset links are temporary.")}
                 <br />
-                Veuillez faire une nouvelle demande.
+                {copy('Veuillez faire une nouvelle demande.','Please make a new request.')}
               </p>
             </div>
-            
+
             <div className="space-y-2">
-              <Button 
+              <Button
                 onClick={() => navigate('/reset-password')}
-                className="w-full"
+                className={accountButtonClass}
               >
-                Nouvelle demande de réinitialisation
+                {copy('Nouvelle demande de réinitialisation','Request a new reset link')}
               </Button>
-              
-              <Button 
+
+              <Button
                 variant="outline"
                 onClick={() => navigate('/auth')}
-                className="w-full"
+                className={accountButtonClass}
               >
-                Retour à la connexion
+                {copy('Retour à la connexion','Back to sign in')}
               </Button>
             </div>
           </CardContent>
         </Card>
-      </div>
+      </AccountPageShell>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <Card className="w-full max-w-md">
+    <AccountPageShell>
+      <Card className={accountCardClass+" w-full"}>
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">
-            Nouveau mot de passe
+            {copy('Nouveau mot de passe','New password')}
           </CardTitle>
           <CardDescription className="text-center">
-            Choisissez un mot de passe sécurisé pour votre compte
+            {copy('Choisissez un mot de passe sécurisé pour votre compte','Choose a secure password for your account')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -194,15 +196,18 @@ const UpdatePassword = () => {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Nouveau mot de passe"
+                  autoComplete="new-password"
+                  aria-label={copy("Nouveau mot de passe","New password")}
+                  placeholder={copy("Nouveau mot de passe","New password")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10"
+                  className={accountFieldClass+" pl-10 pr-10"}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
                 >
                   {showPassword ? (
@@ -214,11 +219,11 @@ const UpdatePassword = () => {
               </div>
               <div className="space-y-1">
                 {[
-                  { check: hasMinLength, label: "Au moins 8 caractères" },
-                  { check: hasUppercase, label: "Une lettre majuscule" },
-                  { check: hasLowercase, label: "Une lettre minuscule" },
-                  { check: hasNumber, label: "Un chiffre" },
-                  { check: hasSpecial, label: "Un caractère spécial (!@#$%...)" },
+                  { check: hasMinLength, label: copy('Au moins 8 caractères','At least 8 characters') },
+                  { check: hasUppercase, label: copy('Une lettre majuscule','One uppercase letter') },
+                  { check: hasLowercase, label: copy('Une lettre minuscule','One lowercase letter') },
+                  { check: hasNumber, label: copy('Un chiffre','One number') },
+                  { check: hasSpecial, label: copy('Un caractère spécial (!@#$%...)','One special character') },
                 ].map(({ check, label }) => (
                   <div key={label} className="flex items-center space-x-2 text-sm">
                     {check ? (
@@ -239,15 +244,18 @@ const UpdatePassword = () => {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirmer le mot de passe"
+                  autoComplete="new-password"
+                  aria-label={copy("Confirmer le mot de passe","Confirm password")}
+                  placeholder={copy("Confirmer le mot de passe","Confirm password")}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10 pr-10"
+                  className={accountFieldClass+" pl-10 pr-10"}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={showConfirmPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
                 >
                   {showConfirmPassword ? (
@@ -265,24 +273,24 @@ const UpdatePassword = () => {
                     <XCircle className="h-4 w-4 text-red-500" />
                   )}
                   <span className={doPasswordsMatch ? "text-green-700" : "text-red-700"}>
-                    Les mots de passe correspondent
+                    {copy('Les mots de passe correspondent','Passwords match')}
                   </span>
                 </div>
               )}
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full" 
+            <Button
+              type="submit"
+              className={accountButtonClass}
               disabled={loading || !isPasswordValid || !doPasswordsMatch}
             >
-              {loading ? "Mise à jour..." : "Mettre à jour le mot de passe"}
+              {loading ? copy('Mise à jour…','Updating…') : copy('Mettre à jour le mot de passe','Update password')}
             </Button>
           </form>
         </CardContent>
       </Card>
-    </div>
-  );
+      </AccountPageShell>
+    );
 };
 
 export default UpdatePassword;
