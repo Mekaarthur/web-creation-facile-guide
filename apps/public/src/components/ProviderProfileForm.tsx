@@ -1,3 +1,5 @@
+import PrivacyRequests from "@/components/PrivacyRequests";
+import { DeleteAccountSection } from "@/components/DeleteAccountSection";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -203,6 +205,8 @@ const ProviderProfileForm = () => {
           lastStatusChangeAt={profile.last_status_change_at}
         />
       )}
+      <PrivacyRequests/>
+      <DeleteAccountSection/>
     </div>
   );
 };

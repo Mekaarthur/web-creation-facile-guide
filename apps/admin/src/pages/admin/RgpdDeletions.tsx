@@ -32,6 +32,15 @@ const RgpdDeletions = () => {
     queryFn: fetchDeletionRequests,
   });
 
+  const privacy = useQuery({
+    queryKey: ["bikawo-admin-privacy-requests"],
+    queryFn: async () => {
+      const {data,error}=await (supabase as any).from("bikawo_privacy_requests").select("id,user_id,request_type,details,requested_at,due_at,status").order("due_at",{ascending:true});
+      if(error)throw error;
+      return (data||[]) as {id:string;user_id:string;request_type:string;details:string|null;requested_at:string;due_at:string;status:string}[];
+    }
+  });
+
   const daysUntilDeletion = (scheduledAt: string) =>
     differenceInDays(new Date(scheduledAt), new Date());
 
@@ -63,6 +72,13 @@ const RgpdDeletions = () => {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader><CardTitle>Autres demandes RGPD</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {privacy.isError ? <p role="alert">Impossible de charger les demandes.</p> : privacy.isLoading ? <p>Chargement…</p> : !privacy.data?.length ? <p>Aucune demande enregistrée.</p> : privacy.data.map(r=><div key={r.id} className="border rounded-lg p-3 text-sm space-y-1"><strong>{({access:"Accès / copie",rectification:"Rectification",portability:"Portabilité",objection:"Opposition",restriction:"Limitation",withdrawal:"Retrait du consentement"} as Record<string,string>)[r.request_type]||r.request_type}</strong> · {r.status}<p>Compte : {r.user_id}</p><p>Échéance : {new Date(r.due_at).toLocaleDateString("fr-FR")}</p>{r.details&&<p className="whitespace-pre-wrap break-words">{r.details}</p>}</div>)}
+          <p className="text-xs text-muted-foreground">Examen et réponse manuels ; aucune exportation automatique.</p>
+        </CardContent>
+      </Card>
       {/* Compteur */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
