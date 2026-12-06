@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PrivacyDelivery from '@/components/admin/PrivacyDelivery';
 import ErasureDiagnostic from '@/components/admin/ErasureDiagnostic';
+import ErasureReview from '@/components/admin/ErasureReview';
 import { listPrivacyRequests, updatePrivacyStatus, preparePrivacyExport, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
@@ -191,6 +192,7 @@ const RgpdDeletions = () => {
 
                     <Badge variant="outline">Examen manuel</Badge>
                     <ErasureDiagnostic id={req.id}/>
+                    <ErasureReview id={req.id}/>
                   </div>
                 );
               })}
