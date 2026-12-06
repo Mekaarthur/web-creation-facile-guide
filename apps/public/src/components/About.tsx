@@ -1,333 +1,96 @@
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { 
-  Trophy, 
-  Users, 
-  Clock, 
-  Globe,
-  Heart,
-  Target,
-  ArrowRight,
-  Star,
-  Sparkles,
-  Quote,
-  CheckCircle2
-} from "lucide-react";
-import { useTranslation } from 'react-i18next';
+import { ArrowRight, CalendarDays, HeartHandshake, House, MapPin, Users, ListChecks, MessageCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import EditorialPageHero from "@/components/editorial/EditorialPageHero";
+import familySupport from "@/assets/hero-family-support.jpg";
+import diverseFamily from "@/assets/diverse-family.jpg";
 
-const About = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const { t, i18n } = useTranslation();
-  const en = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en");
-  const copy = (fr: string, english: string) => en ? english : fr;
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const stats = [
-    {
-      icon: Clock,
-      number: "8",
-      label: copy("Packages personnalisables", "Customisable packages"),
-      color: "from-blue-500 to-cyan-500"
-    },
-    {
-      icon: Trophy,
-      number: copy("À l’unité", "Individual"),
-      label: copy("Prestations ponctuelles", "Occasional services"),
-      color: "from-amber-500 to-orange-500"
-    },
-    {
-      icon: Users,
-      number: "FR / EN",
-      label: copy("Navigation bilingue", "Bilingual navigation"),
-      color: "from-emerald-500 to-teal-500"
-    },
-    {
-      icon: Globe,
-      number: "IDF",
-      label: copy("Île-de-France", "Île-de-France"),
-      color: "from-purple-500 to-pink-500"
-    }
+export default function About(){
+  const {i18n}=useTranslation();
+  const en=(i18n.resolvedLanguage||i18n.language||"fr").startsWith("en");
+  const copy=(fr:string,english:string)=>en?english:fr;
+  const promises=[
+    {icon:HeartHandshake,title:copy("Une aide sans jugement","Support without judgement"),text:copy("Chaque foyer a son histoire. Nous partons de vos besoins plutôt que d’un modèle de famille unique.","Every household has its own story. We start with your needs, not a single model of family life.")},
+    {icon:ListChecks,title:copy("Des choix compréhensibles","Clear choices"),text:copy("Des prestations à l’unité, des packages personnalisables et des informations pour mieux comprendre les démarches et les coûts.","One-off services, customisable packages and information to help you understand the steps and costs.")},
+    {icon:Users,title:copy("Une organisation qui vous ressemble","An arrangement that suits you"),text:copy("Vos horaires, votre budget, vos habitudes et les besoins de vos proches orientent la composition de votre programme.","Your schedule, budget, habits and the needs of loved ones guide your programme.")},
+    {icon:MessageCircle,title:copy("Une relation humaine","Human support"),text:copy("Nous voulons garder une équipe accessible pour vos questions, les ajustements et le suivi des interventions.","We aim to keep our team accessible for questions, adjustments and follow-up.")}
   ];
-
-  const values = [
-    {
-      icon: Heart,
-      title: t('about.value1'),
-      description: t('about.value1Desc'),
-      gradient: "from-rose-500 to-pink-500"
-    },
-    {
-      icon: Target,
-      title: t('about.value2'),
-      description: t('about.value2Desc'),
-      gradient: "from-primary to-primary/80"
-    },
-    {
-      icon: Users,
-      title: t('about.value3'),
-      description: t('about.value3Desc'),
-      gradient: "from-violet-500 to-purple-500"
-    }
-  ];
-
-  const missionPoints = [
-    "Être un soutien réel, là où vous en avez besoin.",
-    "Simplifier votre quotidien pour vous permettre de souffler.",
-    "Offrir des services personnalisés pour alléger la logistique, la parentalité, les voyages, la maison ou l'administratif."
-  ];
-
-  return (
-    <section id="about" className="min-h-screen">
-      {/* Hero Section - Full Width with Gradient */}
-      <div className="relative bg-gradient-to-br from-primary/5 via-background to-secondary/5 overflow-hidden">
-        {/* Decorative Elements */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
-        
-        <div className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <Sparkles className="w-4 h-4" />
-              <span>{t('about.badge')}</span>
-            </div>
-            
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-              {t('about.title')}
-              <span className="block mt-2 bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
-                {t('about.titleHighlight')}
-              </span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-muted-foreground mt-6 max-w-2xl mx-auto">
-              {t('about.subtitle')}
-            </p>
-          </div>
+  const button="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+  const secondary="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-3 font-semibold text-foreground hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+  return <section id="about" className="bg-background">
+    <EditorialPageHero eyebrow={copy("L’histoire de Bikawô","The Bikawô story")} title={copy("Votre quotidien,","Your everyday life,")} accent={copy("un peu plus léger.","a little lighter.")} description={copy("Bikawô est né d’une réalité simple : trouver de l’aide lorsqu’on en a besoin ne devrait pas être un parcours du combattant. Nous voulons rendre les services à domicile plus accessibles, compréhensibles et adaptés à la vraie vie.","Bikawô grew out of a simple reality: finding help when you need it should not be an obstacle course. We want home services to be more accessible, understandable and suited to real life.")}>
+      <a href="#notre-histoire" className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">{copy("Découvrir notre histoire","Discover our story")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></a>
+    </EditorialPageHero>
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+      <section id="notre-histoire" aria-labelledby="about-story-heading" className="grid scroll-mt-24 items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div>
+          <p className="text-sm font-semibold text-primary">{copy("01 — Notre histoire","01 — Our story")}</p>
+          <h2 id="about-story-heading" className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{copy("Une expérience vécue, une conviction partagée.","A lived experience, a shared conviction.")}</h2>
+          <blockquote className="mt-6 border-l-4 border-primary pl-5">
+            <p className="text-lg font-medium leading-relaxed text-foreground sm:text-xl">{copy("« Je suis maman, et comme beaucoup… j’ai connu la galère. »","“I am a mother, and like many others… I have struggled.”")}</p>
+            <footer className="mt-3 text-sm font-semibold text-primary">{copy("Anita, cofondatrice de Bikawô","Anita, co-founder of Bikawô")}</footer>
+          </blockquote>
+          <p className="mt-5 leading-relaxed text-muted-foreground">{copy("Arrivée en France pour mes études, j’ai découvert à la naissance de ma fille combien il pouvait être difficile de concilier garde d’enfants, travail et organisation du foyer. Les services à domicile me paraissaient parfois hors de portée, et je connaissais mal les dispositifs qui pouvaient les rendre plus accessibles.","Having come to France to study, I discovered when my daughter was born how difficult it could be to balance childcare, work and running a household. Home services sometimes seemed out of reach, and I knew little about the schemes that might make them more accessible.")}</p>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{copy("En échangeant avec d’autres familles, j’ai compris que cette difficulté dépassait mon histoire personnelle. Avec mon compagnon, nous avons imaginé Bikawô : une façon de trouver de l’aide, de la planifier et de reprendre un peu de temps pour soi et ses proches.","Talking to other families, I realised this difficulty went beyond my own experience. Together with my partner, we imagined Bikawô: a way to find help, plan it and reclaim a little time for yourself and your loved ones.")}</p>
         </div>
-      </div>
-
-      {/* Stats Section - Clean Horizontal Bar */}
-      <div className="bg-card border-y border-border">
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 transition-all duration-1000 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat) => {
-              const IconComponent = stat.icon;
-              return (
-                <div key={stat.label} className="text-center group">
-                  <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <IconComponent className="w-7 h-7 text-white" />
-                  </div>
-                  <div className="text-3xl md:text-4xl font-bold text-foreground">{stat.number}</div>
-                  <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
-                </div>
-              );
-            })}
-          </div>
+        <figure className="min-w-0">
+          <img src={familySupport} alt={copy("Une mère avec son bébé et une autre personne dans un salon","A mother with her baby and another person in a living room")} className="aspect-[4/3] w-full rounded-[1.75rem] object-cover object-center" loading="lazy" decoding="async"/>
+          <figcaption className="mt-2 text-xs text-muted-foreground">{copy("Scène illustrative du quotidien familial.","Illustrative scene of family life.")}</figcaption>
+        </figure>
+      </section>
+      <section aria-labelledby="about-inclusion-heading" className="mt-12 grid items-center gap-8 rounded-3xl bg-[#fbf8f3] p-5 dark:bg-card sm:p-8 lg:mt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:p-10">
+        <figure className="order-2 min-w-0 lg:order-1">
+          <img src={diverseFamily} alt={copy("Une famille réunie à la maison","A family together at home")} className="aspect-[4/3] w-full rounded-2xl object-cover object-center" loading="lazy" decoding="async"/>
+          <figcaption className="mt-2 text-xs text-muted-foreground">{copy("Photographie illustrative ; il ne s’agit pas d’un témoignage client.","Illustrative image; not a customer testimonial.")}</figcaption>
+        </figure>
+        <div className="order-1 lg:order-2">
+          <p className="text-sm font-semibold text-primary">{copy("02 — Notre conviction","02 — Our conviction")}</p>
+          <h2 id="about-inclusion-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{copy("Il n’existe pas une seule façon d’être une famille.","There is no single way to be a family.")}</h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{copy("Parents solos, familles recomposées, aidants, personnes éloignées de leur réseau familial ou issues de parcours et de cultures différents : chacun peut avoir besoin d’un relais. Le manque de temps, d’informations ou de solutions adaptées ne devrait pas être un obstacle supplémentaire.","Single parents, blended families, carers, people far from their family network or from different backgrounds and cultures: anyone may need support. A lack of time, information or suitable options should not become another barrier.")}</p>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{copy("Notre ambition est de faciliter l’accès aux services à domicile, sans jugement, en tenant compte de la diversité des rythmes de vie et des situations familiales.","Our aim is to make home services easier to access, without judgement, while taking different lifestyles and family situations into account.")}</p>
         </div>
-      </div>
-
-      {/* Story Section - Modern Split Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className={`transition-all duration-1000 delay-400 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          
-          {/* Story Header */}
-          <div className="max-w-3xl mb-16">
-            <div className="flex items-center gap-3 mb-4">
-              <Quote className="w-8 h-8 text-primary" />
-              <span className="text-sm font-medium text-primary uppercase tracking-wider">Notre Histoire</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-              {t('about.storyTitle')}
-            </h2>
-          </div>
-
-          {/* Story Content - Timeline Style */}
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-0 md:left-1/2 transform md:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-secondary to-primary/20 hidden md:block" />
-            
-            <div className="space-y-12 md:space-y-16">
-              {/* Chapter 1 */}
-              <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
-                <div className="md:text-right md:pr-12">
-                  <div className="bg-gradient-to-br from-primary/10 to-secondary/10 p-6 md:p-8 rounded-3xl border border-primary/20">
-                    <p className="text-xl md:text-2xl font-semibold text-foreground leading-relaxed">
-                      "Je suis maman, et comme beaucoup… j'ai connu la galère."
-                    </p>
-                  </div>
-                </div>
-                <div className="hidden md:flex items-center justify-start pl-12">
-                  <div className="w-4 h-4 rounded-full bg-primary ring-4 ring-primary/20" />
-                </div>
-              </div>
-
-              {/* Chapter 2 */}
-              <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
-                <div className="hidden md:flex items-center justify-end pr-12">
-                  <div className="w-4 h-4 rounded-full bg-secondary ring-4 ring-secondary/20" />
-                </div>
-                <div className="md:pl-12">
-                  <p className="text-lg text-muted-foreground leading-relaxed">
-                    En 2022, à la fin de mes études, j'ai accouché de ma fille. Pas de place en crèche, pas de solution simple, et pourtant il fallait s'organiser. Le papa faisait de son mieux, mais avec son travail, nous étions souvent débordés.
-                  </p>
-                </div>
-              </div>
-
-              {/* Chapter 3 - Challenge */}
-              <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
-                <div className="md:text-right md:pr-12">
-                  <div className="bg-destructive/10 p-6 md:p-8 rounded-3xl border border-destructive/20">
-                    <p className="text-lg font-medium text-destructive">
-                      Un an plus tard, tout a basculé : dépression, licenciement. J'étais seule, sans aide, sans nounou, sans relais.
-                    </p>
-                  </div>
-                </div>
-                <div className="hidden md:flex items-center justify-start pl-12">
-                  <div className="w-4 h-4 rounded-full bg-destructive ring-4 ring-destructive/20" />
-                </div>
-              </div>
-
-              {/* Chapter 4 - Turning Point */}
-              <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
-                <div className="hidden md:flex items-center justify-end pr-12">
-                  <div className="w-4 h-4 rounded-full bg-warning ring-4 ring-warning/20" />
-                </div>
-                <div className="md:pl-12">
-                  <div className="bg-warning/10 p-6 md:p-8 rounded-3xl border border-warning/20">
-                    <p className="text-xl font-bold text-foreground">
-                      💡 C'est là qu'un déclic est né.
-                    </p>
-                    <p className="text-muted-foreground mt-3">
-                      Un problème commun se dessinait clairement : <strong className="text-foreground">la charge mentale</strong>. Ce poids invisible que chacun porte, parfois en silence.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Chapter 5 - Solution */}
-              <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
-                <div className="md:text-right md:pr-12">
-                  <p className="text-lg text-muted-foreground leading-relaxed">
-                    Alors avec mon compagnon, nous avons décidé de créer <strong className="text-primary text-xl">Bikawô</strong>. Un service pensé pour accompagner toutes les vies du quotidien — sans jugement, avec douceur, souplesse et humanité.
-                  </p>
-                </div>
-                <div className="hidden md:flex items-center justify-start pl-12">
-                  <div className="w-4 h-4 rounded-full bg-primary ring-4 ring-primary/20" />
-                </div>
-              </div>
-            </div>
-          </div>
+      </section>
+      <section aria-labelledby="about-solutions-heading" className="mt-12 lg:mt-20">
+        <p className="text-sm font-semibold text-primary">{copy("03 — Notre réponse","03 — Our approach")}</p>
+        <h2 id="about-solutions-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{copy("À chaque besoin, une façon de s’organiser.","A way to organise every kind of need.")}</h2>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{copy("Une soirée à préparer, une semaine chargée, un proche à accompagner ou simplement quelques tâches à déléguer : choisissez le format qui correspond à votre situation.","A night out to plan, a busy week, a loved one who needs support or simply a few tasks to delegate: choose the format that suits your situation.")}</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <article className="flex flex-col rounded-2xl border border-border bg-card p-6">
+            <CalendarDays className="h-7 w-7 text-primary" aria-hidden="true"/>
+            <h3 className="mt-4 text-xl font-bold">{copy("Les huit packages","Eight packages")}</h3>
+            <p className="mt-2 flex-1 leading-relaxed text-muted-foreground">{copy("Combinez plusieurs prestations dans un programme personnalisable : entretien du foyer, garde d’enfants, repas et autres besoins selon la formule.","Combine services in a customisable programme: housekeeping, childcare, meals and other needs depending on the package.")}</p>
+            <Link to="/packages" className={button+" mt-5 self-start"}>{copy("Découvrir les packages","Explore packages")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+          </article>
+          <article className="flex flex-col rounded-2xl border border-border bg-card p-6">
+            <House className="h-7 w-7 text-primary" aria-hidden="true"/>
+            <h3 className="mt-4 text-xl font-bold">{copy("Les services à l’unité","One-off services")}</h3>
+            <p className="mt-2 flex-1 leading-relaxed text-muted-foreground">{copy("Pour un besoin ponctuel, choisissez une prestation et indiquez les dates, horaires et informations utiles. L’intervention dépend de la faisabilité et des disponibilités.","For an occasional need, choose a service and provide the dates, times and relevant information. Delivery depends on feasibility and availability.")}</p>
+            <Link to="/services" className={secondary+" mt-5 self-start"}>{copy("Voir les services","Explore services")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+          </article>
         </div>
-      </div>
-
-      {/* Mission Section - Full Width Highlight */}
-      <div className="bg-gradient-to-r from-primary to-secondary py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <Target className="w-6 h-6 text-primary-foreground" />
-            <span className="text-primary-foreground/80 uppercase tracking-wider text-sm font-medium">Notre Mission</span>
-          </div>
-          
-          <div className="space-y-6">
-            {missionPoints.map((point, index) => (
-              <div key={index} className="flex items-center gap-4 bg-white/10 backdrop-blur-sm p-4 md:p-5 rounded-2xl text-left">
-                <CheckCircle2 className="w-6 h-6 text-primary-foreground flex-shrink-0" />
-                <span className="text-lg text-primary-foreground">{point}</span>
-              </div>
-            ))}
-          </div>
-          
-          <div className="mt-12 space-y-3">
-            <p className="text-2xl md:text-3xl font-bold text-primary-foreground">
-              {copy("Votre quotidien, un peu plus léger.", "Your everyday life, a little lighter.")}
-            </p>
-            <p className="text-xl text-primary-foreground/90">
-              {copy("Une aide qui s’adapte à votre vie, à votre famille et à vos besoins.", "Support tailored to your life, family and needs.")}
-            </p>
-          </div>
+        <div className="mt-4 rounded-2xl border border-border bg-muted/40 p-5">
+          <h3 className="font-semibold">{copy("Comprendre le coût réel de l’aide","Understanding the cost of help")}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy("Certaines prestations peuvent ouvrir droit à un avantage fiscal sous conditions. Nous vous proposons des informations pour comprendre les démarches, sans présumer de votre éligibilité.","Some services may qualify for tax benefits subject to conditions. We provide information to help you understand the process without assuming your eligibility.")}</p>
+          <Link to="/credit-impot" className="mt-3 inline-flex items-center gap-2 font-semibold text-primary hover:underline">{copy("Comprendre le crédit d’impôt","Understand the tax credit")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
         </div>
-      </div>
-
-      {/* Values Section - Card Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className={`transition-all duration-1000 delay-600 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Star className="w-6 h-6 text-primary" />
-              <span className="text-sm font-medium text-primary uppercase tracking-wider">Nos Valeurs</span>
-            </div>
-            <h3 className="text-3xl md:text-4xl font-bold text-foreground">
-              {t('about.valuesTitle')}
-            </h3>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {values.map((value) => {
-              const IconComponent = value.icon;
-              return (
-                <Card 
-                  key={value.title} 
-                  className="group p-8 hover:shadow-2xl transition-all duration-500 border-0 bg-gradient-to-br from-card to-card/50 relative overflow-hidden"
-                >
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${value.gradient}`} />
-                  
-                  <div className={`w-16 h-16 mb-6 rounded-2xl bg-gradient-to-br ${value.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <IconComponent className="w-8 h-8 text-white" />
-                  </div>
-                  
-                  <h4 className="font-bold text-xl text-foreground mb-3">
-                    {value.title}
-                  </h4>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {value.description}
-                  </p>
-                </Card>
-              );
-            })}
-          </div>
+      </section>
+      <section aria-labelledby="about-values-heading" className="mt-12 lg:mt-20">
+        <p className="text-sm font-semibold text-primary">{copy("04 — Nos engagements","04 — Our commitments")}</p>
+        <h2 id="about-values-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{copy("Ce qui nous guide.","What guides us.")}</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map(({icon:Icon,title,text},index)=><article key={index} className="rounded-2xl border border-border bg-card p-5"><Icon className="h-7 w-7 text-primary" aria-hidden="true"/><h3 className="mt-4 font-bold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
         </div>
-      </div>
-
-      {/* CTA Section - Clean and Simple */}
-      <div className="bg-muted/50 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            Et si aujourd'hui, c'était votre tour de souffler ?
-          </h3>
-          <p className="text-muted-foreground mb-8">
-            Découvrez nos services et laissez-nous vous accompagner au quotidien.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/services">
-              <Button 
-                size="lg" 
-                className="w-full sm:w-auto px-8 bg-gradient-to-r from-primary to-secondary hover:opacity-90 shadow-lg"
-              >
-                {t('about.ctaServices')}
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-            </Link>
-            <Link to="/nous-recrutons">
-              <Button 
-                variant="outline" 
-                size="lg"
-                className="w-full sm:w-auto px-8 border-2"
-              >
-                {t('about.ctaJoin')}
-                <Heart className="w-5 h-5 ml-2" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export default About;
+      </section>
+      <section aria-labelledby="about-region-heading" className="mt-12 rounded-3xl bg-[#fbf8f3] p-6 dark:bg-card sm:p-8 lg:mt-20 lg:p-10">
+        <MapPin className="h-7 w-7 text-primary" aria-hidden="true"/>
+        <h2 id="about-region-heading" className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{copy("Une aide de proximité en Île-de-France.","Local support in Île-de-France.")}</h2>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{copy("Nous construisons un réseau d’intervenants pour accompagner les foyers de la région. Les possibilités d’intervention varient selon le lieu, la prestation et les disponibilités.","We are building a network of providers to support households across the region. Service availability varies by location, service and schedule.")}</p>
+        <div className="mt-5 flex flex-wrap gap-3"><Link to="/services/zone/ile-de-france" className={secondary}>{copy("Voir les zones d’intervention","Explore service areas")}</Link><Link to="/contact" className={button}>{copy("Parlons de vos besoins","Let’s discuss your needs")}</Link></div>
+      </section>
+      <section aria-labelledby="about-join-heading" className="mt-12 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7 lg:mt-16">
+        <div><h2 id="about-join-heading" className="text-xl font-bold">{copy("Vous souhaitez devenir intervenant ?","Would you like to become a provider?")}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy("Découvrez notre fonctionnement et les étapes de candidature.","Learn how Bikawô works and how to apply.")}</p></div>
+        <Link to="/nous-recrutons" className={secondary}>{copy("Nous rejoindre","Join us")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Link>
+      </section>
+    </div>
+  </section>;
+}
