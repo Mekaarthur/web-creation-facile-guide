@@ -1,3 +1,4 @@
+import {accountButtonClass,accountFieldClass,useAccountCopy} from "@/components/auth/AccountPageShell";
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,6 +30,7 @@ interface SecureAuthFormProps {
 }
 
 export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProps) => {
+  const copy=useAccountCopy();
   const [showPassword, setShowPassword] = useState(false);
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [isResendingEmail, setIsResendingEmail] = useState(false);
@@ -57,7 +59,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
       if (emailCheck.exists) throw new Error('Cet email est déjà utilisé');
 
       const redirectUrl = `${window.location.origin}/auth/complete`;
-      
+
       const { data: authData, error } = await supabase.auth.signUp({
         email: validatedData.email,
         password: validatedData.password,
@@ -108,10 +110,10 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
 
       // Reset form
       signupForm.reset();
-      
+
       // Redirection vers la page de confirmation
       navigate('/auth/complete');
-      
+
       if (onSuccess) {
         onSuccess();
       }
@@ -253,25 +255,26 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
   if (mode === 'signup') {
     return (
       <Form {...signupForm}>
-        <form 
+        <form
           onSubmit={signupForm.handleSubmit((data) => handleSignupSubmit(data))}
           className="space-y-4"
         >
           {/* Nom et Prénom */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               control={signupForm.control}
               name="firstName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom *</FormLabel>
+                  <FormLabel>{copy('Prénom *','First name *')}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <User className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                       <Input
                         {...field}
-                        placeholder="Jean"
-                        className="pl-10"
+                        autoComplete="given-name"
+                      placeholder={copy("Prénom","First name")}
+                        className={accountFieldClass+" pl-10"}
                       />
                     </div>
                   </FormControl>
@@ -285,14 +288,15 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom *</FormLabel>
+                  <FormLabel>{copy('Nom *','Last name *')}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <User className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                       <Input
                         {...field}
-                        placeholder="Dupont"
-                        className="pl-10"
+                        autoComplete="family-name"
+                      placeholder={copy("Nom","Last name")}
+                        className={accountFieldClass+" pl-10"}
                       />
                     </div>
                   </FormControl>
@@ -307,16 +311,16 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email *</FormLabel>
+                <FormLabel>{copy('Email *','Email *')}</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                     <Input
                       {...field}
                       type="email"
-                      placeholder="email@exemple.com"
+                      placeholder={copy("email@exemple.com","you@example.com")}
                       autoComplete="email"
-                      className="pl-10"
+                      className={accountFieldClass+" pl-10"}
                       value={field.value ?? ''}
                       onChange={(e) => field.onChange(e.target.value.replace(/\s+/g, '').toLowerCase())}
                     />
@@ -333,19 +337,21 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Mot de passe *</FormLabel>
+                <FormLabel>{copy('Mot de passe *','Password *')}</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                     <Input
                       {...field}
                       type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                       placeholder="••••••••"
-                      className="pl-10 pr-10"
+                      className={accountFieldClass+" pl-10 pr-10"}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                       className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                     >
                       {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -353,7 +359,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
                   </div>
                 </FormControl>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Min 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial
+                  {copy('Min 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial','At least 8 characters, 1 uppercase, 1 lowercase, 1 number and 1 special character')}
                 </p>
                 <FormMessage />
               </FormItem>
@@ -366,7 +372,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
             name="phone"
             render={({ field }) => (
               <FormItem>
-                 <FormLabel>Téléphone (optionnel)</FormLabel>
+                 <FormLabel>{copy('Téléphone (optionnel)','Phone (optional)')}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -376,7 +382,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
                   />
                 </FormControl>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Format accepté : +33612345678 ou 0612345678
+                  {copy('Format accepté : +33612345678 ou 0612345678','Accepted format: +33612345678 or 0612345678')}
                 </p>
                 <FormMessage />
               </FormItem>
@@ -400,10 +406,10 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
                 </FormControl>
                 <div className="space-y-1 leading-none">
                   <FormLabel htmlFor="acceptTerms" className="cursor-pointer">
-                    J'accepte les conditions d'utilisation et la politique de confidentialité *
+                    {copy("J’accepte les conditions d’utilisation et la politique de confidentialité *","I accept the terms of use and privacy policy *")}
                   </FormLabel>
                   <p className="text-xs text-muted-foreground">
-                    Ce champ est obligatoire pour créer votre compte
+                    {copy('Ce champ est obligatoire pour créer votre compte','This field is required to create your account')}
                   </p>
                   <FormMessage />
                 </div>
@@ -413,30 +419,21 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
 
           {/* Bouton de soumission */}
           {/* Résumé des champs requis */}
-          <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-md">
-            <p className="font-semibold mb-1">Champs obligatoires (*) :</p>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Prénom et Nom</li>
-              <li>Adresse email valide</li>
-              <li>Mot de passe sécurisé (8 caractères minimum)</li>
-              <li>Acceptation des conditions d'utilisation</li>
-            </ul>
-          </div>
 
           <Button
             type="submit"
-            className="w-full"
+            className={accountButtonClass}
             disabled={isSignupSubmitting}
           >
             {isSignupSubmitting ? (
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
-                Création de votre compte...
+                {copy('Création de votre compte...','Creating your account…')}
               </>
             ) : (
               <>
                 <Shield className="h-5 w-5 mr-2" />
-                Créer mon compte
+                {copy('Créer mon compte','Create my account')}
               </>
             )}
           </Button>
@@ -444,7 +441,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
           {/* Avertissement sécurité */}
           <div className="text-xs text-muted-foreground text-center flex items-center justify-center gap-2 mt-4">
             <Shield className="h-4 w-4 text-primary" />
-            <span>Connexion sécurisée avec protection anti-spam</span>
+            <span>{copy("Votre adresse email doit être confirmée.","Your email address must be confirmed.")}</span>
           </div>
         </form>
       </Form>
@@ -454,7 +451,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
   // ========== LOGIN MODE ==========
   return (
     <Form {...loginForm}>
-      <form 
+      <form
         onSubmit={loginForm.handleSubmit((data) => handleLoginSubmit(data))}
         className="space-y-4"
       >
@@ -463,16 +460,16 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{copy('Email','Email')}</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                   <Input
                     {...field}
                     type="email"
-                    placeholder="email@exemple.com"
+                    placeholder={copy("email@exemple.com","you@example.com")}
                     autoComplete="email"
-                    className="pl-10"
+                    className={accountFieldClass+" pl-10"}
                     value={field.value ?? ''}
                     onChange={(e) => field.onChange(e.target.value.replace(/\s+/g, '').toLowerCase())}
                   />
@@ -489,19 +486,21 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Mot de passe</FormLabel>
+              <FormLabel>{copy('Mot de passe','Password')}</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
                   <Input
                     {...field}
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
                     placeholder="••••••••"
-                    className="pl-10 pr-10"
+                    className={accountFieldClass+" pl-10 pr-10"}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                     className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -516,25 +515,25 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
         {/* Bouton de soumission */}
         <Button
           type="submit"
-          className="w-full"
+          className={accountButtonClass}
           disabled={isLoginSubmitting}
         >
           {isLoginSubmitting ? (
             <>
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
-              Connexion en cours...
+              {copy('Connexion en cours...','Signing in…')}
             </>
           ) : (
             <>
               <Shield className="h-5 w-5 mr-2" />
-              Se connecter
+              {copy('Se connecter','Sign in')}
             </>
           )}
         </Button>
 
         {/* Message informatif */}
         <div className="text-xs text-muted-foreground text-center bg-muted/50 p-3 rounded-md">
-          💡 <strong>Important :</strong> Assurez-vous d'avoir confirmé votre email avant de vous connecter. Vérifiez votre boîte de réception et vos spams.
+          {copy("Confirmez votre adresse email avant de vous connecter. Vérifiez aussi vos courriers indésirables.","Confirm your email before signing in. Check your spam folder too.")}
         </div>
 
         {/* Bouton renvoyer email si non confirmé */}
@@ -542,19 +541,19 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className={accountButtonClass}
             onClick={handleResendConfirmation}
             disabled={isResendingEmail}
           >
             {isResendingEmail ? (
               <>
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2" />
-                Envoi en cours...
+                {copy('Envoi en cours...','Sending…')}
               </>
             ) : (
               <>
                 <Mail className="h-4 w-4 mr-2" />
-                Renvoyer l'email de confirmation
+                {copy("Renvoyer l'email de confirmation",'Resend confirmation email')}
               </>
             )}
           </Button>
@@ -563,7 +562,7 @@ export const SecureAuthForm = ({ mode, userType, onSuccess }: SecureAuthFormProp
         {/* Avertissement sécurité */}
         <div className="text-xs text-muted-foreground text-center flex items-center justify-center gap-2 mt-4">
           <Shield className="h-4 w-4 text-primary" />
-          <span>Protection anti-brute-force activée (5 tentatives/min)</span>
+          <span>{copy("Ne partagez jamais votre mot de passe.","Never share your password.")}</span>
         </div>
       </form>
     </Form>

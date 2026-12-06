@@ -1,3 +1,4 @@
+import AccountPageShell,{accountCardClass,accountButtonClass,accountFieldClass,useAccountCopy} from "@/components/auth/AccountPageShell";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +13,7 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const navigate = useNavigate();
+  const copy=useAccountCopy();
   const { toast } = useToast();
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -29,7 +31,7 @@ const ResetPassword = () => {
       }
 
       const redirectUrl = `${window.location.origin}/update-password`;
-      
+
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: redirectUrl,
       });
@@ -54,65 +56,65 @@ const ResetPassword = () => {
 
   if (sent) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-        <Card className="w-full max-w-md text-center">
+      <AccountPageShell>
+        <Card className={accountCardClass+" w-full text-center"}>
           <CardHeader className="space-y-4">
             <div className="flex justify-center">
               <Mail className="w-16 h-16 text-blue-500" />
             </div>
             <CardTitle className="text-2xl font-bold">
-              Email envoyé !
+              {copy('Email envoyé !','Email sent!')}
             </CardTitle>
             <CardDescription className="text-base">
-              Nous avons envoyé un lien de réinitialisation à <strong>{email}</strong>
+              {copy("Vérifiez votre boîte de réception pour l’adresse","Check the inbox for")} <strong>{email}</strong>
             </CardDescription>
           </CardHeader>
-          
+
           <CardContent className="space-y-4">
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
               <p className="text-sm text-blue-700">
-                📧 Vérifiez votre boîte de réception et cliquez sur le lien pour créer un nouveau mot de passe.
+                {copy("Vérifiez votre boîte de réception et suivez le lien pour créer un nouveau mot de passe.","Check your inbox and follow the link to choose a new password.")}
                 <br />
                 <br />
-                ⏱️ Le lien expire dans 24h.
+                {copy("Le lien est temporaire.","The link is temporary.")}
               </p>
             </div>
-            
+
             <div className="space-y-2">
-              <Button 
+              <Button
                 onClick={() => navigate('/auth')}
-                className="w-full"
+                className={accountButtonClass}
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Retour à la connexion
+                {copy('Retour à la connexion','Back to sign in')}
               </Button>
-              
-              <Button 
+
+              <Button
                 variant="outline"
                 onClick={() => {
                   setSent(false);
                   setEmail('');
                 }}
-                className="w-full"
+                className={accountButtonClass}
               >
-                Renvoyer un email
+                {copy('Renvoyer un email','Request another email')}
               </Button>
             </div>
           </CardContent>
         </Card>
-      </div>
+      </AccountPageShell>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <Card className="w-full max-w-md">
+    <AccountPageShell>
+      <Card className={accountCardClass+" w-full"}>
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">
-            Mot de passe oublié ?
+            {copy('Mot de passe oublié ?','Forgot your password?')}
           </CardTitle>
           <CardDescription className="text-center">
-            Entrez votre email pour recevoir un lien de réinitialisation
+            {copy('Entrez votre email pour recevoir un lien de réinitialisation','Enter your email to request a reset link')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -122,35 +124,37 @@ const ResetPassword = () => {
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="email"
-                  placeholder="Votre email"
+                  autoComplete="email"
+                  aria-label={copy("Adresse email","Email address")}
+                  placeholder={copy("Votre email","Your email")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
+                  className={accountFieldClass+" pl-10"}
                   required
                 />
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Envoi en cours..." : "Réinitialiser mon mot de passe"}
+            <Button type="submit" className={accountButtonClass} disabled={loading}>
+              {loading ? copy('Envoi…','Sending…') : copy('Demander un lien','Request a reset link')}
             </Button>
 
             <div className="text-center">
-              <Button 
-                type="button" 
-                variant="link" 
+              <Button
+                type="button"
+                variant="link"
                 className="text-sm text-muted-foreground"
                 onClick={() => navigate('/auth')}
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
-                Retour à la connexion
+                {copy('Retour à la connexion','Back to sign in')}
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
-  );
+      </AccountPageShell>
+    );
 };
 
 export default ResetPassword;

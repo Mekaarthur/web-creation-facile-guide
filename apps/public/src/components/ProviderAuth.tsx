@@ -1,3 +1,4 @@
+import AccountPageShell,{accountCardClass,accountButtonClass,accountFieldClass,useAccountCopy} from "@/components/auth/AccountPageShell";
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,13 +12,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { authSchema, providerSignupSchema, type AuthForm, type ProviderSignupForm } from '@/lib/validations';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Progress } from '@/components/ui/progress';
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Lock, 
-  User, 
-  Briefcase, 
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  User,
+  Briefcase,
   CheckCircle,
   X,
   Phone,
@@ -35,6 +36,7 @@ const ProviderAuth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const copy=useAccountCopy();
   const { toast } = useToast();
 
   const loginForm = useForm<AuthForm>({
@@ -136,7 +138,7 @@ const ProviderAuth = () => {
       }
 
       const redirectUrl = `${window.location.origin}/auth/complete`;
-      
+
       const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
@@ -181,7 +183,7 @@ const ProviderAuth = () => {
       if (authData.user && !authData.user.email_confirmed_at) {
         try {
           const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
-            body: { 
+            body: {
               userEmail: data.email,
               userId: authData.user.id,
               confirmationToken: authData.session?.access_token
@@ -207,9 +209,9 @@ const ProviderAuth = () => {
           description: error.message,
           variant: "destructive",
           action: (
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setStep('login')}
             >
               💡 Se connecter
@@ -244,10 +246,10 @@ const ProviderAuth = () => {
 
   const renderPasswordStrength = (password: string) => {
     if (!password) return null;
-    
+
     const { strength, checks } = getPasswordStrength(password);
     const percentage = (strength / 5) * 100;
-    
+
     const getColor = () => {
       if (percentage < 40) return 'bg-red-500';
       if (percentage < 80) return 'bg-yellow-500';
@@ -255,9 +257,9 @@ const ProviderAuth = () => {
     };
 
     const getLabel = () => {
-      if (percentage < 40) return 'Faible';
-      if (percentage < 80) return 'Moyen';
-      return 'Fort';
+      if (percentage < 40) return copy('Faible','Weak');
+      if (percentage < 80) return copy('Moyen','Medium');
+      return copy('Fort','Strong');
     };
 
     return (
@@ -265,122 +267,49 @@ const ProviderAuth = () => {
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <Progress value={percentage} className="h-1" />
-            <div className={`h-1 ${getColor()} rounded-full transition-all duration-300`} 
+            <div className={`h-1 ${getColor()} rounded-full transition-all duration-300`}
                  style={{ width: `${percentage}%` }} />
           </div>
           <span className="text-xs font-medium">{getLabel()}</span>
         </div>
-        
+
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className={`flex items-center gap-1 ${checks.length ? 'text-green-600' : 'text-red-500'}`}>
             {checks.length ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            8+ caractères
+            {copy('8+ caractères','8+ characters')}
           </div>
           <div className={`flex items-center gap-1 ${checks.uppercase ? 'text-green-600' : 'text-red-500'}`}>
             {checks.uppercase ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            Majuscule
+            {copy('Majuscule','Uppercase')}
           </div>
           <div className={`flex items-center gap-1 ${checks.lowercase ? 'text-green-600' : 'text-red-500'}`}>
             {checks.lowercase ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            Minuscule
+            {copy('Minuscule','Lowercase')}
           </div>
           <div className={`flex items-center gap-1 ${checks.number ? 'text-green-600' : 'text-red-500'}`}>
             {checks.number ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            Chiffre
+            {copy('Chiffre','Number')}
           </div>
           <div className={`flex items-center gap-1 ${checks.special ? 'text-green-600' : 'text-red-500'}`}>
             {checks.special ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            Spécial (!@#...)
+            {copy('Spécial (!@#...)','Special character')}
           </div>
         </div>
       </div>
     );
   };
 
-  const benefits = [
-    { icon: Euro, title: "Revenus attractifs", description: "Tarifs compétitifs et paiements garantis" },
-    { icon: Calendar, title: "Flexibilité totale", description: "Gérez votre emploi du temps librement" },
-    { icon: Shield, title: "Protection assurée", description: "Assurance RC Pro incluse" },
-    { icon: Clock, title: "Support 7j/7", description: "Une équipe dédiée à votre réussite" },
-  ];
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-secondary/10">
-      {/* Header/Navbar */}
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="h-4 w-4" />
-            <span className="text-sm">Retour à l'accueil</span>
-          </Link>
-          <Link to="/" className="flex items-center gap-2">
-            <img 
-              src="/images/bikawo-logo.png" 
-              alt="Bikawo" 
-              className="h-8 w-auto"
-            />
-          </Link>
-          <div className="w-24" /> {/* Spacer for centering */}
-        </div>
-      </header>
-
-      <div className="container mx-auto px-4 py-8 lg:py-12">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start max-w-6xl mx-auto">
-          {/* Left side - Benefits */}
-          <div className="space-y-8 lg:sticky lg:top-24">
-            <div className="space-y-4">
-              <h1 className="text-3xl lg:text-4xl font-bold tracking-tight">
-                Rejoignez la communauté <span className="text-primary">Bikawo</span>
-              </h1>
-              <p className="text-lg text-muted-foreground">
-                Devenez prestataire et développez votre activité en toute sérénité.
-              </p>
-            </div>
-
-            {/* Benefits grid */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              {benefits.map((benefit, index) => (
-                <div 
-                  key={index}
-                  className="p-4 rounded-xl bg-card border shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <benefit.icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-sm">{benefit.title}</h3>
-                      <p className="text-xs text-muted-foreground mt-1">{benefit.description}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Social proof */}
-            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-              <div className="flex items-center gap-4">
-                <div className="flex -space-x-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div 
-                      key={i}
-                      className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 border-2 border-background flex items-center justify-center text-xs font-medium text-primary-foreground"
-                    >
-                      {['M', 'S', 'A', 'L'][i-1]}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-sm font-medium">+150 prestataires actifs</p>
-                  <p className="text-xs text-muted-foreground">en Île-de-France</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
+  return <AccountPageShell wide>
+    <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+      <aside className="space-y-5">
+        <p className="text-sm font-semibold text-primary">{copy("Espace intervenant","Provider account")}</p>
+        <h1 className="text-4xl font-bold tracking-tight">{copy("Organisez votre activité avec Bikawô.","Organise your work with Bikawô.")}</h1>
+        <p className="text-muted-foreground leading-relaxed">{copy("Retrouvez les missions, le planning et les informations de votre profil professionnel.","Find your missions, schedule and professional profile information.")}</p>
+        <Link to="/nous-recrutons" className="inline-block text-primary font-semibold hover:underline">{copy("Découvrir les étapes de candidature","See application steps")}</Link>
+      </aside>
           {/* Right side - Auth Form */}
           <div>
-            <Card className="shadow-lg border-0 bg-card/95 backdrop-blur">
+            <Card className={accountCardClass}>
               <CardHeader className="space-y-1 pb-4">
                 <div className="flex items-center justify-center mb-2">
                   <div className="p-3 rounded-full bg-primary/10">
@@ -388,10 +317,10 @@ const ProviderAuth = () => {
                   </div>
                 </div>
                 <CardTitle className="text-xl font-bold text-center">
-                  {step === 'login' ? 'Connexion Prestataire' : 'Créer mon compte'}
+                  {step === 'login' ? copy('Connexion intervenant','Provider sign in') : copy('Créer mon compte','Create my account')}
                 </CardTitle>
                 <CardDescription className="text-center">
-                  {step === 'login' ? 'Accédez à votre espace prestataire' : 'Rejoignez notre équipe de prestataires'}
+                  {step === 'login' ? copy('Accédez à votre espace professionnel','Access your professional account') : copy('Créez votre accès professionnel','Create your professional account')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -410,7 +339,8 @@ const ProviderAuth = () => {
                             <FormControl>
                               <Input
                                 type="email"
-                                placeholder="votre@email.com"
+                                autoComplete="email"
+                                placeholder={copy('votre@email.com','you@example.com')}
                                 {...field}
                               />
                             </FormControl>
@@ -426,19 +356,21 @@ const ProviderAuth = () => {
                           <FormItem>
                             <FormLabel className="flex items-center gap-2">
                               <Lock className="h-4 w-4" />
-                              Mot de passe
+                              {copy('Mot de passe','Password')}
                             </FormLabel>
                             <FormControl>
                               <div className="relative">
                                 <Input
                                   type={showPassword ? "text" : "password"}
-                                  placeholder="Votre mot de passe"
-                                  className="pr-10"
+                                  autoComplete="current-password"
+                                  placeholder={copy('Votre mot de passe','Your password')}
+                                  className={accountFieldClass+" pr-10"}
                                   {...field}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => setShowPassword(!showPassword)}
+                                  aria-label={showPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
                                 >
                                   {showPassword ? (
@@ -454,28 +386,28 @@ const ProviderAuth = () => {
                         )}
                       />
 
-                      <Button 
-                        type="submit" 
-                        className="w-full" 
+                      <Button
+                        type="submit"
+                        className={accountButtonClass}
                         disabled={loading}
                       >
-                        {loading ? "Connexion..." : "Se connecter"}
+                        {loading ? copy('Connexion…','Signing in…') : copy('Se connecter','Sign in')}
                       </Button>
 
                       <div className="text-center space-y-2">
-                        <Button 
-                          type="button" 
-                          variant="link" 
+                        <Button
+                          type="button"
+                          variant="link"
                           className="text-sm text-muted-foreground"
                           onClick={() => navigate('/reset-password')}
                         >
-                          Mot de passe oublié ?
+                          {copy('Mot de passe oublié ?','Forgot your password?')}
                         </Button>
                         <div className="text-sm text-muted-foreground">
                           Pas encore de compte ?{" "}
-                          <Button 
-                            type="button" 
-                            variant="link" 
+                          <Button
+                            type="button"
+                            variant="link"
                             className="text-primary p-0 h-auto font-semibold"
                             onClick={() => setStep('signup')}
                           >
@@ -495,7 +427,7 @@ const ProviderAuth = () => {
                           <FormItem>
                             <FormLabel className="flex items-center gap-2">
                               <User className="h-4 w-4" />
-                              Nom complet
+                              {copy('Nom complet','Full name')}
                             </FormLabel>
                             <FormControl>
                               <Input
@@ -504,7 +436,7 @@ const ProviderAuth = () => {
                                 inputMode="text"
                                 autoFocus
                                 enterKeyHint="next"
-                                placeholder="Votre nom complet"
+                                placeholder={copy('Votre nom complet','Your full name')}
                                 maxLength={50}
                                 value={field.value ?? ''}
                                 onChange={(e) => {
@@ -536,7 +468,7 @@ const ProviderAuth = () => {
                             <FormControl>
                               <Input
                                 type="email"
-                                placeholder="votre@email.com"
+                                placeholder={copy('votre@email.com','you@example.com')}
                                 autoComplete="email"
                                 value={field.value ?? ''}
                                 onChange={(e) => {
@@ -561,10 +493,10 @@ const ProviderAuth = () => {
                           <FormItem>
                             <FormLabel className="flex items-center gap-2">
                               <Phone className="h-4 w-4" />
-                              Téléphone
+                              {copy('Téléphone','Phone')}
                             </FormLabel>
                             <FormControl>
-                              <Input type="tel" autoComplete="tel" inputMode="tel" placeholder="Votre numéro de téléphone" {...field} />
+                              <Input type="tel" autoComplete="tel" inputMode="tel" placeholder={copy('Votre numéro de téléphone','Your phone number')} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -578,19 +510,21 @@ const ProviderAuth = () => {
                           <FormItem>
                             <FormLabel className="flex items-center gap-2">
                               <Lock className="h-4 w-4" />
-                              Mot de passe
+                              {copy('Mot de passe','Password')}
                             </FormLabel>
                             <FormControl>
                               <div className="relative">
                                 <Input
                                   type={showPassword ? "text" : "password"}
-                                  placeholder="Créer un mot de passe sécurisé"
-                                  className="pr-10"
+                                  autoComplete="new-password"
+                                  placeholder={copy('Créer un mot de passe sécurisé','Create a password')}
+                                  className={accountFieldClass+" pr-10"}
                                   {...field}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => setShowPassword(!showPassword)}
+                                  aria-label={showPassword?copy("Masquer le mot de passe","Hide password"):copy("Afficher le mot de passe","Show password")}
                                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
                                 >
                                   {showPassword ? (
@@ -607,24 +541,24 @@ const ProviderAuth = () => {
                         )}
                       />
 
-                      <Button 
-                        type="submit" 
-                        className="w-full" 
+                      <Button
+                        type="submit"
+                        className={accountButtonClass}
                         disabled={loading}
                       >
-                        {loading ? "Inscription..." : "Créer mon compte prestataire"}
+                        {loading ? copy('Inscription…','Creating account…') : copy('Créer mon compte prestataire','Create my provider account')}
                       </Button>
 
                       <div className="text-center">
                         <div className="text-sm text-muted-foreground">
                           Déjà un compte ?{" "}
-                          <Button 
-                            type="button" 
-                            variant="link" 
+                          <Button
+                            type="button"
+                            variant="link"
                             className="text-primary p-0 h-auto font-semibold"
                             onClick={() => setStep('login')}
                           >
-                            Se connecter
+                            {copy('Se connecter','Sign in')}
                           </Button>
                         </div>
                       </div>
@@ -633,7 +567,7 @@ const ProviderAuth = () => {
                         En créant un compte, vous acceptez nos{" "}
                         <Link to="/cgv" className="text-primary hover:underline">CGV</Link>
                         {" "}et notre{" "}
-                        <Link to="/politique-confidentialite" className="text-primary hover:underline">politique de confidentialité</Link>
+                        <Link to="/politique-confidentialite" className="text-primary hover:underline">{copy('politique de confidentialité','privacy policy')}</Link>
                       </p>
                     </form>
                   </Form>
@@ -642,9 +576,7 @@ const ProviderAuth = () => {
             </Card>
           </div>
         </div>
-      </div>
-    </div>
-  );
+    </AccountPageShell>;
 };
 
 export default ProviderAuth;
