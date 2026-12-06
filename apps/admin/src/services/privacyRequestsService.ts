@@ -120,3 +120,20 @@ export async function getRetentionOverview():Promise<RetentionOverview>{
  if(!data||data.automatic_purge_enabled!==false||!Array.isArray(data.rules))throw new Error("Invalid retention overview");
  return data;
 }
+
+export interface ProcessingEntry {
+ code:string;kind:"controller"|"activity"|"supplier";title:string;details:Record<string,string>;
+ review_status:"draft"|"reviewed";revision:number;updated_at:string;
+}
+export async function listProcessingRegister():Promise<ProcessingEntry[]>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_processing_register");
+ if(error)throw error;
+ if(!Array.isArray(data))throw new Error("Invalid register");
+ return data;
+}
+export async function saveProcessingEntry(entry:ProcessingEntry):Promise<ProcessingEntry>{
+ const {data,error}=await (supabase as any).rpc("bikawo_admin_update_processing_register",{
+ p_code:entry.code,p_revision:entry.revision,p_details:entry.details,p_status:entry.review_status});
+ if(error)throw error;
+ return data;
+}
