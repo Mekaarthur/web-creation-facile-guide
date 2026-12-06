@@ -3,6 +3,7 @@ import PrivacyDelivery from '@/components/admin/PrivacyDelivery';
 import ErasureDiagnostic from '@/components/admin/ErasureDiagnostic';
 import ErasureReview from '@/components/admin/ErasureReview';
 import RightsEvidence from '@/components/admin/RightsEvidence';
+import RetentionOverview from '@/components/admin/RetentionOverview';
 import { listPrivacyRequests, updatePrivacyStatus, preparePrivacyExport, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
@@ -117,6 +118,7 @@ const RgpdDeletions = () => {
         </CardContent>
       </Card>
       <RightsEvidence/>
+      <RetentionOverview/>
       {/* Compteur */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
