@@ -1,11 +1,8 @@
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
-import { ShieldCheck, Trash2, Clock, User, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, Clock, User, AlertTriangle } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -21,8 +18,7 @@ interface DeletionRequest {
 
 async function fetchDeletionRequests(): Promise<DeletionRequest[]> {
   const { data, error } = await supabase
-    .from('pending_deletions' as any)
-    .select('*');
+    .rpc('bikawo_admin_pending_deletions' as any);
   if (error) throw error;
   return (data as unknown as DeletionRequest[]) || [];
 }
@@ -30,27 +26,11 @@ async function fetchDeletionRequests(): Promise<DeletionRequest[]> {
 const REQUESTS_KEY = ['rgpd-deletion-requests'] as const;
 
 const RgpdDeletions = () => {
-  const { toast } = useToast();
-  const qc = useQueryClient();
-  const [processing, setProcessing] = useState<string | null>(null);
 
-  const { data: requests = [], isLoading: loading } = useQuery<DeletionRequest[]>({
+  const { data: requests = [], isLoading: loading, isError } = useQuery<DeletionRequest[]>({
     queryKey: REQUESTS_KEY,
     queryFn: fetchDeletionRequests,
   });
-
-  const executeErasure = async (userId: string, userName: string) => {
-    if (!confirm(`Confirmer l'effacement définitif des données de ${userName} ?`)) return;
-    setProcessing(userId);
-    const { error } = await supabase.rpc('anonymize_and_delete_user' as any, { p_user_id: userId });
-    if (error) {
-      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
-    } else {
-      toast({ title: 'Compte anonymisé', description: `Les données de ${userName} ont été effacées.` });
-      qc.invalidateQueries({ queryKey: REQUESTS_KEY });
-    }
-    setProcessing(null);
-  };
 
   const daysUntilDeletion = (scheduledAt: string) =>
     differenceInDays(new Date(scheduledAt), new Date());
@@ -78,7 +58,7 @@ const RgpdDeletions = () => {
           <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-orange-800 space-y-1">
             <p className="font-medium">Obligation légale</p>
-            <p>Chaque demande doit être traitée dans un délai maximum de <strong>30 jours</strong> à compter de la date de demande (RGPD Art. 12). Exécutez l'effacement dès que la date planifiée est atteinte.</p>
+            <p>Réponse en principe sous un mois, avec prolongation motivée si applicable. Examinez les obligations de conservation et les réservations en cours. L’effacement automatique est suspendu.</p>
           </div>
         </CardContent>
       </Card>
@@ -104,7 +84,7 @@ const RgpdDeletions = () => {
             <div className="text-3xl font-bold text-orange-600">
               {requests.filter(r => daysUntilDeletion(r.scheduled_at) <= 0).length}
             </div>
-            <div className="text-sm text-muted-foreground">À exécuter maintenant</div>
+            <div className="text-sm text-muted-foreground">Échéance atteinte</div>
           </CardContent>
         </Card>
       </div>
@@ -122,7 +102,7 @@ const RgpdDeletions = () => {
             <div className="flex justify-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             </div>
-          ) : requests.length === 0 ? (
+          ) : isError ? (<p role="alert" className="text-destructive">Impossible de charger les demandes. Vérifiez votre autorisation.</p>) : requests.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <ShieldCheck className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p>Aucune demande de suppression en attente</p>
@@ -147,27 +127,18 @@ const RgpdDeletions = () => {
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{name}</span>
                           <Badge variant={urgencyColor(days) as any}>
-                            {isOverdue ? '⚠ À exécuter' : `J-${days}`}
+                            {isOverdue ? '⚠ Échéance atteinte' : `J-${days}`}
                           </Badge>
                         </div>
                         <div className="text-xs text-muted-foreground space-y-0.5">
                           <div>Demandé le {format(new Date(req.requested_at), 'dd MMM yyyy à HH:mm', { locale: fr })}</div>
-                          <div>Planifié le {format(new Date(req.scheduled_at), 'dd MMM yyyy', { locale: fr })}</div>
+                          <div>Échéance indicative le {format(new Date(req.scheduled_at), 'dd MMM yyyy', { locale: fr })}</div>
                           {req.reason && <div className="italic">"{req.reason}"</div>}
                         </div>
                       </div>
                     </div>
 
-                    <Button
-                      variant={isOverdue ? 'destructive' : 'outline'}
-                      size="sm"
-                      disabled={processing === req.user_id}
-                      onClick={() => executeErasure(req.user_id, name)}
-                      className="flex items-center gap-2"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      {processing === req.user_id ? 'Effacement...' : 'Effacer'}
-                    </Button>
+                    <Badge variant="outline">Examen manuel</Badge>
                   </div>
                 );
               })}

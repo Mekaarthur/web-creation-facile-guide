@@ -25,7 +25,7 @@ export const DeleteAccountSection = () => {
       setShowConfirm(false);
       toast({
         title: 'Demande enregistrée',
-        description: 'Votre compte sera supprimé dans 30 jours. Vous pouvez annuler à tout moment.',
+        description: 'Notre équipe examinera votre demande. Vous pouvez l’annuler tant qu’elle est en attente.',
       });
     } else {
       toast({ title: 'Erreur', description: result.error, variant: 'destructive' });
@@ -56,13 +56,13 @@ export const DeleteAccountSection = () => {
             <div className="flex items-start gap-3 p-4 bg-orange-50 border border-orange-200 rounded-lg">
               <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5 flex-shrink-0" />
               <div className="space-y-1">
-                <p className="font-medium text-orange-800">Suppression programmée</p>
+                <p className="font-medium text-orange-800">Demande d’effacement en cours</p>
                 <p className="text-sm text-orange-700">
-                  Votre compte sera définitivement supprimé le{' '}
+                  Échéance indicative de réponse :{' '}
                   <strong>{format(pendingRequest.scheduledAt, 'dd MMMM yyyy', { locale: fr })}</strong>.
                 </p>
                 <p className="text-sm text-orange-600">
-                  Vous pouvez annuler cette demande avant cette date.
+                  Vous pouvez annuler cette demande tant qu’elle est en attente.
                 </p>
               </div>
             </div>
@@ -81,10 +81,9 @@ export const DeleteAccountSection = () => {
             <div className="flex items-start gap-3 p-4 bg-destructive/5 border border-destructive/20 rounded-lg">
               <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
               <div className="space-y-1 text-sm">
-                <p className="font-medium text-destructive">Cette action est irréversible</p>
+                <p className="font-medium text-destructive">Demande examinée par notre équipe</p>
                 <p className="text-muted-foreground">
-                  Vos données personnelles seront anonymisées et votre compte sera supprimé 30 jours après la demande.
-                  Vos réservations passées seront conservées de façon anonyme pour des raisons comptables et légales.
+                  Votre demande sera examinée selon les obligations applicables. Les justificatifs comptables et les données nécessaires aux obligations légales peuvent être conservés. Aucun effacement automatique n’est déclenché.
                 </p>
               </div>
             </div>
@@ -97,6 +96,7 @@ export const DeleteAccountSection = () => {
                 value={reason}
                 onChange={e => setReason(e.target.value)}
                 rows={3}
+                maxLength={1000}
                 className="resize-none"
               />
             </div>
@@ -107,7 +107,7 @@ export const DeleteAccountSection = () => {
                 disabled={loading}
                 className="flex-1"
               >
-                {loading ? 'Envoi...' : 'Confirmer la suppression'}
+                {loading ? 'Envoi...' : 'Envoyer ma demande'}
               </Button>
               <Button
                 variant="outline"
@@ -124,7 +124,7 @@ export const DeleteAccountSection = () => {
               <ShieldCheck className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
               <p className="text-sm text-muted-foreground">
                 Conformément au <strong>RGPD Article 17</strong>, vous avez le droit de demander la suppression
-                de vos données personnelles. Un délai de 30 jours vous permet de changer d'avis.
+                de vos données personnelles. Notre équipe répond en principe sous un mois. Vous pouvez également écrire à contact@bikawo.com.
               </p>
             </div>
             <Button
