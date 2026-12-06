@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { listPrivacyRequests, updatePrivacyStatus, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
+import { listPrivacyRequests, updatePrivacyStatus, preparePrivacyExport, PRIVACY_PAGE_SIZE, fetchDeletionRequests, type DeletionRequest } from '@/services/privacyRequestsService';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,6 +35,21 @@ const RgpdDeletions = () => {
       setFeedback("Statut enregistré.");
       await privacy.refetch();
     } catch {setFeedback("Modification impossible. Actualisez la liste et réessayez.");}
+    finally {setBusy(false);}
+  };
+  const downloadDraft=async(id:string)=>{
+    if(busy)return;
+    if(!window.confirm("Générer un brouillon confidentiel ? Utilisez un poste autorisé, vérifiez l’identité du demandeur et contrôlez toutes les données avant transmission. Ce fichier est incomplet et ne doit pas être envoyé tel quel."))return;
+    setBusy(true);setFeedback("");
+    try {
+      const draft=await preparePrivacyExport(id);
+      const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}));
+      const link=document.createElement("a");
+      link.href=url;link.download=`bikawo-brouillon-rgpd-${id}.json`;
+      document.body.appendChild(link);
+      try {link.click();} finally {link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      setFeedback("Brouillon généré. Complétez et vérifiez le dossier ; aucun fichier n’a été transmis.");
+    } catch {setFeedback("Brouillon indisponible. Vérifiez le statut et vos autorisations, ou préparez le dossier manuellement.");}
     finally {setBusy(false);}
   };
   const statusLabels:Record<string,string>={pending:"En attente",processing:"En cours",completed:"Traitée",refused:"Refusée"};
@@ -84,6 +99,7 @@ const RgpdDeletions = () => {
           {privacy.isError ? <p role="alert">Impossible de charger les demandes.</p> : privacy.isLoading ? <p>Chargement…</p> : !privacy.data?.rows.length ? <p>Aucune demande enregistrée.</p> : privacy.data.rows.map(r=><div key={r.id} className="border rounded-lg p-3 text-sm space-y-1"><strong>{({access:"Accès / copie",rectification:"Rectification",portability:"Portabilité",objection:"Opposition",restriction:"Limitation",withdrawal:"Retrait du consentement"} as Record<string,string>)[r.request_type]||r.request_type}</strong> · {statusLabels[r.status]||r.status}<p>Compte : {r.user_id}</p><p>Échéance : {new Date(r.due_at).toLocaleDateString("fr-FR")}</p>{r.details&&<p className="whitespace-pre-wrap break-words">{r.details}</p>}
             <div className="flex flex-wrap gap-2">
               {r.status==="pending"&&<Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"processing")}>Prendre en charge</Button>}
+              {r.status==="processing"&&["access","portability"].includes(r.request_type)&&<Button disabled={busy} variant="outline" size="sm" onClick={()=>void downloadDraft(r.id)}>Générer un brouillon JSON</Button>}
               {r.status==="processing"&&<><Button disabled={busy} size="sm" onClick={()=>void changeStatus(r.id,r.status,"completed")}>Marquer traitée</Button><Button disabled={busy} variant="outline" size="sm" onClick={()=>void changeStatus(r.id,r.status,"refused")}>Marquer refusée</Button></>}
             </div></div>)}
           <div className="flex items-center gap-2">
@@ -91,7 +107,7 @@ const RgpdDeletions = () => {
             <span>Page {page+1} · {privacy.data?.total??0} demande(s)</span>
             <Button variant="outline" disabled={busy||!privacy.data||(page+1)*PRIVACY_PAGE_SIZE>=privacy.data.total} onClick={()=>setPage(p=>p+1)}>Suivant</Button>
           </div>
-          <p className="text-xs text-muted-foreground">Examen et réponse manuels ; aucune exportation automatique.</p>
+          <p className="text-xs text-muted-foreground">Examen et réponse manuels ; le brouillon JSON est incomplet et confidentiel, à compléter et contrôler avant toute transmission. Aucune exportation automatique.</p>
         </CardContent>
       </Card>
       {/* Compteur */}
