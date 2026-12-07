@@ -32,6 +32,7 @@ import { DashboardLoadingSkeleton } from '@/components/ui/loading-skeleton';
 import type { BookingStatus } from '@/services/bookingService';
 
 // Tab components
+import ProviderAgendaHub from '@/components/provider/ProviderAgendaHub';
 import ProviderMissionsHub from '@/components/provider/ProviderMissionsHub';
 import ProviderDailyOverview from '@/components/provider/ProviderDailyOverview';
 import ProviderDashboardTab from '@/components/provider/ProviderDashboardTab';
@@ -292,13 +293,11 @@ const EnhancedProviderDashboard = () => {
             {activeTab==='missions' && <ProviderMissionsHub packagesEnabled={packagesEnabled} missionsUnavailable={missionsError||!missions} onNavigate={setActiveTab}
               packages={<FamilyPackageOffers/>}
               individual={<ProviderMissionManager missions={missions ?? []} onUpdateStatus={updateMissionStatus} loading={missionsLoading || updateStatusMutation.isPending}/>}/>}
-            {activeTab==='agenda' && <>
-              <h2 className="text-xl font-semibold">{copy("Mon agenda","My schedule")}</h2>
-              <ProviderAppointments/>
-              {packagesEnabled && <FamilyPackageOffers mode="calendar"/>}
-              {providerId && <ProviderWeeklyAvailability providerId={providerId}/>}
-              <details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Disponibilités et absences à l’unité","Individual service availability and absences")}</summary><div className="mt-3"><ProviderAvailabilityManager/></div></details>
-            </>}
+            {activeTab==='agenda' && <ProviderAgendaHub packagesEnabled={packagesEnabled} onNavigate={setActiveTab}
+              individual={<ProviderAppointments/>}
+              packages={<FamilyPackageOffers mode="calendar"/>}
+              weekly={providerId?<ProviderWeeklyAvailability providerId={providerId}/>:null}
+              availability={<ProviderAvailabilityManager/>}/>}
             {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Services à l’unité","Individual services")}</summary><div className="mt-3"><ProviderServices/></div></details></>}
             {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Zones à l’unité","Individual service areas")}</summary><div className="mt-3"><MyZones/></div></details></>}
             {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Parrainage et demandes favorites","Referrals and favourite requests")}</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
