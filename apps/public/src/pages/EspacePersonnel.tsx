@@ -7,7 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ClientOverview,ClientCalendar } from "@/components/client/ClientAgenda";
+import { ClientCalendar } from "@/components/client/ClientAgenda";
+import ClientDailyOverview from "@/components/client/ClientDailyOverview";
 import { ClientMessages } from "@/components/client/ClientMessages";
 import FamilyProgramList from "@/components/FamilyProgramList";
 import FamilyPackageAnnualStatements from "@/components/FamilyPackageAnnualStatements";
@@ -102,7 +103,7 @@ export default function EspacePersonnel() {
             </div>
           </header>
           <div className="min-w-0 space-y-5">
-            {section.key==="dashboard"&&<><ClientOverview clientId={user.id}/><PendingReviews/></>}
+            {section.key==="dashboard"&&<><ClientDailyOverview clientId={user.id}/><PendingReviews/></>}
             {section.key==="reservations"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id}/>}<section className="rounded-2xl border bg-card p-4 sm:p-5"><h2 className="mb-3 text-lg font-semibold">{copy("Prestations à l’unité","Individual services")}</h2><ClientPrestationsHistory/></section></>}
             {section.key==="calendrier"&&<ClientCalendar clientId={user.id}/>}
             {section.key==="messages"&&<ClientMessages clientId={user.id}/>}
