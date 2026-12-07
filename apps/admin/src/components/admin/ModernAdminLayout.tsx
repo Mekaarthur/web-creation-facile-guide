@@ -1,3 +1,4 @@
+import AdminPeopleWorkspace from "./AdminPeopleWorkspace";
 import AdminDecisionCockpit from "./AdminDecisionCockpit";
 import AdminWorkspaceNav from "./AdminWorkspaceNav";
 import { useState } from 'react';
@@ -317,6 +318,7 @@ export default function ModernAdminLayout() {
           <main data-clarity-mask="true" className="flex-1 min-w-0 p-3 sm:p-6 overflow-auto">
             <AdminWorkspaceNav />
             {showCockpit&&<AdminDecisionCockpit/>}
+            {hasRole("admin")&&<AdminPeopleWorkspace/>}
             <Outlet />
           </main>
         </div>
