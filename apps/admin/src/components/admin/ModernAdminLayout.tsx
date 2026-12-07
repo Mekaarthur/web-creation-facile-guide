@@ -1,3 +1,4 @@
+import AdminOperationsWorkspace from "./AdminOperationsWorkspace";
 import AdminPeopleWorkspace from "./AdminPeopleWorkspace";
 import AdminDecisionCockpit from "./AdminDecisionCockpit";
 import AdminWorkspaceNav from "./AdminWorkspaceNav";
@@ -319,6 +320,7 @@ export default function ModernAdminLayout() {
             <AdminWorkspaceNav />
             {showCockpit&&<AdminDecisionCockpit/>}
             {hasRole("admin")&&<AdminPeopleWorkspace/>}
+            {hasRole("admin")&&<AdminOperationsWorkspace/>}
             <Outlet />
           </main>
         </div>
