@@ -32,6 +32,7 @@ import { DashboardLoadingSkeleton } from '@/components/ui/loading-skeleton';
 import type { BookingStatus } from '@/services/bookingService';
 
 // Tab components
+import ProviderDailyOverview from '@/components/provider/ProviderDailyOverview';
 import ProviderDashboardTab from '@/components/provider/ProviderDashboardTab';
 import ProviderAppointments from '@/components/ProviderAppointments';
 import ProviderMissionManager from '@/components/ProviderMissionManager';
@@ -286,7 +287,7 @@ const EnhancedProviderDashboard = () => {
               <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{currentSection.label}</h2>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">{currentSection.description}</p>
             </header>
-            {activeTab==='accueil' && <ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
+            {activeTab==='accueil' && <ProviderDailyOverview missions={missions ?? []} opportunities={opportunities ?? []} missionsUnavailable={missionsError||!missions} opportunitiesUnavailable={oppsError||!opportunities} onNavigate={setActiveTab}><ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/></ProviderDailyOverview>}
             {activeTab==='missions' && <>
               {packagesEnabled && <FamilyPackageOffers/>}
               <h2 className="text-xl font-semibold">{copy("Missions à l’unité","Individual jobs")}</h2>
