@@ -15,22 +15,22 @@ const CartPage = () => {
     <div className="min-h-screen flex flex-col">
       <Helmet>
         <title>{copy("Panier | Bikawô","Cart | Bikawô")}</title>
-        <meta name="description" content="Votre panier de réservation Bikawo" />
+        <meta name="description" content={copy("Votre panier de réservation Bikawô","Your Bikawô booking cart")} />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
       <Navbar />
       
-      <main className="flex-1 pt-16 lg:pt-20 pb-12 min-h-screen bg-background">
-        <div className="container mx-auto px-4">
-          <div className="mb-6">
+      <main data-clarity-mask="true" className="flex-1 min-h-screen bg-[#FAF7F2] px-4 pb-12 pt-24 dark:bg-background sm:px-6 lg:pt-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-4">
             <Button
               variant="ghost"
-              onClick={() => navigate('/')}
-              className="hover-scale"
+              onClick={() => navigate('/services')}
+              className="min-h-11 rounded-xl text-primary hover:bg-primary/10"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              {copy("Continuer mes achats","Continue shopping")}
+              {copy("Revenir aux services","Back to services")}
             </Button>
           </div>
           <BikawoCart isOpen={true} />
