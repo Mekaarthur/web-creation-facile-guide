@@ -32,6 +32,7 @@ import { DashboardLoadingSkeleton } from '@/components/ui/loading-skeleton';
 import type { BookingStatus } from '@/services/bookingService';
 
 // Tab components
+import ProviderFinanceHub from '@/components/provider/ProviderFinanceHub';
 import ProviderAgendaHub from '@/components/provider/ProviderAgendaHub';
 import ProviderMissionsHub from '@/components/provider/ProviderMissionsHub';
 import ProviderDailyOverview from '@/components/provider/ProviderDailyOverview';
@@ -301,10 +302,9 @@ const EnhancedProviderDashboard = () => {
             {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Services à l’unité","Individual services")}</summary><div className="mt-3"><ProviderServices/></div></details></>}
             {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Zones à l’unité","Individual service areas")}</summary><div className="mt-3"><MyZones/></div></details></>}
             {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Parrainage et demandes favorites","Referrals and favourite requests")}</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
-            {activeTab==='activite' && <><h2 className="text-xl font-semibold">{copy("Rémunération et virements","Earnings and transfers")}</h2>
-              <p className="text-sm text-muted-foreground">{copy("La grille Bikawô fixe les rémunérations. Les estimations ne constituent pas des virements effectifs.","Bikawô sets the remuneration schedule. Estimates are not actual transfers.")}</p>
-              {providerId && <ProviderPaymentHistory providerId={providerId}/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Simuler mes revenus","Estimate my earnings")}</summary><div className="mt-3"><EarningsSimulator/></div></details><StripeConnectCard/>
-            </>}
+            {activeTab==='activite' && <ProviderFinanceHub onNavigate={setActiveTab}
+              history={providerId?<ProviderPaymentHistory providerId={providerId}/>:null}
+              simulator={<EarningsSimulator/>} stripe={<StripeConnectCard/>}/>}
             {activeTab==='documents' && <><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/></>}
             {activeTab==='profil' && <><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Avantages et reconnaissance","Benefits and recognition")}</summary><ProviderPerformanceRewards/></details></>}
           </main>
