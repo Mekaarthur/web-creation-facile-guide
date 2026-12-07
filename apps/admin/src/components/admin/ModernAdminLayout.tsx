@@ -1,3 +1,4 @@
+import AdminGovernanceWorkspace from "./AdminGovernanceWorkspace";
 import AdminRelationWorkspace from "./AdminRelationWorkspace";
 import AdminFinanceWorkspace from "./AdminFinanceWorkspace";
 import AdminOperationsWorkspace from "./AdminOperationsWorkspace";
@@ -325,6 +326,7 @@ export default function ModernAdminLayout() {
             {hasRole("admin")&&<AdminOperationsWorkspace/>}
             {hasRole("admin")&&<AdminFinanceWorkspace/>}
             {hasRole("admin")&&<AdminRelationWorkspace/>}
+            {hasRole("admin")&&<AdminGovernanceWorkspace/>}
             <Outlet />
           </main>
         </div>
