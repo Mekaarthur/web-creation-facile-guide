@@ -32,6 +32,7 @@ import { DashboardLoadingSkeleton } from '@/components/ui/loading-skeleton';
 import type { BookingStatus } from '@/services/bookingService';
 
 // Tab components
+import ProviderAccountHub from '@/components/provider/ProviderAccountHub';
 import ProviderFinanceHub from '@/components/provider/ProviderFinanceHub';
 import ProviderAgendaHub from '@/components/provider/ProviderAgendaHub';
 import ProviderMissionsHub from '@/components/provider/ProviderMissionsHub';
@@ -299,14 +300,14 @@ const EnhancedProviderDashboard = () => {
               packages={<FamilyPackageOffers mode="calendar"/>}
               weekly={providerId?<ProviderWeeklyAvailability providerId={providerId}/>:null}
               availability={<ProviderAvailabilityManager/>}/>}
-            {activeTab==='services' && <><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Services à l’unité","Individual services")}</summary><div className="mt-3"><ProviderServices/></div></details></>}
-            {activeTab==='zones' && <><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Zones à l’unité","Individual service areas")}</summary><div className="mt-3"><MyZones/></div></details></>}
-            {activeTab==='communaute' && <><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Parrainage et demandes favorites","Referrals and favourite requests")}</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></>}
+            {activeTab==='services' && <ProviderAccountHub view="services" onNavigate={setActiveTab}><><ProviderPackageSettings mode="skills"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Services à l’unité","Individual services")}</summary><div className="mt-3"><ProviderServices/></div></details></></ProviderAccountHub>}
+            {activeTab==='zones' && <ProviderAccountHub view="zones" onNavigate={setActiveTab}><><ProviderPackageSettings mode="zones"/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Zones à l’unité","Individual service areas")}</summary><div className="mt-3"><MyZones/></div></details></></ProviderAccountHub>}
+            {activeTab==='communaute' && <ProviderAccountHub view="communaute" onNavigate={setActiveTab}><><ProviderMessaging/>{packagesEnabled && <FamilyPackageOffers mode="messages"/>}<details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Parrainage et demandes favorites","Referrals and favourite requests")}</summary><div className="mt-3 space-y-3"><ProviderReferralProgram/><ProviderFavoriteRequests/></div></details></></ProviderAccountHub>}
             {activeTab==='activite' && <ProviderFinanceHub onNavigate={setActiveTab}
               history={providerId?<ProviderPaymentHistory providerId={providerId}/>:null}
               simulator={<EarningsSimulator/>} stripe={<StripeConnectCard/>}/>}
-            {activeTab==='documents' && <><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/></>}
-            {activeTab==='profil' && <><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Avantages et reconnaissance","Benefits and recognition")}</summary><ProviderPerformanceRewards/></details></>}
+            {activeTab==='documents' && <ProviderAccountHub view="documents" onNavigate={setActiveTab}><><ProviderSapStatus/><ProviderDocuments/><ProviderAttestationsTab/></></ProviderAccountHub>}
+            {activeTab==='profil' && <ProviderAccountHub view="profil" onNavigate={setActiveTab}><><ProviderProfileForm/><ProviderEvaluationsTab reviews={reviews ?? []}/><details className="rounded-xl border bg-card p-4"><summary className="font-semibold cursor-pointer">{copy("Avantages et reconnaissance","Benefits and recognition")}</summary><ProviderPerformanceRewards/></details></></ProviderAccountHub>}
           </main>
         </div>
       </div>
