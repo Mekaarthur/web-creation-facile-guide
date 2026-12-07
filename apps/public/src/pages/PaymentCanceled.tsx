@@ -3,30 +3,32 @@ import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { XCircle, ShoppingCart, Home } from "lucide-react";
+import { XCircle, ShoppingCart, Home, HelpCircle } from "lucide-react";
 
 const PaymentCanceled = () => {
   const { copy } = usePublicCopy();
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2] p-4 dark:bg-background">
       <Helmet>
-        <title>{copy('Paiement annulé | Bikawo','Payment cancelled | Bikawô')}</title>
+        <title>{copy('Paiement interrompu | Bikawô','Payment interrupted | Bikawô')}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <Card className="max-w-md w-full border-orange-200">
-        <CardContent className="pt-8 pb-8 text-center">
-          <XCircle className="w-20 h-20 mx-auto mb-4 text-orange-500" />
-          <h1 className="text-2xl font-bold mb-2">{copy('Paiement annulé','Payment cancelled')}</h1>
+      <Card className="w-full max-w-lg rounded-2xl border border-border shadow-sm">
+        <CardContent className="p-5 text-center sm:p-8">
+          <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary"><XCircle className="h-8 w-8" aria-hidden="true"/></div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">Bikawô · {copy("Réservation","Booking")}</p>
+          <h1 className="text-2xl font-bold mb-2">{copy('Parcours de paiement interrompu','Payment interrupted')}</h1>
           <p className="text-muted-foreground mb-6">
-            {copy("Vous avez annulé le paiement. Votre panier est toujours disponible si vous souhaitez finaliser votre réservation.","You cancelled payment. Your cart remains available if you wish to complete your booking.")}
+            {copy("Vous êtes revenu du parcours de paiement sans confirmation sur cette page. Vous pouvez consulter votre panier s’il est encore disponible.","You returned from the payment flow without confirmation on this page. You can review your cart if it is still available.")}
           </p>
 
+          <p className="mb-5 rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">{copy("Si un règlement apparaît sur votre compte, vérifiez son état auprès de Bikawô avant de recommencer.","If you see a payment on your account, check its status with Bikawô before trying again.")}</p>
           <div className="space-y-3">
             <Button 
               onClick={() => navigate("/panier")}
-              className="w-full"
+              className="w-full min-h-12 rounded-xl"
               size="lg"
             >
               <ShoppingCart className="w-4 h-4 mr-2" />
@@ -36,7 +38,7 @@ const PaymentCanceled = () => {
             <Button 
               onClick={() => navigate("/")}
               variant="outline"
-              className="w-full"
+              className="w-full min-h-12 rounded-xl"
               size="lg"
             >
               <Home className="w-4 h-4 mr-2" />
@@ -44,8 +46,8 @@ const PaymentCanceled = () => {
             </Button>
           </div>
 
-          <div className="mt-6 p-4 bg-muted/30 rounded-lg text-sm text-left">
-            <p className="font-medium mb-2">{copy("💡 Besoin d'aide ?",'Need help?')}</p>
+          <div className="mt-6 rounded-xl border border-border bg-[#FAF7F2] p-4 text-sm text-left dark:bg-muted/30">
+            <p className="font-medium mb-2">{copy("Besoin d’aide ?",'Need help?')}</p>
             <p className="text-muted-foreground">
               {copy("Si vous rencontrez des difficultés, contactez-nous au","If you need help, call")}{" "}
               <a href="tel:+33609085390" className="text-primary hover:underline">
@@ -56,6 +58,7 @@ const PaymentCanceled = () => {
                 support@bikawo.com
               </a>
             </p>
+            <Button variant="outline" onClick={()=>navigate("/contact")} className="mt-3 w-full min-h-11 rounded-xl"><HelpCircle className="mr-2 h-4 w-4" aria-hidden="true"/>{copy("Contacter Bikawô","Contact Bikawô")}</Button>
           </div>
         </CardContent>
       </Card>
