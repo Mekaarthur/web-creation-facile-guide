@@ -9,18 +9,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ClientFamilyCalendar from "@/components/client/ClientFamilyCalendar";
 import ClientDailyOverview from "@/components/client/ClientDailyOverview";
-import { ClientMessages } from "@/components/client/ClientMessages";
-import FamilyProgramList from "@/components/FamilyProgramList";
-import { familyProgramsEnabled } from "@/hooks/useClientFamilyPrograms";
+import ClientSupportHub from "@/components/client/ClientSupportHub";
 import ClientFinanceHub from "@/components/client/ClientFinanceHub";
 import ClientReservationsHub from "@/components/client/ClientReservationsHub";
-import { ClientCustomRequests } from "@/components/client/ClientCustomRequests";
 import { PendingReviews } from "@/components/client/PendingReviews";
-import ProfileUpdateForm from "@/components/ProfileUpdateForm";
-import { TwoFactorAuthSetup } from "@/components/auth/TwoFactorAuthSetup";
-import { DeleteAccountSection } from "@/components/DeleteAccountSection";
-import { RewardsSection } from "@/components/RewardsSection";
-import ReferralProgram from "@/components/ReferralProgram";
 import { AutoRatingPrompt } from "@/components/mobile/AutoRatingPrompt";
 
 const englishLabels={"Mon quotidien": "My everyday life", "Mes réservations": "My bookings", "Mon calendrier": "My calendar", "Messagerie": "Messages", "Mes demandes": "My requests", "Mes paiements": "My payments", "Mes attestations": "Tax statements", "Mon profil": "My profile", "Paiements et documents": "Payments and documents", "Réservations": "Bookings", "Paiements et factures": "Payments and invoices", "Attestations": "Tax statements"} as Record<string,string>;
@@ -102,10 +94,8 @@ export default function EspacePersonnel() {
             {section.key==="dashboard"&&<><ClientDailyOverview clientId={user.id}/><PendingReviews/></>}
             {section.key==="reservations"&&<ClientReservationsHub clientId={user.id}/>}
             {section.key==="calendrier"&&<ClientFamilyCalendar clientId={user.id}/>}
-            {section.key==="messages"&&<ClientMessages clientId={user.id}/>}
-            {section.key==="demandes"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id} view="requests"/>}<ClientCustomRequests/><Link to="/espace-personnel?tab=reservations&bookingView=individual" className="inline-block text-sm font-semibold text-primary underline">{copy("Pour modifier une prestation individuelle, ouvrez sa réservation.","To change an individual service, open its booking.")}</Link></>}
+            {(section.key==="messages"||section.key==="demandes"||section.key==="profil")&&<ClientSupportHub clientId={user.id} view={section.key} requested={requested}/>}
             {(section.key==="paiements"||section.key==="attestations")&&<ClientFinanceHub clientId={user.id} view={section.key} showEstimate={requested==="economies"}/>}
-            {section.key==="profil"&&<><ProfileUpdateForm/><details open={requested==="securite"} className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Sécurité du compte","Account security")}</summary><div className="mt-4"><TwoFactorAuthSetup/></div></details><details open={requested==="parrainage"} className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Parrainage et avantages","Referrals and benefits")}</summary><div className="mt-4 space-y-4"><RewardsSection userType="client"/><ReferralProgram/></div></details><DeleteAccountSection/></>}
           </div>
         </div>
       </div>}
