@@ -23,7 +23,7 @@ import {
   useInvalidateProviderDashboard,
 } from '@/hooks/queries/useProviderDashboardV2';
 import {
-  LayoutDashboard, Briefcase, User, CheckCircle, Phone, Settings, RefreshCw, MessageSquare, TrendingUp, Home,
+  LayoutDashboard, Briefcase, User, CheckCircle, Phone, Settings, RefreshCw, MessageSquare, TrendingUp, Home, CalendarDays, MapPin, FileText, HelpCircle, ArrowRight,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmergencyReportButton } from '@/components/provider/EmergencyReportButton';
@@ -53,7 +53,7 @@ import { EarningsSimulator } from '@/components/provider/EarningsSimulator';
 import { ProviderPaymentHistory } from '@/components/provider/ProviderPaymentHistory';
 
 const EnhancedProviderDashboard = () => {
-  const {copy,isEnglish,locale}=usePublicCopy();
+  const {copy}=usePublicCopy();
   const { t } = useTranslation();
   const { toast } = useToast();
 
@@ -82,7 +82,26 @@ const EnhancedProviderDashboard = () => {
   const [params,setParams] = useSearchParams();
   const requested=params.get('tab')||'accueil';
   const activeTab=['accueil','missions','agenda','services','zones','communaute','activite','profil','documents'].includes(requested)?requested:'accueil';
-  const navTab=activeTab==='zones'?'services':activeTab==='documents'?'profil':activeTab;
+  const navigation=[
+    {label:copy("Mon activité","My activity"),items:[
+      {id:"accueil",label:copy("Tableau de bord","Dashboard"),icon:LayoutDashboard,description:copy("Retrouvez les informations essentielles de votre activité.","Find the key information about your activity.")},
+      {id:"missions",label:copy("Mes missions","My jobs"),icon:Briefcase,description:copy("Consultez vos missions et les propositions disponibles.","View jobs and available offers.")},
+      {id:"agenda",label:copy("Mon agenda","My schedule"),icon:CalendarDays,description:copy("Organisez vos interventions et vos disponibilités.","Organise your visits and availability.")},
+    ]},
+    {label:copy("Mes services","My services"),items:[
+      {id:"services",label:copy("Mes compétences","My skills"),icon:Settings,description:copy("Gérez les prestations que vous proposez.","Manage the services you offer.")},
+      {id:"zones",label:copy("Mes zones","My service areas"),icon:MapPin,description:copy("Renseignez vos zones d’intervention.","Manage your service areas.")},
+    ]},
+    {label:copy("Suivi professionnel","Professional management"),items:[
+      {id:"communaute",label:copy("Messages","Messages"),icon:MessageSquare,description:copy("Consultez vos échanges et demandes.","View your conversations and requests.")},
+      {id:"activite",label:copy("Mes revenus","My earnings"),icon:TrendingUp,description:copy("Suivez vos rémunérations et virements.","Track earnings and transfers.")},
+    ]},
+    {label:copy("Mon entreprise","My business"),items:[
+      {id:"profil",label:copy("Profil et avis","Profile and reviews"),icon:User,description:copy("Gérez votre profil et retrouvez vos évaluations.","Manage your profile and view your reviews.")},
+      {id:"documents",label:copy("Documents et SAP","Documents and SAP"),icon:FileText,description:copy("Retrouvez vos documents et informations professionnelles.","Find your documents and professional information.")},
+    ]},
+  ];
+  const currentSection=navigation.flatMap(group=>group.items).find(item=>item.id===activeTab)!;
   const setActiveTab = (tab:string) => {const next=new URLSearchParams(params);next.set('tab',tab);setParams(next);};
   const packagesEnabled = import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED === 'true' || import.meta.env.VITE_FAMILY_PROGRAMS_PREPAID_ENABLED === 'true';
 
@@ -169,19 +188,19 @@ const EnhancedProviderDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-background">
+    <div data-clarity-mask="true" className="min-h-screen bg-[#FAF7F2] dark:bg-background">
       {/* Header */}
-      <div className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-10 shadow-sm">
+      <div className="border-b bg-card shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4 w-full sm:w-auto">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-12 lg:h-12 bg-[#17365C] rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+              <div className="w-11 h-11 bg-[#17365C] rounded-xl flex items-center justify-center shrink-0">
                 <Briefcase className="w-5 h-5 sm:w-5.5 sm:h-5.5 lg:w-6 lg:h-6 text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                   <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-foreground truncate">
-                    {t('providerDashboard.greeting')} {provider?.profiles?.first_name || 'Prestataire'}
+                    {t('providerDashboard.greeting')} {provider?.profiles?.first_name || copy('Prestataire','Provider')}
                   </h1>
                   {refreshing && (
                     <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin text-primary flex-shrink-0" />
@@ -214,7 +233,8 @@ const EnhancedProviderDashboard = () => {
                 size="sm"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="hover:bg-primary/10 h-8 sm:h-9 px-2 sm:px-3"
+                aria-label={t("providerDashboard.refresh")}
+                className="hover:bg-primary/10 min-h-11 px-3"
               >
                 <RefreshCw className={`h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2 ${refreshing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline text-xs sm:text-sm">{t('providerDashboard.refresh')}</span>
@@ -224,14 +244,15 @@ const EnhancedProviderDashboard = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="hover:bg-primary/10 h-8 sm:h-9 px-2 sm:px-3"
+                className="hover:bg-primary/10 min-h-11 px-3"
+                aria-label={t('providerDashboard.profile')}
                 onClick={() => setActiveTab('profil')}
               >
                 <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
                 <span className="hidden sm:inline text-xs sm:text-sm">{t('providerDashboard.profile')}</span>
               </Button>
               <Button asChild variant="ghost" size="sm" className="hover:bg-primary/10 h-8 sm:h-9 px-2 sm:px-3 text-muted-foreground">
-                <Link to="/">
+                <Link to="/" aria-label={copy("Retour au site","Back to website")}>
                   <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
                   <span className="hidden sm:inline text-xs sm:text-sm">{copy("Retour au site","Back to website")}</span>
                 </Link>
@@ -243,15 +264,28 @@ const EnhancedProviderDashboard = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 pb-20 lg:pb-8 space-y-4 sm:space-y-6 lg:space-y-8">
-        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav aria-label={copy("Espace prestataire","Professional account")} className="grid grid-cols-2 sm:grid-cols-3 gap-2 lg:flex lg:flex-col lg:sticky lg:top-28 lg:self-start rounded-2xl border bg-card p-3">
-            {[
-              ['accueil','Accueil'],['missions','Mes missions'],['agenda','Mon agenda'],['services','Compétences et zones'],
-              ['communaute','Messages'],['activite','Mes revenus'],['profil','Mon entreprise']
-            ].map(([id,label]) => <Button key={id} variant={navTab===id?'default':'ghost'} aria-current={navTab===id?'page':undefined} className="justify-start h-auto min-h-11 whitespace-normal text-left" onClick={()=>setActiveTab(id)}>{isEnglish?({Accueil:'Home','Mes missions':'My jobs','Mon agenda':'My schedule','Compétences et zones':'Skills and areas',Messages:'Messages','Mes revenus':'My earnings','Mon entreprise':'My business','Compétences':'Skills','Zones d’intervention':'Service areas','Profil et avis':'Profile and reviews','Documents et SAP':'Documents and SAP'} as Record<string,string>)[label]??label:label}</Button>)}
-          </nav>
+        <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+          <aside className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div className="border-b border-border pb-4"><p className="text-xs font-semibold uppercase tracking-wider text-primary">Bikawô · {copy("Professionnels","Professionals")}</p><p className="mt-1 font-semibold">{copy("Mon espace professionnel","My professional account")}</p></div>
+            <div className="mt-4 lg:hidden">
+              <label htmlFor="provider-section" className="mb-2 block text-xs font-semibold text-muted-foreground">{copy("Aller à une rubrique","Go to a section")}</label>
+              <select id="provider-section" value={activeTab} onChange={event=>setActiveTab(event.target.value)} className="min-h-12 w-full rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground">
+                {navigation.map(group=><optgroup key={group.label} label={group.label}>{group.items.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}
+              </select>
+            </div>
+            <nav aria-label={copy("Navigation prestataire","Professional navigation")} className="hidden space-y-4 py-4 lg:block">
+              {navigation.map(group=><div key={group.label}><p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</p>
+                {group.items.map(({id,label,icon:Icon})=><Button key={id} variant={activeTab===id?"default":"ghost"} aria-current={activeTab===id?"page":undefined} className="w-full justify-start gap-3 rounded-xl min-h-11 whitespace-normal text-left" onClick={()=>setActiveTab(id)}><Icon className="h-4 w-4 shrink-0" aria-hidden="true"/>{label}</Button>)}
+              </div>)}
+            </nav>
+            <Link to="/aide" className="mt-3 flex min-h-11 items-center gap-2 border-t border-border px-3 pt-3 text-sm font-medium text-muted-foreground hover:text-primary"><HelpCircle className="h-4 w-4" aria-hidden="true"/>{copy("Centre d’aide","Help centre")}<ArrowRight className="ml-auto h-4 w-4" aria-hidden="true"/></Link>
+          </aside>
           <main className="min-w-0 space-y-5">
-            {(navTab==="services"||navTab==="profil")&&<nav aria-label={copy("Rubriques professionnelles","Professional sections")} className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">{(navTab==="services"?[["services","Compétences"],["zones","Zones d’intervention"]]:[["profil","Profil et avis"],["documents","Documents et SAP"]]).map(([id,label])=><Button key={id} variant={activeTab===id?"default":"ghost"} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{isEnglish?({Accueil:'Home','Mes missions':'My jobs','Mon agenda':'My schedule','Compétences et zones':'Skills and areas',Messages:'Messages','Mes revenus':'My earnings','Mon entreprise':'My business','Compétences':'Skills','Zones d’intervention':'Service areas','Profil et avis':'Profile and reviews','Documents et SAP':'Documents and SAP'} as Record<string,string>)[label]??label:label}</Button>)}</nav>}
+            <header className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">{copy("Votre espace professionnel","Your professional account")} · Bikawô</p>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{currentSection.label}</h2>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">{currentSection.description}</p>
+            </header>
             {activeTab==='accueil' && <ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/>}
             {activeTab==='missions' && <>
               {packagesEnabled && <FamilyPackageOffers/>}
