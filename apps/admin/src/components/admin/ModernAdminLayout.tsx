@@ -1,3 +1,4 @@
+import AdminDecisionCockpit from "./AdminDecisionCockpit";
 import AdminWorkspaceNav from "./AdminWorkspaceNav";
 import { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
@@ -260,6 +261,8 @@ function AdminSidebar() {
 
 export default function ModernAdminLayout() {
   const { hasRole } = useAuth();
+  const location=useLocation();
+  const showCockpit=hasRole("admin")&&["/modern-admin","/modern-admin/dashboard"].includes(location.pathname.replace(/\/$/,""));
   const isAOOnly = hasRole('agent_operationnel') && !hasRole('admin');
   const isSCOnly = hasRole('support_client') && !hasRole('admin');
   // R-AO-06: 8h pour AO, R-SC-06: 4h pour SC
@@ -313,6 +316,7 @@ export default function ModernAdminLayout() {
           {/* Main Content */}
           <main data-clarity-mask="true" className="flex-1 min-w-0 p-3 sm:p-6 overflow-auto">
             <AdminWorkspaceNav />
+            {showCockpit&&<AdminDecisionCockpit/>}
             <Outlet />
           </main>
         </div>
