@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ClientCalendar } from "@/components/client/ClientAgenda";
+import ClientFamilyCalendar from "@/components/client/ClientFamilyCalendar";
 import ClientDailyOverview from "@/components/client/ClientDailyOverview";
 import { ClientMessages } from "@/components/client/ClientMessages";
 import FamilyProgramList from "@/components/FamilyProgramList";
@@ -105,7 +105,7 @@ export default function EspacePersonnel() {
           <div className="min-w-0 space-y-5">
             {section.key==="dashboard"&&<><ClientDailyOverview clientId={user.id}/><PendingReviews/></>}
             {section.key==="reservations"&&<ClientReservationsHub clientId={user.id}/>}
-            {section.key==="calendrier"&&<ClientCalendar clientId={user.id}/>}
+            {section.key==="calendrier"&&<ClientFamilyCalendar clientId={user.id}/>}
             {section.key==="messages"&&<ClientMessages clientId={user.id}/>}
             {section.key==="demandes"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id} view="requests"/>}<ClientCustomRequests/><Link to="/espace-personnel?tab=reservations&bookingView=individual" className="inline-block text-sm font-semibold text-primary underline">{copy("Pour modifier une prestation individuelle, ouvrez sa réservation.","To change an individual service, open its booking.")}</Link></>}
             {section.key==="paiements"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id} view="payments"/>}<ModernInvoiceManagement/><details className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Mes moyens de paiement","My payment methods")}</summary><div className="mt-4"><PaymentMethodsManager/></div></details></>}
