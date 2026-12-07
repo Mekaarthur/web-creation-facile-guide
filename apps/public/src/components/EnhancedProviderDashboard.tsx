@@ -32,6 +32,7 @@ import { DashboardLoadingSkeleton } from '@/components/ui/loading-skeleton';
 import type { BookingStatus } from '@/services/bookingService';
 
 // Tab components
+import ProviderMissionsHub from '@/components/provider/ProviderMissionsHub';
 import ProviderDailyOverview from '@/components/provider/ProviderDailyOverview';
 import ProviderDashboardTab from '@/components/provider/ProviderDashboardTab';
 import ProviderAppointments from '@/components/ProviderAppointments';
@@ -288,11 +289,9 @@ const EnhancedProviderDashboard = () => {
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">{currentSection.description}</p>
             </header>
             {activeTab==='accueil' && <ProviderDailyOverview missions={missions ?? []} opportunities={opportunities ?? []} missionsUnavailable={missionsError||!missions} opportunitiesUnavailable={oppsError||!opportunities} onNavigate={setActiveTab}><ProviderDashboardTab providerId={providerId} onNavigate={setActiveTab} unavailable={{earnings:earningsError||!earnings,missions:missionsError||!missions,opportunities:oppsError||!opportunities,reviews:reviewsError||!reviews}} stats={stats} opportunities={opportunities ?? []} missions={missions ?? []} applyToMission={applyToMission}/></ProviderDailyOverview>}
-            {activeTab==='missions' && <>
-              {packagesEnabled && <FamilyPackageOffers/>}
-              <h2 className="text-xl font-semibold">{copy("Missions à l’unité","Individual jobs")}</h2>
-              <ProviderMissionManager missions={missions ?? []} onUpdateStatus={updateMissionStatus} loading={missionsLoading || updateStatusMutation.isPending}/>
-            </>}
+            {activeTab==='missions' && <ProviderMissionsHub packagesEnabled={packagesEnabled} missionsUnavailable={missionsError||!missions} onNavigate={setActiveTab}
+              packages={<FamilyPackageOffers/>}
+              individual={<ProviderMissionManager missions={missions ?? []} onUpdateStatus={updateMissionStatus} loading={missionsLoading || updateStatusMutation.isPending}/>}/>}
             {activeTab==='agenda' && <>
               <h2 className="text-xl font-semibold">{copy("Mon agenda","My schedule")}</h2>
               <ProviderAppointments/>
