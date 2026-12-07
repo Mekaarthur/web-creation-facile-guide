@@ -11,16 +11,12 @@ import ClientFamilyCalendar from "@/components/client/ClientFamilyCalendar";
 import ClientDailyOverview from "@/components/client/ClientDailyOverview";
 import { ClientMessages } from "@/components/client/ClientMessages";
 import FamilyProgramList from "@/components/FamilyProgramList";
-import FamilyPackageAnnualStatements from "@/components/FamilyPackageAnnualStatements";
 import { familyProgramsEnabled } from "@/hooks/useClientFamilyPrograms";
+import ClientFinanceHub from "@/components/client/ClientFinanceHub";
 import ClientReservationsHub from "@/components/client/ClientReservationsHub";
 import { ClientCustomRequests } from "@/components/client/ClientCustomRequests";
 import { PendingReviews } from "@/components/client/PendingReviews";
-import ModernInvoiceManagement from "@/components/ModernInvoiceManagement";
-import PaymentMethodsManager from "@/components/PaymentMethodsManager";
 import ProfileUpdateForm from "@/components/ProfileUpdateForm";
-import AttestationsManager from "@/components/AttestationsManager";
-import { TaxCreditSavings } from "@/components/client/TaxCreditSavings";
 import { TwoFactorAuthSetup } from "@/components/auth/TwoFactorAuthSetup";
 import { DeleteAccountSection } from "@/components/DeleteAccountSection";
 import { RewardsSection } from "@/components/RewardsSection";
@@ -108,8 +104,7 @@ export default function EspacePersonnel() {
             {section.key==="calendrier"&&<ClientFamilyCalendar clientId={user.id}/>}
             {section.key==="messages"&&<ClientMessages clientId={user.id}/>}
             {section.key==="demandes"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id} view="requests"/>}<ClientCustomRequests/><Link to="/espace-personnel?tab=reservations&bookingView=individual" className="inline-block text-sm font-semibold text-primary underline">{copy("Pour modifier une prestation individuelle, ouvrez sa réservation.","To change an individual service, open its booking.")}</Link></>}
-            {section.key==="paiements"&&<>{familyProgramsEnabled&&<FamilyProgramList clientId={user.id} view="payments"/>}<ModernInvoiceManagement/><details className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Mes moyens de paiement","My payment methods")}</summary><div className="mt-4"><PaymentMethodsManager/></div></details></>}
-            {section.key==="attestations"&&<><AttestationsManager/>{import.meta.env.VITE_FAMILY_PROGRAMS_TEST_ENABLED==="true"&&<FamilyPackageAnnualStatements clientId={user.id}/>}<details open={requested==="economies"} className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Estimation du crédit d’impôt annuel","Annual tax credit estimate")}</summary><div className="mt-4"><TaxCreditSavings/></div></details></>}
+            {(section.key==="paiements"||section.key==="attestations")&&<ClientFinanceHub clientId={user.id} view={section.key} showEstimate={requested==="economies"}/>}
             {section.key==="profil"&&<><ProfileUpdateForm/><details open={requested==="securite"} className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Sécurité du compte","Account security")}</summary><div className="mt-4"><TwoFactorAuthSetup/></div></details><details open={requested==="parrainage"} className="rounded-2xl border bg-card p-5"><summary className="cursor-pointer font-semibold">{copy("Parrainage et avantages","Referrals and benefits")}</summary><div className="mt-4 space-y-4"><RewardsSection userType="client"/><ReferralProgram/></div></details><DeleteAccountSection/></>}
           </div>
         </div>
